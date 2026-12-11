@@ -7,6 +7,7 @@ and keeps them in the user's cache, so later runs work offline.
 from __future__ import annotations
 
 import logging
+from collections import Counter
 from pathlib import Path
 from typing import Callable, Optional
 
@@ -147,6 +148,7 @@ def convert_with_docling(
     converter = build_converter(use_ocr, force_full_page_ocr, with_latex, languages or ["es", "en"], threads)
 
     blocks: list[Block] = []
+    found: Counter = Counter()
     start = first
     while start <= last:
         end = min(start + batch_size - 1, last)
@@ -156,8 +158,14 @@ def convert_with_docling(
         if result.document is None:
             log.warning("Docling no pudo convertir las páginas %s-%s", start, end)
         else:
+            found.update(str(getattr(item.label, "value", item.label)) for item, _depth in result.document.iterate_items())
             blocks += docling_document_to_blocks(result.document)
         for error in getattr(result, "errors", []) or []:
             log.warning("Docling: %s", getattr(error, "error_message", error))
         start = end + 1
+    if on_progress:
+        names = {"text": "párrafos", "section_header": "títulos", "formula": "fórmulas", "table": "tablas", "picture": "figuras"}
+        detail = ", ".join(f"{found.get(label, 0)} {name}" for label, name in names.items())
+        on_progress(f"Docling encontró: {detail}.")
+    log.info("Docling, etiquetas encontradas: %s", dict(found))
     return blocks

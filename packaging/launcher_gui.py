@@ -12,10 +12,10 @@ if __name__ == "__main__":
     multiprocessing.freeze_support()
     if len(sys.argv) > 1:
         from pdfkb.cli import main as cli_main
-        from pdfkb.gui import fix_missing_console
+        from pdfkb.runtime import fix_missing_console
 
         fix_missing_console()
         raise SystemExit(cli_main())
-    from pdfkb.gui import main
+    from pdfkb.ui.tk_app import main
 
     raise SystemExit(main())

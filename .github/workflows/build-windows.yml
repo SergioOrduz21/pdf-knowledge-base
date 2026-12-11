@@ -44,7 +44,7 @@ jobs:
         shell: pwsh
         run: |
           python -m pip install --upgrade pip
-          if ("${{ matrix.flavor }}" -eq "completo") { pip install -e ".[docling,build,dev]" } else { pip install -e ".[build,dev]" }
+          if ("${{ matrix.flavor }}" -eq "completo") { pip install -e ".[docling,markitdown,build,dev]" } else { pip install -e ".[markitdown,build,dev]" }
 
       - name: Pruebas
         run: pytest -q
@@ -53,9 +53,14 @@ jobs:
         if: matrix.flavor == 'completo'
         shell: pwsh
         run: |
-          pdfkb --kb salida_ci convert examples/apuntes_cimentaciones.pdf --title "Apuntes de geotecnia (ejemplo)" --book-id apuntes-docling --author "Documento de prueba"
+          pdfkb -v --kb salida_ci convert examples/apuntes_cimentaciones.pdf --title "Apuntes de geotecnia (ejemplo)" --book-id apuntes-docling --author "Documento de prueba"
           pdfkb --kb salida_ci convert examples/apuntes_escaneado.pdf --title "Apuntes escaneados (OCR)" --book-id apuntes-ocr
+          pdfkb --kb salida_ci convert examples/apuntes_cimentaciones.pdf --title "Apuntes (MarkItDown)" --book-id apuntes-markitdown --engine markitdown
           pdfkb --kb salida_ci list
+          Write-Output "===== book.md de Docling (para revisar en el registro) ====="
+          Get-Content salida_ci/books/apuntes-docling/book.md
+          Write-Output "===== book.md de Docling con OCR ====="
+          Get-Content salida_ci/books/apuntes-ocr/book.md
 
       - name: Guardar la salida de la prueba
         if: always() && matrix.flavor == 'completo'
@@ -73,7 +78,7 @@ jobs:
         shell: pwsh
         run: |
           $exe = "dist/${{ matrix.flavor }}/pdfkb/pdfkb.exe"
-          $engine = if ("${{ matrix.flavor }}" -eq "completo") { "docling" } else { "basic" }
+          $engine = if ("${{ matrix.flavor }}" -eq "completo") { "docling" } else { "markitdown" }
           $p = Start-Process -FilePath $exe -ArgumentList @("--kb", "$PWD\salida_exe", "convert", "examples\apuntes_cimentaciones.pdf", "--book-id", "prueba-exe", "--engine", $engine) -Wait -PassThru
           Get-Content "$HOME\Documents\pdfkb\registro.txt" -ErrorAction SilentlyContinue | Select-Object -Last 30
           if ($p.ExitCode -ne 0) { throw "El programa terminó con código $($p.ExitCode)" }

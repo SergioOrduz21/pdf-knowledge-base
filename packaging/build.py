@@ -11,12 +11,15 @@ from __future__ import annotations
 
 import argparse
 import sys
+from importlib.util import find_spec
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
 # Packages that load data files, plugins or their own version at run time.
-DOCLING_PACKAGES = ["docling", "docling_core", "docling_parse", "docling_ibm_models", "rapidocr", "easyocr", "pypdfium2", "latex2mathml"]
+DOCLING_PACKAGES = ["docling", "docling_core", "docling_parse", "docling_ibm_models", "rapidocr", "easyocr", "pypdfium2", "latex2mathml", "transformers", "torchvision"]
+MARKITDOWN_PACKAGES = ["markitdown", "magika", "pdfminer"]
+MARKITDOWN_METADATA = ["markitdown", "magika", "pdfminer.six"]
 DOCLING_METADATA = [
     "docling",
     "docling-core",
@@ -71,6 +74,13 @@ def pyinstaller_args(flavor: str, console: bool) -> list[str]:
         "--collect-all", "pypdfium2",
     ]
     args.append("--console" if console else "--windowed")
+    # MarkItDown goes in both versions: it is small and reads simple PDFs.
+    if find_spec("markitdown") is not None:
+        for package in MARKITDOWN_PACKAGES:
+            args += ["--collect-all", package]
+        for distribution in MARKITDOWN_METADATA:
+            if installed(distribution):
+                args += ["--copy-metadata", distribution]
     if flavor == "completo":
         for package in DOCLING_PACKAGES:
             args += ["--collect-all", package]

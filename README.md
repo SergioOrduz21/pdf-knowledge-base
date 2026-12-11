@@ -75,7 +75,7 @@ Abre la terminal de VS Code (**Ctrl+ñ** o **Terminal → Nueva terminal**) y pe
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install -e ".[docling]"
+pip install -e ".[docling,markitdown]"
 ```
 
 - Si sale un error de "ejecución de scripts deshabilitada", corre `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, responde `S` y repite la segunda línea.
@@ -281,7 +281,7 @@ Errores comunes: subíndices perdidos (`N_c` sale como `Nc`), primas de `c'` y `
 
 En el entorno de la Opción B:
 ```powershell
-pip install -e ".[docling,build]"
+pip install -e ".[docling,markitdown,build]"
 python packaging\build.py completo     # o: basico
 ```
 Queda en `dist\completo\pdfkb\pdfkb.exe`. En GitHub lo hace solo el flujo *Construir programa Windows* (Actions), gratis dentro de los minutos mensuales de GitHub.

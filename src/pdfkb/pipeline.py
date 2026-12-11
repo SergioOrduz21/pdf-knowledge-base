@@ -12,7 +12,7 @@ from typing import Callable, Optional
 from . import __version__
 from .blocks import CAPTION, FIGURE, TABLE, TEXT, Block
 from .chunker import DEFAULT_MAX_CHARS, build_chunks
-from .engines import get_engine
+from .engines import get_engine_info
 from .extract import extract_records, label_ids
 from .inspect_pdf import PdfReport, inspect_pdf
 from .notes import DEFAULT_MAX_LINES, clamp_max_lines
@@ -98,6 +98,10 @@ def structure_blocks(blocks: list[Block], book_id: str, title: str) -> list[Bloc
     return blocks
 
 
+def count_figures(blocks) -> int:
+    return sum(1 for block in blocks if block.kind == FIGURE)
+
+
 def convert_pdf(
     pdf_path: Path,
     kb_dir: Path,
@@ -110,8 +114,14 @@ def convert_pdf(
     report = inspect_pdf(pdf_path)
     say(report.summary())
     use_ocr, force_full_page_ocr = decide_ocr(report, options.ocr)
-    if options.engine == "basic" and report.needs_ocr:
-        raise RuntimeError("Este PDF es escaneado y el motor 'basic' no hace OCR. Usa --engine docling.")
+    engine = get_engine_info(options.engine)
+    if report.needs_ocr and not engine.supports_ocr:
+        raise RuntimeError(
+            f"Este PDF es escaneado y el motor '{engine.label}' no hace OCR. Usa Docling (--engine docling)."
+        )
+    if use_ocr and not engine.supports_ocr:
+        say(f"Aviso: {len(report.empty_pages)} páginas no tienen texto y el motor '{engine.label}' no hace OCR; saldrán vacías.")
+        use_ocr = force_full_page_ocr = False
     if use_ocr:
         scope = "en todas las páginas" if force_full_page_ocr else "solo en las páginas sin texto"
         say(
@@ -123,7 +133,9 @@ def convert_pdf(
 
     book_id = book.book_id or slugify(book.title)
     started = time.time()
-    convert = get_engine(options.engine)
+    convert = engine.load()
+    if engine.first_run_note:
+        say(engine.first_run_note)
     blocks = convert(
         pdf_path,
         use_ocr=use_ocr,
@@ -165,7 +177,7 @@ def convert_pdf(
     )
     say(
         f"Listo en {metadata['seconds']} s: {len(chunks)} fragmentos, {len(formulas)} fórmulas, "
-        f"{len(tables)} tablas -> {book_dir}"
+        f"{len(tables)} tablas, {count_figures(blocks)} figuras -> {book_dir}"
     )
     return book_dir
 

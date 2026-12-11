@@ -18,6 +18,7 @@ dependencies = [
 [project.optional-dependencies]
 docling = ["docling>=2.50", "easyocr>=1.7"]
 marker = ["marker-pdf>=1.6"]
+markitdown = ["markitdown[pdf]>=0.1.2"]
 dev = ["pytest>=8"]
 build = ["pyinstaller>=6.10"]
 
@@ -25,7 +26,7 @@ build = ["pyinstaller>=6.10"]
 pdfkb = "pdfkb.cli:main"
 
 [project.gui-scripts]
-pdfkb-gui = "pdfkb.gui:main"
+pdfkb-gui = "pdfkb.ui.tk_app:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
