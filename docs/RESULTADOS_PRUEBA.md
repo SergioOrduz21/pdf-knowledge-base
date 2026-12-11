@@ -2,7 +2,9 @@
 
 ## PDF de prueba
 
-`examples/apuntes_cimentaciones.pdf`: 3 páginas escritas para esta prueba (texto libre, CC0), con dos capítulos, siete ecuaciones (Terzaghi, factores Nc/Nq/Nγ, Fellenius, Bishop), dos tablas y una gráfica. Las ecuaciones están dibujadas como objetos, no como texto, igual que en muchos libros.
+`examples/apuntes_cimentaciones.pdf`: 3 páginas escritas para esta prueba (texto libre, CC0), con dos capítulos, ocho ecuaciones (Terzaghi, factores Nc/Nq/Nγ, capacidad admisible, Fellenius y Bishop), dos tablas y una gráfica. Se arma con Typst desde `examples/apuntes_cimentaciones.typ`, así que las ecuaciones son texto matemático real, como en un libro hecho en LaTeX.
+
+La primera versión de este PDF (hecha con LibreOffice) salió **sin las ecuaciones dibujadas**: por eso Docling encontraba 0 fórmulas. Se rehízo el 11 de diciembre.
 
 `examples/apuntes_escaneado.pdf`: el mismo documento convertido a imágenes, para probar el OCR.
 
@@ -38,7 +40,7 @@ La primera prueba en tu PC es:
 pdfkb convert examples\apuntes_cimentaciones.pdf --title "Apuntes de geotecnia (ejemplo)" --book-id apuntes-docling
 ```
 
-Debería salir con 7 fórmulas en `formulas_revision.md`, 2 tablas en `tablas.xlsx` y 1 figura. Si algo sale distinto, ese resultado es lo que hay que revisar.
+Debería salir con 8 fórmulas en `formulas_revision.md`, 2 tablas en `tablas.xlsx` y 1 figura. Si algo sale distinto, ese resultado es lo que hay que revisar.
 
 Después, el escaneado (prueba el OCR):
 

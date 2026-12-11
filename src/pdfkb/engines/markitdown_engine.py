@@ -16,7 +16,7 @@ import tempfile
 from pathlib import Path
 from typing import Callable, Optional
 
-from ..blocks import HEADING, TEXT, Block
+from ..blocks import HEADING, TABLE, TEXT, Block
 from ..structure import APPENDIX_PATTERN, CHAPTER_PATTERN, NUMBERED_PATTERN
 from .markdown_parser import markdown_to_blocks
 
@@ -47,6 +47,25 @@ def promote_headings(blocks: list[Block]) -> list[Block]:
             block.kind = HEADING
             block.level = None
     return blocks
+
+
+def has_math_letters(text: str) -> bool:
+    """True if the text uses the Unicode math alphabet (italic 𝑁, 𝜙...), as equations in PDFs do."""
+    return any(0x1D400 <= ord(character) <= 0x1D7FF for character in text)
+
+
+def flatten_equation_tables(blocks: list[Block]) -> list[Block]:
+    """MarkItDown reads equations as tables. Keep those as plain text, marked for review."""
+    result = []
+    for block in blocks:
+        rows = block.table_rows or []
+        if block.kind == TABLE and any(has_math_letters(cell) for row in rows for cell in row):
+            lines = [" ".join(cell for cell in row if cell.strip()) for row in rows]
+            text = " / ".join(line for line in lines if line)
+            result.append(Block(TEXT, f"[ecuación sin leer; revisa el PDF] {text}", block.page))
+        else:
+            result.append(block)
+    return result
 
 
 def split_lines_into_paragraphs(markdown: str) -> str:
@@ -102,4 +121,4 @@ def convert_with_markitdown(
                 blocks += markdown_to_blocks(split_lines_into_paragraphs(markdown), first_page=page_number)
     finally:
         pdf.close()
-    return promote_headings(blocks)
+    return promote_headings(flatten_equation_tables(blocks))

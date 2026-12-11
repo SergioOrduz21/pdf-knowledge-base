@@ -35,3 +35,14 @@ def test_markitdown_keeps_pages_headings_and_tables():
     assert {block.page for block in blocks} == {1, 2, 3}
     assert next(block for block in blocks if block.text.startswith("2.3")).page == 3
     assert sum(1 for block in blocks if block.kind == TABLE) >= 1
+
+
+def test_equations_read_as_tables_become_text():
+    from pdfkb.blocks import TABLE, TEXT, Block
+    from pdfkb.engines.markitdown_engine import flatten_equation_tables
+
+    equation = Block(TABLE, "", 1, table_rows=[["𝑞 = 𝑐′𝑁", "+𝑞𝑁"], ["𝑢", "𝑐 𝑞"]])
+    real_table = Block(TABLE, "", 1, table_rows=[["φ' (grados)", "Nc"], ["0", "5.14"]])
+    result = flatten_equation_tables([equation, real_table])
+    assert result[0].kind == TEXT and "revisa el PDF" in result[0].text
+    assert result[1].kind == TABLE
