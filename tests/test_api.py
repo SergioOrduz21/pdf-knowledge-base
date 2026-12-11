@@ -141,3 +141,12 @@ def test_convert_rebuild_search_and_list(tmp_path):
 def test_scanned_pdf_with_engine_without_ocr_is_refused(tmp_path):
     with pytest.raises(RuntimeError, match="no hace OCR"):
         api.convert(api.ConversionRequest(pdf_path=str(SCANNED_PDF), kb_dir=str(tmp_path), engine="basic"))
+
+
+def test_latex_formulas_are_off_unless_asked():
+    from pdfkb import cli
+
+    assert api.ConversionRequest(pdf_path="x.pdf").with_latex is False
+    parser = cli.build_parser()
+    assert parser.parse_args(["convert", "x.pdf", "--title", "T"]).latex is False
+    assert parser.parse_args(["convert", "x.pdf", "--title", "T", "--latex"]).latex is True

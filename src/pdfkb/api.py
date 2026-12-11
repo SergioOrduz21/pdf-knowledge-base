@@ -184,7 +184,7 @@ class ConversionRequest:
     page_offset: FormValue = 0  # PDF pages before printed page 1
     max_note_lines: FormValue = DEFAULT_MAX_LINES
     max_chunk_chars: FormValue = DEFAULT_MAX_CHARS
-    with_latex: bool = True
+    with_latex: bool = False  # very slow on CPU (minutes per formula); off by default
     batch_size: FormValue = 40
     threads: FormValue = 4
 

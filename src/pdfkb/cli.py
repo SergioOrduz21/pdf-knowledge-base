@@ -64,7 +64,7 @@ def command_convert(args) -> int:
         page_offset=args.page_offset,
         max_note_lines=args.max_lines,
         max_chunk_chars=args.chunk_chars,
-        with_latex=not args.no_latex,
+        with_latex=args.latex and not args.no_latex,
         batch_size=args.batch_size,
         threads=args.threads,
     )
@@ -138,7 +138,10 @@ def build_parser() -> argparse.ArgumentParser:
         "--engine", choices=[choice.key for choice in api.list_engines()], default=api.DEFAULT_ENGINE, help="motor de conversión (mira `pdfkb engines`)"
     )
     convert_cmd.add_argument("--ocr", choices=["auto", "on", "off"], default="auto", help="auto detecta si hace falta")
-    convert_cmd.add_argument("--no-latex", action="store_true", help="no convierte fórmulas a LaTeX (mucho más rápido)")
+    convert_cmd.add_argument(
+        "--latex", action="store_true", help="pasa las fórmulas a LaTeX (muy lento en CPU: unos minutos por fórmula; úsalo con --pages)"
+    )
+    convert_cmd.add_argument("--no-latex", action="store_true", help=argparse.SUPPRESS)  # old flag; LaTeX is off by default now
     convert_cmd.add_argument("--pages", type=parse_page_range, help="solo estas páginas del PDF, p. ej. 120-160")
     convert_cmd.add_argument(
         "--page-offset", type=int, default=0, help="páginas del PDF antes de la página impresa 1 (para citar bien)"

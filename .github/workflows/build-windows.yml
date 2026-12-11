@@ -49,8 +49,9 @@ jobs:
       - name: Pruebas
         run: pytest -q
 
-      - name: Probar la conversión desde el código (Docling de verdad)
+      - name: Probar la conversión desde el código (Docling sin LaTeX, rápido)
         if: matrix.flavor == 'completo'
+        timeout-minutes: 30
         shell: pwsh
         run: |
           pdfkb -v --kb salida_ci convert examples/apuntes_cimentaciones.pdf --title "Apuntes de geotecnia (ejemplo)" --book-id apuntes-docling --author "Documento de prueba"
@@ -59,6 +60,8 @@ jobs:
           pdfkb --kb salida_ci list
           Write-Output "===== book.md de Docling (para revisar en el registro) ====="
           Get-Content salida_ci/books/apuntes-docling/book.md
+          Write-Output "===== fórmulas de Docling ====="
+          Get-Content salida_ci/books/apuntes-docling/formulas_revision.md
           Write-Output "===== book.md de Docling con OCR ====="
           Get-Content salida_ci/books/apuntes-ocr/book.md
 
@@ -96,3 +99,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload programa-windows "pdfkb-${{ matrix.flavor }}-windows.zip" --clobber
+
+      # Formulas to LaTeX take minutes per formula on CPU. Measured last, on one
+      # page, and never blocks publishing the program.
+      - name: Medir fórmulas a LaTeX (lento, no bloquea)
+        if: matrix.flavor == 'completo'
+        continue-on-error: true
+        timeout-minutes: 25
+        shell: pwsh
+        run: |
+          pdfkb --kb salida_latex convert examples/apuntes_cimentaciones.pdf --title "Solo página 3 con LaTeX" --book-id latex-p3 --pages 3-3 --latex
+          Get-Content salida_latex/books/latex-p3/formulas_revision.md

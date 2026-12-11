@@ -24,7 +24,7 @@ from .structure import assign_heading_levels
 class ConvertOptions:
     engine: str = "docling"
     ocr: str = "auto"  # auto | on | off
-    with_latex: bool = True
+    with_latex: bool = False
     page_range: Optional[tuple[int, int]] = None
     page_offset: int = 0
     max_chunk_chars: int = DEFAULT_MAX_CHARS
@@ -136,6 +136,14 @@ def convert_pdf(
     convert = engine.load()
     if engine.first_run_note:
         say(engine.first_run_note)
+    if engine.supports_formulas:
+        if options.with_latex:
+            say(
+                "Fórmulas a LaTeX activado: en un procesador normal tarda unos 2 a 4 minutos por fórmula. "
+                "Para un libro entero, úsalo solo en las páginas que lo necesiten."
+            )
+        else:
+            say("Fórmulas sin LaTeX (rápido): quedan con el texto del PDF y su página en formulas_revision.md.")
     blocks = convert(
         pdf_path,
         use_ocr=use_ocr,

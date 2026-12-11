@@ -79,7 +79,7 @@ class App:
         self.page_to = tk.StringVar()
         self.page_offset = tk.StringVar(value="0")
         self.max_lines = tk.StringVar(value=str(api.DEFAULT_MAX_LINES))
-        self.latex_var = tk.BooleanVar(value=True)
+        self.latex_var = tk.BooleanVar(value=False)
         self.kb_dir = tk.StringVar(value=str(api.default_kb_dir()))
         self.status = tk.StringVar(value="Listo.")
 
@@ -143,7 +143,7 @@ class App:
         ttk.Label(options, text="(una sección más larga se parte en partes)", foreground="#666").grid(
             row=4, column=3, columnspan=3, sticky="w", **padding
         )
-        ttk.Checkbutton(options, text="Convertir fórmulas a LaTeX (más lento)", variable=self.latex_var).grid(
+        ttk.Checkbutton(options, text="Pasar fórmulas a LaTeX (muy lento: úsalo solo en las páginas que lo necesiten)", variable=self.latex_var).grid(
             row=5, column=0, columnspan=6, sticky="w", **padding
         )
 
