@@ -1,6 +1,6 @@
 # pdf-knowledge-base (`pdfkb`)
 
-Convierte libros y papers de ingeniería en PDF en notas Markdown ordenadas por capítulo, con la página de donde sale cada cosa. Las fórmulas, las tablas y las gráficas quedan aparte para revisarlas. Todo corre en tu PC, gratis y sin internet después de la primera vez.
+Convierte libros y papers de ingeniería en PDF en notas Markdown cortas, una por sección y ordenadas por capítulo, con la página de donde sale cada cosa. Las fórmulas, las tablas y las gráficas quedan aparte para revisarlas. Todo corre en tu PC, gratis y sin internet después de la primera vez.
 
 La idea es que tus apps de cálculo (capacidad portante, estabilidad de taludes por Fellenius o Bishop, etc.) usen fórmulas que puedes verificar contra el libro, con cita: **libro · capítulo · sección · página**.
 
@@ -17,36 +17,59 @@ La idea es que tus apps de cálculo (capacidad portante, estabilidad de taludes 
    | `docling` (por defecto) | libros de texto, papers | sí, a LaTeX | sí | gratis, código abierto (MIT, IBM) |
    | `marker` (opcional) | segunda opinión cuando Docling falla en algo | sí, a LaTeX | sí | gratis para uso personal; ver licencia abajo |
    | `basic` | probar en segundos, documentos de solo texto | **no** | no | gratis, sin modelos |
-3. **Parte por capítulo y sección**: cada fragmento guarda libro, capítulo, sección y páginas.
-4. **Separa** fórmulas (JSON + una nota para revisarlas), tablas (CSV + un Excel) y gráficas (PNG insertadas en la nota del capítulo).
+3. **Parte por capítulo y sección**: una nota por sección, y si una sección es muy larga la parte en 2, 3 o más partes (ver [Tamaño de las notas](#tamaño-de-las-notas)). Cada nota y cada fragmento guarda libro, capítulo, sección y páginas.
+4. **Separa** fórmulas (JSON + una nota para revisarlas), tablas (CSV + un Excel) y gráficas (PNG insertadas en la nota de su sección).
 5. **Busca** en todos los libros de la base, sin internet, y te da la cita.
 
-Las notas quedan listas para **Obsidian**: cada capítulo tiene propiedades (libro, autor, edición, capítulo, páginas), el libro tiene una nota índice con enlaces `[[...]]` a sus capítulos, y las gráficas se ven dentro de la nota con `![[imagen.png]]`. Las fórmulas en `$$ ... $$` se ven bien en Obsidian.
+Las notas quedan listas para **Obsidian**: cada nota tiene propiedades (libro, autor, edición, capítulo, sección, páginas) y enlaces a la nota anterior y la siguiente, el libro tiene una nota índice con enlaces `[[...]]` a sus capítulos y secciones, y las gráficas se ven dentro de la nota con `![[imagen.png]]`. Las fórmulas en `$$ ... $$` se ven bien en Obsidian.
 
 ---
 
-## Instalación en Windows (paso a paso)
+## Dos formas de usarlo
 
-### 1. Instala Python 3.12
+| | Opción A: programa listo | Opción B: desde el código en VS Code |
+|---|---|---|
+| Necesitas instalar Python | No | Sí |
+| Cómo se abre | Doble clic en `pdfkb.exe` | `python -m pdfkb.gui` o la terminal |
+| Ideal para | Usarlo sin complicarte | Modificar el código o usar la terminal |
 
-1. Descárgalo de <https://www.python.org/downloads/windows/> (versión 3.12).
-2. En el instalador marca **"Add python.exe to PATH"** y dale *Install Now*.
-3. Abre **PowerShell** y verifica:
-   ```powershell
-   python --version
-   ```
+---
 
-### 2. Descarga este repo
+## Opción A: programa para Windows (sin instalar nada)
 
-Con Git:
-```powershell
-cd $HOME\Documents
-git clone https://github.com/SergioOrduz21/pdf-knowledge-base.git
-cd pdf-knowledge-base
-```
-O en GitHub: botón verde **Code → Download ZIP**, descomprímelo y abre PowerShell en esa carpeta.
+No se instala: se descomprime y se abre.
 
-### 3. Crea un entorno virtual e instala
+1. Entra al repo en GitHub y abre **Releases** (columna derecha) → **Programa para Windows**.
+   Si todavía no aparece, en la pestaña **Actions** abre *Construir programa Windows* y dale **Run workflow**; tarda entre 20 y 40 minutos.
+2. Descarga uno de los dos `.zip`:
+   - **`pdfkb-completo-windows.zip`**: con Docling. Lee fórmulas, tablas y escaneados. Pesa bastante (alrededor de 1 GB o más) porque trae PyTorch adentro.
+   - **`pdfkb-basico-windows.zip`**: pequeño y rápido, pero **no lee fórmulas ni escaneados**. Sirve para libros de solo texto o para probar.
+3. Clic derecho en el `.zip` → **Extraer todo...** → elige una carpeta, por ejemplo `Documentos\pdfkb-programa`.
+4. Entra a la carpeta `pdfkb` y abre **`pdfkb.exe`**. No muevas el `.exe` fuera de su carpeta: necesita la carpeta `_internal` que está al lado.
+5. Si Windows muestra **"Windows protegió su PC"**, es porque el programa no está firmado (firmarlo cuesta). Dale **Más información → Ejecutar de todas formas**.
+6. **La primera conversión con Docling necesita internet**: descarga los modelos (varios cientos de MB) y los guarda en tu PC. Las siguientes funcionan sin internet.
+
+Si algo falla, el detalle queda en el recuadro *Registro* de la ventana y en `Documentos\pdfkb\registro.txt`.
+
+---
+
+## Opción B: desde el código en VS Code
+
+### 1. Instala Python 3.12 y Git
+
+1. Python: <https://www.python.org/downloads/windows/> (versión 3.12). En el instalador marca **"Add python.exe to PATH"**.
+2. Git: <https://git-scm.com/download/win> (deja las opciones por defecto).
+3. En VS Code instala la extensión **Python** (de Microsoft).
+
+### 2. Abre el proyecto
+
+En VS Code: **Ctrl+Shift+P** → escribe `Git: Clone` → pega `https://github.com/SergioOrduz21/pdf-knowledge-base.git` → elige carpeta → **Abrir**.
+
+(Sin Git: en GitHub, botón verde **Code → Download ZIP**, descomprime y en VS Code **Archivo → Abrir carpeta**.)
+
+### 3. Crea el entorno e instala
+
+Abre la terminal de VS Code (**Ctrl+ñ** o **Terminal → Nueva terminal**) y pega, una línea a la vez:
 
 ```powershell
 python -m venv .venv
@@ -55,27 +78,57 @@ python -m pip install --upgrade pip
 pip install -e ".[docling]"
 ```
 
-- Si PowerShell no deja activar el entorno, corre una vez `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` y repite.
-- La instalación de Docling descarga PyTorch (versión para CPU, no necesitas tarjeta gráfica) y pesa bastante. Es una sola vez.
-- **La primera conversión** descarga los modelos de Docling desde Hugging Face y los guarda en tu PC. Después funciona sin internet.
+- Si sale un error de "ejecución de scripts deshabilitada", corre `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, responde `S` y repite la segunda línea.
+- Cuando el entorno está activo, la terminal muestra `(.venv)` al inicio.
+- Si VS Code pregunta qué intérprete usar, elige el que dice `.venv`.
+- La instalación descarga PyTorch para CPU (no necesitas tarjeta gráfica). Pesa bastante; es una sola vez.
 
-Cada vez que abras una PowerShell nueva, entra a la carpeta y activa el entorno con `.\.venv\Scripts\Activate.ps1`.
+### 4. Abre la ventana
 
-### 4. Prueba con el PDF de ejemplo
+```powershell
+python -m pdfkb.gui
+```
+
+Cada vez que abras VS Code otra vez: abre la terminal, activa el entorno con `.\.venv\Scripts\Activate.ps1` y corre ese comando.
+
+### 5. (Opcional) Prueba con los PDFs de ejemplo desde la terminal
 
 ```powershell
 pdfkb convert examples\apuntes_cimentaciones.pdf --title "Apuntes de geotecnia (ejemplo)" --book-id apuntes-ejemplo
-pdfkb search "Fellenius dovelas"
-```
-
-Y la versión escaneada, para probar el OCR:
-```powershell
 pdfkb convert examples\apuntes_escaneado.pdf --title "Apuntes escaneados" --book-id apuntes-escaneado
+pdfkb search "Fellenius dovelas"
 ```
 
 ---
 
-## Uso con tus libros
+## Cómo se usa la ventana
+
+1. **Archivo PDF**: *Buscar...* y elige el libro. Debajo aparece cuántas páginas tiene y si es escaneado.
+2. **Datos del libro**: título, autor, edición y año. Salen en cada nota y en las citas. El identificador se llena solo.
+3. **Opciones**:
+   - **Motor**: *Docling* para libros con fórmulas o escaneados; *Básico* para probar rápido.
+   - **Páginas desde/hasta**: para probar con un capítulo antes del libro completo. Vacío = todo.
+   - **Páginas antes de la página 1 impresa**: si la página 1 del libro es la 19 del PDF, escribe 18. Así las citas dicen la página del libro.
+   - **Máximo de líneas por nota .md**: 500 por defecto. Ponle 700 si prefieres notas más largas, o 300 si las quieres más cortas (mínimo 50).
+   - **Convertir fórmulas a LaTeX**: quítalo si no te interesan las fórmulas; va mucho más rápido.
+4. **Carpeta de la base**: dónde se guarda todo. Por defecto `Documentos\pdfkb\knowledge_base`.
+5. **Convertir**. Al terminar, **Abrir resultado** abre la carpeta del libro.
+
+---
+
+## Libros escaneados
+
+No necesitas otra herramienta. Al elegir el PDF, el programa revisa si tiene texto:
+
+- **Con texto**: lo lee directo.
+- **Escaneado**: activa OCR solo, en español e inglés (EasyOCR, gratis). La ventana lo avisa.
+- **Mixto** (texto con algunas páginas escaneadas): hace OCR solo en esas páginas.
+
+Con OCR la conversión es más lenta, puede haber letras mal leídas y **las fórmulas salen menos exactas**, así que revísalas siempre contra el PDF. Mientras mejor sea el escaneo (300 dpi, derecho, sin sombras), mejor sale.
+
+---
+
+## Uso desde la terminal
 
 ### Primero, revisa el PDF
 ```powershell
@@ -97,6 +150,7 @@ pdfkb convert "C:\Libros\das-cimentaciones.pdf" `
 ```
 
 - `--page-offset`: cuántas páginas del PDF van antes de la página **impresa** 1 (portada, índice, prólogo). Si la página 1 del libro es la página 19 del PDF, el offset es 18. Así las citas dicen la página del libro y no la del PDF.
+- `--max-lines 700`: máximo de líneas por nota .md (por defecto 500). Ver [Tamaño de las notas](#tamaño-de-las-notas).
 - `--no-latex`: no convierte fórmulas a LaTeX. Es mucho más rápido; úsalo para libros donde no te interesan las fórmulas.
 - `--batch-size 20`: procesa de a 20 páginas. Bájalo si tu PC se queda sin memoria.
 - `--engine basic`: conversión en segundos, sin fórmulas. Sirve para ver si el texto sale bien.
@@ -117,10 +171,12 @@ La búsqueda ignora tildes y mayúsculas. Busca en el idioma del libro.
 
 ### Rehacer sin volver a convertir
 
-Si cambias el offset de páginas o el tamaño de los fragmentos:
+Si cambias el offset de páginas, el tamaño de las notas o el de los fragmentos, no hace falta convertir el PDF otra vez:
 ```powershell
 pdfkb rebuild das-cimentaciones-7ed --page-offset 18
+pdfkb rebuild das-cimentaciones-7ed --max-lines 300
 ```
+Tarda segundos porque usa lo que ya se sacó del PDF.
 
 ---
 
@@ -130,8 +186,12 @@ pdfkb rebuild das-cimentaciones-7ed --page-offset 18
 knowledge_base/
   library.json                          catálogo de libros
   books/das-cimentaciones-7ed/
-    Principios de ingeniería....md      nota índice con enlaces a los capítulos (Obsidian)
-    chapters/01 Capítulo 3 ....md       un archivo por capítulo, con propiedades YAML
+    Principios de ingeniería....md      nota índice con enlaces a capítulos y secciones (Obsidian)
+    chapters/01 Capítulo 3 .../         una carpeta por capítulo:
+      01.00 Capítulo 3 ....md             nota del capítulo: su introducción y la lista de secciones
+      01.01 3.1 Introducción.md           una nota por sección, con propiedades YAML
+      01.02 3.2 Teoría de Terzaghi (parte 1 de 2).md   una sección larga queda en partes
+      01.02 3.2 Teoría de Terzaghi (parte 2 de 2).md
     book.md                             el libro completo en un solo archivo
     chunks.jsonl                        fragmentos citables (para buscar y para tus apps)
     formulas.json                       cada fórmula: LaTeX, página, capítulo, sección
@@ -147,9 +207,22 @@ knowledge_base/
 
 En el Markdown, `<!-- página 45 -->` marca dónde empieza cada página del PDF. Obsidian no lo muestra, pero queda en el archivo.
 
+### Tamaño de las notas
+
+Ningún archivo .md queda del tamaño de un capítulo entero:
+
+- Cada **sección** (por ejemplo `3.2 ...`) va en su propia nota. Lo que hay entre el título del capítulo y su primera sección va en la nota del capítulo, junto con la lista de sus secciones.
+- Si una sección pasa del máximo de líneas (500 por defecto), se parte en partes del mismo tamaño más o menos: `(parte 1 de 3)`, `(parte 2 de 3)`, `(parte 3 de 3)`.
+- El corte se hace primero entre subsecciones (`3.2.1`, `3.2.2`) y, si no alcanza, entre párrafos. **Nunca parte una fórmula, una tabla ni una figura**, y un título siempre queda con el texto que le sigue. Una frase que termina en `:` queda con la fórmula que presenta.
+- Cada parte tiene las mismas propiedades (libro, capítulo, sección, páginas) más `part` y `parts`, y arriba y abajo tiene enlaces a la parte anterior, la siguiente y su capítulo.
+- Las líneas que cuentan son las del archivo .md, contando las líneas en blanco (un párrafo entero es una línea del archivo). Las propiedades y los enlaces de arriba y abajo no cuentan.
+- Una tabla o una fórmula que sola pase del máximo queda entera en su nota, aunque esa nota pase el límite.
+
+El máximo lo cambias en la ventana (**Máximo de líneas por nota .md**) o en la terminal con `--max-lines`. Para cambiarlo en un libro ya convertido usa `pdfkb rebuild <libro> --max-lines 700`.
+
 ### Llevarlo a Obsidian
 
-Copia la carpeta `knowledge_base\books` dentro de tu bóveda de Obsidian (o abre `knowledge_base` como bóveda). Las imágenes se llaman distinto en cada libro, así que los enlaces `![[...]]` no se cruzan.
+Copia la carpeta `knowledge_base\books` dentro de tu bóveda de Obsidian (o abre `knowledge_base` como bóveda). Los enlaces llevan el identificador del libro delante (`[[das-cimentaciones-7ed/chapters/...]]`), así que dos libros con secciones del mismo nombre no se confunden. Las imágenes se llaman distinto en cada libro, así que los enlaces `![[...]]` no se cruzan.
 
 ### Usarlo desde tus apps en Python
 
@@ -193,6 +266,7 @@ Errores comunes: subíndices perdidos (`N_c` sale como `Nc`), primas de `c'` y `
 - **Gráficas**: se guardan como imagen con su título y página. La herramienta no "lee" los valores de una gráfica; si necesitas un ábaco como datos, hay que digitalizarlo aparte.
 - **Motor `basic`**: no lee ecuaciones (salen vacías o rotas) y solo detecta tablas con bordes. Es para pruebas rápidas.
 - **Títulos de capítulo**: se detectan por el texto (`Capítulo 3`, `Chapter 3`, `3.2 ...`). Si un libro usa otro formato, avísame y se ajusta.
+- **Programa .exe**: no está firmado, así que Windows lo advierte la primera vez. El completo pesa mucho porque lleva PyTorch.
 - **Velocidad**: en CPU, la conversión de fórmulas a LaTeX es la parte lenta. Para un libro grande, déjalo corriendo o convierte por capítulos con `--pages`.
 - **Notas al pie y encabezados de página**: los encabezados repetidos se quitan; las notas al pie quedan como texto pequeño.
 
@@ -202,6 +276,15 @@ Errores comunes: subíndices perdidos (`N_c` sale como `Nc`), primas de `c'` y `
 - [Docling](https://github.com/docling-project/docling): MIT (IBM). Sin restricción de uso comercial.
 - [Marker](https://github.com/datalab-to/marker): el código es GPL-3.0 y los pesos de sus modelos tienen una licencia propia que es gratis para uso personal, investigación y empresas pequeñas por debajo de un límite de ingresos. Revisa la licencia vigente en su página antes de usarlo en un trabajo pagado. Se instala aparte con `pip install -e ".[marker]"`.
 - pdfplumber y pypdfium2 (motor `basic` e inspección): MIT / Apache-2.0 / BSD.
+
+## Construir el programa tú mismo
+
+En el entorno de la Opción B:
+```powershell
+pip install -e ".[docling,build]"
+python packaging\build.py completo     # o: basico
+```
+Queda en `dist\completo\pdfkb\pdfkb.exe`. En GitHub lo hace solo el flujo *Construir programa Windows* (Actions), gratis dentro de los minutos mensuales de GitHub.
 
 ## Pruebas
 

@@ -114,12 +114,17 @@ def test_save_and_search(tmp_path):
 
     assert (book_dir / "tables" / "t0001_p0042.csv").read_text(encoding="utf-8-sig").startswith("phi,Nc")
     assert (book_dir / "tablas.xlsx").exists()
-    chapter_files = sorted(path.name for path in (book_dir / "chapters").glob("*.md"))
-    assert "01 Chapter 3 Shallow Foundations.md" in chapter_files
-    chapter_text = (book_dir / "chapters" / "01 Chapter 3 Shallow Foundations.md").read_text(encoding="utf-8")
+    chapter_dir = book_dir / "chapters" / "01 Chapter 3 Shallow Foundations"
+    note_files = sorted(path.name for path in chapter_dir.glob("*.md"))
+    assert note_files[0] == "01.00 Chapter 3 Shallow Foundations.md"
+    assert "01.01 3.2 Terzaghi's Bearing Capacity Theory.md" in note_files
+    chapter_text = (chapter_dir / "01.00 Chapter 3 Shallow Foundations.md").read_text(encoding="utf-8")
+    assert "[[das/chapters/01 Chapter 3 Shallow Foundations/01.01 3.2 Terzaghi's Bearing Capacity Theory|" in chapter_text
+    section_text = (chapter_dir / "01.01 3.2 Terzaghi's Bearing Capacity Theory.md").read_text(encoding="utf-8")
+    assert 'section: "3.2 Terzaghi\'s Bearing Capacity Theory"' in section_text
+    assert "pdf_page_start: 41" in section_text
     assert chapter_text.startswith("---\ntitle: ")
     assert 'author: "B. M. Das"' in chapter_text
-    assert "pdf_page_start: 40" in chapter_text
     library = json.loads((tmp_path / "library.json").read_text(encoding="utf-8"))
     assert library["books"][0]["counts"]["formulas"] == 1
 

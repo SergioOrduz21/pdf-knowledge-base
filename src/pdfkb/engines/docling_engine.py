@@ -27,7 +27,7 @@ def build_converter(
 ):
     from docling.datamodel.accelerator_options import AcceleratorDevice, AcceleratorOptions
     from docling.datamodel.base_models import InputFormat
-    from docling.datamodel.pipeline_options import PdfPipelineOptions, RapidOcrOptions
+    from docling.datamodel.pipeline_options import EasyOcrOptions, PdfPipelineOptions, RapidOcrOptions
     from docling.document_converter import DocumentConverter, PdfFormatOption
 
     options = PdfPipelineOptions()
@@ -40,9 +40,19 @@ def build_converter(
     options.images_scale = 2.0
     options.do_ocr = use_ocr
     if use_ocr:
-        # RapidOCR comes with Docling and needs no extra program on Windows.
-        options.ocr_options = RapidOcrOptions(force_full_page_ocr=force_full_page_ocr)
+        if ocr_backend() == "easyocr":
+            # EasyOCR reads Spanish accents and ñ. Its models download once, the first time.
+            options.ocr_options = EasyOcrOptions(lang=languages, force_full_page_ocr=force_full_page_ocr)
+        else:
+            log.warning("EasyOCR no está instalado; uso RapidOCR, que puede perder tildes y eñes.")
+            options.ocr_options = RapidOcrOptions(force_full_page_ocr=force_full_page_ocr)
     return DocumentConverter(format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=options)})
+
+
+def ocr_backend() -> str:
+    from importlib.util import find_spec
+
+    return "easyocr" if find_spec("easyocr") is not None else "rapidocr"
 
 
 def item_page(item) -> int:

@@ -8,7 +8,8 @@ Layout::
         metadata.json              title, author, source file, pages, engine...
         book.md                    whole book in Markdown with <!-- página N --> markers
         <Título>.md                index note with links to every chapter (Obsidian)
-        chapters/01 <capítulo>.md  one Markdown file per chapter, with YAML properties
+        chapters/01 <capítulo>/01.02 <sección>.md  one note per section (long ones in parts),
+                                   with YAML properties and prev/next links
         chunks.jsonl               citable pieces (one JSON per line) for search/apps
         formulas.json              every formula with page, chapter, section
         formulas_revision.md       same formulas, easy to read and check by hand
@@ -33,6 +34,7 @@ from pathlib import Path
 from typing import Optional
 
 from .blocks import FIGURE, HEADING, TABLE, Block
+from .notes import DEFAULT_MAX_LINES, write_notes
 from .render import blocks_to_markdown
 
 LIBRARY_FILE = "library.json"
@@ -208,18 +210,24 @@ def write_formula_review(path: Path, formula_records: list[dict], book_title: st
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
-def write_book_index(book_dir: Path, metadata: dict, chapter_links: list[tuple[str, dict]]) -> None:
-    """Index note with [[links]] to every chapter, for Obsidian."""
+def write_book_index(book_dir: Path, metadata: dict, notes: list) -> None:
+    """Index note with [[links]] to every chapter and section, for Obsidian."""
+    from .notes import link
+
+    book_id = metadata["book_id"]
     lines = [frontmatter(note_fields(metadata, pages=metadata.get("pages"))) + f"# {metadata['title']}", ""]
     if metadata.get("author"):
         lines += [f"**Autor:** {metadata['author']}", ""]
-    lines += ["## Capítulos", ""]
-    for name, fields in chapter_links:
-        pages = ""
-        if fields.get("pdf_page_start"):
-            pages = f" (pp. PDF {fields['pdf_page_start']}-{fields['pdf_page_end']})"
-        lines.append(f"- [[chapters/{name}|{fields['title']}]]{pages}")
-    lines += ["", "## Para revisar", "", "- [[formulas_revision|Fórmulas]]", "- Tablas: `tablas.xlsx` y carpeta `tables/`", ""]
+    lines += ["## Contenido", ""]
+    for note in notes:
+        span = page_span(note.blocks, 0)
+        pages = f" (pp. PDF {span['pdf_page_start']}-{span['pdf_page_end']})" if span else ""
+        if note.section is None:
+            if note.part == 1:
+                lines.append(f"- {link(book_id, note, note.title)}")
+        else:
+            lines.append(f"    - {link(book_id, note)}{pages}")
+    lines += ["", "## Para revisar", "", f"- [[{book_id}/formulas_revision|Fórmulas]]", "- Tablas: `tablas.xlsx` y carpeta `tables/`", ""]
     (book_dir / f"{safe_filename(metadata['title'])}.md").write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -271,6 +279,7 @@ def save_book(
     page_offset: int = 0,
     overwrite: bool = True,
     keep_images: bool = False,
+    max_note_lines: int = DEFAULT_MAX_LINES,
 ) -> Path:
     book_dir = kb_dir / "books" / metadata["book_id"]
     kept_images = kb_dir / f".images-{metadata['book_id']}.tmp"
@@ -310,23 +319,8 @@ def save_book(
         + blocks_to_markdown(blocks, page_offset=page_offset),
         encoding="utf-8",
     )
-    chapters_dir = book_dir / "chapters"
-    chapters_dir.mkdir()
-    chapter_links = []
-    chapter_number = 0
-    for title, group in split_by_chapter(blocks):
-        if title == "inicio":
-            index, label = 0, "Inicio"
-        else:
-            chapter_number += 1
-            index, label = chapter_number, title
-        name = safe_filename(f"{index:02d} {label}")
-        fields = note_fields(metadata, title=label, chapter=label, chapter_index=index, **page_span(group, page_offset))
-        (chapters_dir / f"{name}.md").write_text(
-            frontmatter(fields) + blocks_to_markdown(group, page_offset=page_offset), encoding="utf-8"
-        )
-        chapter_links.append((name, fields))
-    write_book_index(book_dir, metadata, chapter_links)
+    notes = write_notes(book_dir, metadata, blocks, page_offset, max_note_lines)
+    write_book_index(book_dir, metadata, notes)
 
     write_jsonl(book_dir / "chunks.jsonl", chunks)
     write_json(book_dir / "formulas.json", formulas)

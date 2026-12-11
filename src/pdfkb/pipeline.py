@@ -15,6 +15,7 @@ from .chunker import DEFAULT_MAX_CHARS, build_chunks
 from .engines import get_engine
 from .extract import extract_records, label_ids
 from .inspect_pdf import PdfReport, inspect_pdf
+from .notes import DEFAULT_MAX_LINES, clamp_max_lines
 from .store import file_sha256, save_book, slugify
 from .structure import assign_heading_levels
 
@@ -27,6 +28,7 @@ class ConvertOptions:
     page_range: Optional[tuple[int, int]] = None
     page_offset: int = 0
     max_chunk_chars: int = DEFAULT_MAX_CHARS
+    max_note_lines: int = DEFAULT_MAX_LINES
     batch_size: int = 40
     threads: int = 4
     languages: list[str] = field(default_factory=lambda: ["es", "en"])
@@ -110,7 +112,14 @@ def convert_pdf(
     use_ocr, force_full_page_ocr = decide_ocr(report, options.ocr)
     if options.engine == "basic" and report.needs_ocr:
         raise RuntimeError("Este PDF es escaneado y el motor 'basic' no hace OCR. Usa --engine docling.")
-    say(f"OCR: {'sí (página completa)' if force_full_page_ocr else 'solo donde falte texto' if use_ocr else 'no'}")
+    if use_ocr:
+        scope = "en todas las páginas" if force_full_page_ocr else "solo en las páginas sin texto"
+        say(
+            f"OCR activado {scope}, en español e inglés. Es más lento y las fórmulas salen menos exactas: "
+            "revísalas contra el PDF."
+        )
+    else:
+        say("OCR: no hace falta, el PDF tiene texto.")
 
     book_id = book.book_id or slugify(book.title)
     started = time.time()
@@ -141,6 +150,7 @@ def convert_pdf(
         "pages": report.page_count,
         "page_range": list(options.page_range) if options.page_range else None,
         "page_offset": options.page_offset,
+        "max_note_lines": clamp_max_lines(options.max_note_lines),
         "scanned": report.needs_ocr,
         "ocr_used": use_ocr,
         "engine": options.engine,
@@ -149,7 +159,10 @@ def convert_pdf(
         "seconds": round(time.time() - started, 1),
         "converted_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
-    book_dir = save_book(kb_dir, metadata, blocks, chunks, formulas, tables, options.page_offset, options.overwrite)
+    book_dir = save_book(
+        kb_dir, metadata, blocks, chunks, formulas, tables, options.page_offset, options.overwrite,
+        max_note_lines=metadata["max_note_lines"],
+    )
     say(
         f"Listo en {metadata['seconds']} s: {len(chunks)} fragmentos, {len(formulas)} fórmulas, "
         f"{len(tables)} tablas -> {book_dir}"
@@ -157,7 +170,12 @@ def convert_pdf(
     return book_dir
 
 
-def rebuild_book(book_dir: Path, max_chunk_chars: int = DEFAULT_MAX_CHARS, page_offset: Optional[int] = None) -> Path:
+def rebuild_book(
+    book_dir: Path,
+    max_chunk_chars: int = DEFAULT_MAX_CHARS,
+    page_offset: Optional[int] = None,
+    max_note_lines: Optional[int] = None,
+) -> Path:
     """Re-create chunks/formulas/tables from blocks.jsonl without converting the PDF again."""
     from .store import load_blocks, read_metadata
 
@@ -167,9 +185,14 @@ def rebuild_book(book_dir: Path, max_chunk_chars: int = DEFAULT_MAX_CHARS, page_
     if page_offset is not None:
         metadata["page_offset"] = page_offset
     offset = metadata.get("page_offset") or 0
+    if max_note_lines is not None:
+        metadata["max_note_lines"] = clamp_max_lines(max_note_lines)
+    note_lines = metadata.get("max_note_lines") or DEFAULT_MAX_LINES
     blocks = structure_blocks(load_blocks(book_dir), metadata["book_id"], metadata["title"])
     chunks = build_chunks(blocks, metadata["book_id"], metadata["title"], max_chunk_chars, offset)
     formulas, tables = extract_records(blocks, metadata["book_id"], offset)
     metadata.pop("counts", None)
     metadata["rebuilt_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    return save_book(book_dir.parent.parent, metadata, blocks, chunks, formulas, tables, offset, overwrite=True, keep_images=True)
+    return save_book(book_dir.parent.parent, metadata, blocks, chunks, formulas, tables, offset, overwrite=True, keep_images=True,
+        max_note_lines=note_lines,
+    )

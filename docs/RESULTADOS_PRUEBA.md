@@ -19,7 +19,10 @@ No se usó ningún libro con derechos de autor.
 | Traducción de un documento de Docling a la base (`tests/test_docling_mapping.py`) | Bien: títulos, fórmula en LaTeX, tabla con su título, encabezados de página quitados |
 | Lectura del Markdown de Marker (páginas, fórmulas `$$`, tablas, listas) | Bien, con un ejemplo armado a mano |
 | `rebuild` sin volver a convertir | Bien, conserva las imágenes |
-| Pruebas automáticas | 17 de 17 pasan |
+| Notas por sección y partes (`tests/test_notes.py`) | Bien: una nota por sección; una sección de unas 370 líneas con límite de 200 queda en 2 partes de 184 y 182 líneas, sin partir fórmulas ni tablas, con propiedades y enlaces anterior/siguiente |
+| Ventana (`pdfkb.gui`) | Bien: se manejó con un script en una pantalla virtual; convierte, muestra el registro y avisa si un dato está mal |
+| Programa empaquetado (PyInstaller) | Bien: la versión básica convierte. La completa arranca Docling y llega hasta la descarga de modelos, que aquí está bloqueada |
+| Pruebas automáticas | 20 de 20 pasan |
 
 La carpeta `examples/salida_motor_basic` tiene la salida real del motor `basic` para que veas el formato. Ábrela en Obsidian.
 

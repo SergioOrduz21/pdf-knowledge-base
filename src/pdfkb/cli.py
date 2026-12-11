@@ -10,6 +10,7 @@ from pathlib import Path
 
 from . import __version__
 from .chunker import DEFAULT_MAX_CHARS
+from .notes import DEFAULT_MAX_LINES, MIN_MAX_LINES
 
 DEFAULT_KB = "knowledge_base"
 
@@ -61,6 +62,7 @@ def command_convert(args) -> int:
         page_range=args.pages,
         page_offset=args.page_offset,
         max_chunk_chars=args.chunk_chars,
+        max_note_lines=args.max_lines,
         batch_size=args.batch_size,
         threads=args.threads,
         overwrite=True,
@@ -73,7 +75,7 @@ def command_rebuild(args) -> int:
     from .pipeline import rebuild_book
 
     book_dir = Path(args.kb) / "books" / args.book_id
-    rebuild_book(book_dir, args.chunk_chars, args.page_offset)
+    rebuild_book(book_dir, args.chunk_chars, args.page_offset, args.max_lines)
     print(f"Reconstruido: {book_dir}")
     return 0
 
@@ -143,6 +145,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--page-offset", type=int, default=0, help="páginas del PDF antes de la página impresa 1 (para citar bien)"
     )
     convert_cmd.add_argument("--chunk-chars", type=int, default=DEFAULT_MAX_CHARS, help="tamaño máximo de cada fragmento")
+    convert_cmd.add_argument(
+        "--max-lines",
+        type=int,
+        default=DEFAULT_MAX_LINES,
+        help=f"máximo de líneas por nota .md; una sección más larga se parte en partes (por defecto {DEFAULT_MAX_LINES}, mínimo {MIN_MAX_LINES})",
+    )
     convert_cmd.add_argument("--batch-size", type=int, default=40, help="páginas por tanda (baja si te falta RAM)")
     convert_cmd.add_argument("--threads", type=int, default=4, help="hilos de CPU para los modelos")
     convert_cmd.set_defaults(handler=command_convert)
@@ -151,6 +159,7 @@ def build_parser() -> argparse.ArgumentParser:
     rebuild_cmd.add_argument("book_id")
     rebuild_cmd.add_argument("--chunk-chars", type=int, default=DEFAULT_MAX_CHARS)
     rebuild_cmd.add_argument("--page-offset", type=int, default=None)
+    rebuild_cmd.add_argument("--max-lines", type=int, default=None, help="máximo de líneas por nota .md (si no lo pones, usa el de la conversión)")
     rebuild_cmd.set_defaults(handler=command_rebuild)
 
     search_cmd = commands.add_parser("search", help="busca en todos los libros de la base")
