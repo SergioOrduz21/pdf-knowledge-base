@@ -12,6 +12,8 @@ Empieza aquí. Cada fila te manda al archivo exacto; no hace falta leer todo.
 | [CONVENCIONES.md](CONVENCIONES.md) | Nombres, prefijos, idiomas, estilo | Vas a crear un archivo, función o campo |
 | [SALIDA.md](SALIDA.md) | Archivos que se generan y sus campos | Una app va a leer la base de conocimiento |
 | [DESARROLLO.md](DESARROLLO.md) | Instalar, pruebas, construir el .exe, GitHub Actions | Vas a probar, compilar o publicar |
+| [decisions/README.md](decisions/README.md) | Registro de decisiones: qué se decidió, por qué y qué se descartó | Vas a cambiar algo de fondo o no entiendes por qué algo está así |
+| [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) | Licencia de cada dependencia y si permite vender cerrado | Vas a agregar una biblioteca o un motor |
 | [RESULTADOS_PRUEBA.md](RESULTADOS_PRUEBA.md) | Qué se probó y cómo salió | Quieres saber qué está verificado |
 | [../README.md](../README.md) | Manual de uso para el usuario final | Quieres saber cómo se usa |
 
@@ -36,6 +38,7 @@ Empieza aquí. Cada fila te manda al archivo exacto; no hace falta leer todo.
 | Carpeta por defecto, comportamiento del .exe | `src/pdfkb/runtime.py` | |
 | Empaquetado del .exe | `packaging/build.py`, `packaging/launcher_*.py` | |
 | Compilación automática en GitHub | `.github/workflows/build-windows.yml` | |
+| Licencias que van junto al .exe | `packaging/build.py` → `copy_license_files`, `BLOCKED_MODULES` | |
 
 ## Reglas que no se rompen
 
@@ -44,3 +47,5 @@ Empieza aquí. Cada fila te manda al archivo exacto; no hace falta leer todo.
 3. Nunca se parte una fórmula, una tabla ni una figura entre dos notas.
 4. Todo lo que ve el usuario va en español; los nombres en el código, en inglés.
 5. Si cambias el código, actualiza el documento de la fila correspondiente.
+6. Una decisión de fondo nueva (motor, licencia, formato, tecnología) va como registro en [decisions/](decisions/README.md).
+7. Nada con licencia GPL, AGPL o no comercial entra al `.exe`. Revisa [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) antes de agregar una biblioteca.

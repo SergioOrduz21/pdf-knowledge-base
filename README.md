@@ -38,7 +38,7 @@ Las notas quedan listas para **Obsidian**: cada nota tiene propiedades (libro, a
 
 ## Opción A: programa para Windows (sin instalar nada)
 
-No se instala: se descomprime y se abre.
+Es **portable**: no hay instalador. Se descomprime un `.zip` y se abre `pdfkb.exe`. No toca el registro de Windows ni pide permisos de administrador; para quitarlo, borras la carpeta. Se dejó así a propósito (ver [docs/decisions](docs/decisions/README.md)).
 
 1. Entra al repo en GitHub y abre **Releases** (columna derecha) → **Programa para Windows**.
    Si todavía no aparece, en la pestaña **Actions** abre *Construir programa Windows* y dale **Run workflow**; tarda entre 20 y 40 minutos.
@@ -275,10 +275,10 @@ Errores comunes: subíndices perdidos (`N_c` sale como `Nc`), primas de `c'` y `
 
 ## Licencias
 
-- Este proyecto: MIT.
-- [Docling](https://github.com/docling-project/docling): MIT (IBM). Sin restricción de uso comercial.
-- [Marker](https://github.com/datalab-to/marker): el código es GPL-3.0 y los pesos de sus modelos tienen una licencia propia que es gratis para uso personal, investigación y empresas pequeñas por debajo de un límite de ingresos. Revisa la licencia vigente en su página antes de usarlo en un trabajo pagado. Se instala aparte con `pip install -e ".[marker]"`.
-- pdfplumber y pypdfium2 (motor `basic` e inspección): MIT / Apache-2.0 / BSD.
+- **Este proyecto**: propietario, todos los derechos reservados, a nombre de Sergio Alejandro Orduz (ver [`LICENSE`](LICENSE)). Nadie puede copiarlo, distribuirlo ni venderlo sin permiso escrito. Se puede abrir más adelante si se decide.
+- **Bibliotecas de terceros**: cada una tiene su licencia. La lista completa, y cuáles permiten vender el programa cerrado, está en [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). En corto: Docling, MarkItDown, pdfplumber, pypdfium2 y PyTorch sí lo permiten; **Marker no** (GPL-3.0 y modelos con límite de ingresos), por eso es opcional y no va en el `.exe`.
+- El `.zip` del programa trae `LICENSE`, `THIRD_PARTY_NOTICES.md` y la carpeta `licencias/` con el texto de cada biblioteca incluida.
+- Esto no es asesoría legal: antes de vender, conviene que lo revise un abogado.
 
 ## Construir el programa tú mismo
 

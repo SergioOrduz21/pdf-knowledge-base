@@ -1,0 +1,30 @@
+# Registro de decisiones
+
+Cada decisión importante del proyecto está en un archivo corto: contexto, decisión, por qué y alternativas. Sirve para que una persona o una IA sepa hacia dónde va el proyecto sin preguntar.
+
+| N.º | Decisión | Fecha | Estado |
+|---|---|---|---|
+| [0001](0001-registro-de-decisiones.md) | Llevar un registro de decisiones | 2026-12-11 | aceptada |
+| [0002](0002-solo-gratis-y-local.md) | Solo herramientas gratuitas y que corren en el PC | 2026-12-11 | aceptada |
+| [0003](0003-docling-motor-por-defecto.md) | Docling como motor por defecto | 2026-12-11 | aceptada |
+| [0004](0004-marker-opcional.md) | Marker queda opcional y fuera del .exe | 2026-12-11 | aceptada |
+| [0005](0005-motores-simples.md) | MarkItDown y Básico para PDFs simples | 2026-12-11 | aceptada |
+| [0006](0006-registro-de-motores.md) | Motores enchufables con un registro | 2026-12-11 | aceptada |
+| [0007](0007-logica-separada-de-la-interfaz.md) | La lógica está separada de la ventana | 2026-12-11 | aceptada |
+| [0008](0008-ventana-basica-tkinter.md) | Ventana básica en Tkinter primero, estética después | 2026-12-11 | aceptada |
+| [0009](0009-notas-por-seccion.md) | Notas por sección con un máximo de líneas | 2026-12-11 | aceptada |
+| [0010](0010-formato-obsidian.md) | Formato pensado para Obsidian | 2026-12-11 | aceptada |
+| [0011](0011-figuras-como-imagenes.md) | Figuras como imágenes, sin leer gráficas con IA por ahora | 2026-12-11 | aceptada |
+| [0012](0012-formulas-y-tablas-aparte.md) | Fórmulas y tablas aparte para revisarlas a mano | 2026-12-11 | aceptada |
+| [0013](0013-ocr-espanol-ingles.md) | OCR en español e inglés para libros escaneados | 2026-12-11 | aceptada |
+| [0014](0014-exe-portable-github-actions.md) | Programa .exe portable armado con GitHub Actions | 2026-12-11 | aceptada |
+| [0015](0015-licencia-propietaria.md) | Licencia propietaria y revisión de licencias de dependencias | 2026-12-11 | aceptada |
+| [0016](0016-docs-para-desarrolladores.md) | Documentación para desarrolladores con un índice | 2026-12-11 | aceptada |
+| [0017](0017-idioma-codigo-y-textos.md) | Código en inglés, textos para el usuario en español | 2026-12-11 | aceptada |
+
+## Cómo agregar una decisión
+
+1. Copia [`plantilla.md`](plantilla.md) como `NNNN-nombre-corto.md` con el número siguiente.
+2. Llena las cuatro partes en pocas líneas.
+3. Agrégala a la tabla de arriba.
+4. Si reemplaza una anterior, no borres la vieja: cambia su estado a `reemplazada por NNNN`.

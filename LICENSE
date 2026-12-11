@@ -1,21 +1,51 @@
-MIT License
+Copyright (c) 2026 Sergio Alejandro Orduz. All rights reserved.
 
-Copyright (c) 2026 Sergio Alejandro Orduz
+PROPRIETARY LICENSE
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This software, including its source code, documentation, build scripts and
+packaged programs (the "Software"), is the property of Sergio Alejandro Orduz
+(the "Owner").
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. No license is granted. Except as stated in section 2, no one may use, copy,
+   modify, merge, publish, distribute, sublicense, sell, rent or create
+   derivative works of the Software, in whole or in part, without the Owner's
+   prior written permission.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. Permitted use. A person who received a copy of the Software directly from
+   the Owner may run it for their own personal, non-commercial use. This
+   permission ends if the Owner withdraws it in writing, and it does not
+   include redistribution.
+
+3. Third-party components. The Software uses third-party libraries and models
+   that are licensed by their own authors under their own terms. Those terms
+   apply to those components and are listed in THIRD_PARTY_NOTICES.md. Nothing
+   in this license restricts rights that those terms give you.
+
+4. No warranty. The Software is provided "as is", without warranty of any
+   kind, express or implied, including fitness for a particular purpose. In no
+   event shall the Owner be liable for any claim, damages or other liability
+   arising from the use of the Software.
+
+5. The Owner may change these terms for future versions, including releasing
+   the Software under an open source license.
+
+For permissions, contact the Owner through the repository on GitHub.
+
+-------------------------------------------------------------------------------
+
+Traducción informativa al español (en caso de duda, vale el texto en inglés):
+
+Copyright (c) 2026 Sergio Alejandro Orduz. Todos los derechos reservados.
+
+1. No se concede ninguna licencia. Salvo lo dicho en el punto 2, nadie puede
+   usar, copiar, modificar, publicar, distribuir, sublicenciar, vender,
+   alquilar ni crear obras derivadas del Software, total o parcialmente, sin
+   permiso previo y por escrito del Titular.
+2. Uso permitido. Quien reciba una copia directamente del Titular puede usarla
+   para su propio uso personal y no comercial. El Titular puede retirar este
+   permiso por escrito, y no incluye redistribuirla.
+3. Componentes de terceros. Las bibliotecas y modelos de terceros tienen sus
+   propias licencias, listadas en THIRD_PARTY_NOTICES.md.
+4. Sin garantía. El Software se entrega "tal cual", sin garantía de ningún tipo.
+5. El Titular puede cambiar estos términos en versiones futuras, incluso
+   publicarlo con una licencia de código abierto.

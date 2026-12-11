@@ -2,7 +2,7 @@
 
 pdfkb convierte libros de ingeniería en PDF a notas Markdown citables (libro, capítulo, sección, página), con fórmulas, tablas y figuras aparte. Gratis y local.
 
-**Empieza por [docs/INDEX.md](docs/INDEX.md)**: te dice qué archivo tocar para cada cosa.
+**Empieza por [docs/INDEX.md](docs/INDEX.md)**: te dice qué archivo tocar para cada cosa. Por qué se decidió cada cosa está en [docs/decisions/](docs/decisions/README.md).
 
 ## Reglas
 
@@ -11,4 +11,6 @@ pdfkb convierte libros de ingeniería en PDF a notas Markdown citables (libro, c
 - Nombres en el código en inglés; todo lo que ve el usuario en español. Ver [docs/CONVENCIONES.md](docs/CONVENCIONES.md).
 - Nunca partir una fórmula, una tabla ni una figura entre dos notas.
 - Solo herramientas gratuitas y que corran sin GPU.
+- El proyecto es propietario ([LICENSE](LICENSE)). No agregues dependencias GPL, AGPL o no comerciales al `.exe`; anota cada dependencia nueva en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- Cada decisión de fondo nueva va como registro en `docs/decisions/` (usa `plantilla.md`).
 - Antes de terminar: `pytest -q` en verde y actualizar el documento de `docs/` que corresponda.
