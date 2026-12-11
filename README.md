@@ -43,7 +43,7 @@ Es **portable**: no hay instalador. Se descomprime un `.zip` y se abre `pdfkb.ex
 1. Entra al repo en GitHub y abre **Releases** (columna derecha) → **Programa para Windows**.
    Si todavía no aparece, en la pestaña **Actions** abre *Construir programa Windows* y dale **Run workflow**; tarda entre 20 y 40 minutos.
 2. Descarga uno de los dos `.zip`:
-   - **`pdfkb-completo-windows.zip`**: con Docling. Lee fórmulas, tablas y escaneados. Pesa bastante (alrededor de 1 GB o más) porque trae PyTorch adentro.
+   - **`pdfkb-completo-windows.zip`**: con Docling. Lee fórmulas, tablas y escaneados. Pesa unos 400 MB comprimido porque trae PyTorch adentro.
    - **`pdfkb-basico-windows.zip`**: pequeño y rápido, pero **no lee fórmulas ni escaneados**. Sirve para libros de solo texto o para probar.
 3. Clic derecho en el `.zip` → **Extraer todo...** → elige una carpeta, por ejemplo `Documentos\pdfkb-programa`.
 4. Entra a la carpeta `pdfkb` y abre **`pdfkb.exe`**. No muevas el `.exe` fuera de su carpeta: necesita la carpeta `_internal` que está al lado.
@@ -111,7 +111,7 @@ pdfkb search "Fellenius dovelas"
    - **Páginas desde/hasta**: para probar con un capítulo antes del libro completo. Vacío = todo.
    - **Páginas antes de la página 1 impresa**: si la página 1 del libro es la 19 del PDF, escribe 18. Así las citas dicen la página del libro.
    - **Máximo de líneas por nota .md**: 500 por defecto. Ponle 700 si prefieres notas más largas, o 300 si las quieres más cortas (mínimo 50).
-   - **Convertir fórmulas a LaTeX**: quítalo si no te interesan las fórmulas; va mucho más rápido.
+   - **Pasar fórmulas a LaTeX**: viene apagado porque es **muy lento** (minutos por fórmula, ver [Velocidad](#velocidad)). Sin marcarlo, las fórmulas igual se detectan y quedan con su página en `formulas_revision.md`. Márcalo solo para las páginas que necesites, poniendo el rango en *Páginas desde/hasta*.
 4. **Carpeta de la base**: dónde se guarda todo. Por defecto `Documentos\pdfkb\knowledge_base`.
 5. **Convertir**. Al terminar, **Abrir resultado** abre la carpeta del libro.
 
@@ -152,7 +152,7 @@ pdfkb convert "C:\Libros\das-cimentaciones.pdf" `
 
 - `--page-offset`: cuántas páginas del PDF van antes de la página **impresa** 1 (portada, índice, prólogo). Si la página 1 del libro es la página 19 del PDF, el offset es 18. Así las citas dicen la página del libro y no la del PDF.
 - `--max-lines 700`: máximo de líneas por nota .md (por defecto 500). Ver [Tamaño de las notas](#tamaño-de-las-notas).
-- `--no-latex`: no convierte fórmulas a LaTeX. Es mucho más rápido; úsalo para libros donde no te interesan las fórmulas.
+- `--latex`: pasa las fórmulas a LaTeX. Es **muy lento** (ver [Velocidad](#velocidad)), así que úsalo con `--pages` solo en el capítulo que necesites, por ejemplo `--pages 120-160 --latex`.
 - `--batch-size 20`: procesa de a 20 páginas. Bájalo si tu PC se queda sin memoria.
 - `--engine markitdown`: MarkItDown, para PDFs simples de solo texto. Sin fórmulas ni OCR.
 - `--engine basic`: conversión en segundos, sin fórmulas. Sirve para ver si el texto sale bien.
@@ -270,8 +270,21 @@ Errores comunes: subíndices perdidos (`N_c` sale como `Nc`), primas de `c'` y `
 - **Motor `basic`**: no lee ecuaciones (salen vacías o rotas) y solo detecta tablas con bordes. Es para pruebas rápidas.
 - **Títulos de capítulo**: se detectan por el texto (`Capítulo 3`, `Chapter 3`, `3.2 ...`). Si un libro usa otro formato, avísame y se ajusta.
 - **Programa .exe**: no está firmado, así que Windows lo advierte la primera vez. El completo pesa mucho porque lleva PyTorch.
-- **Velocidad**: en CPU, la conversión de fórmulas a LaTeX es la parte lenta. Para un libro grande, déjalo corriendo o convierte por capítulos con `--pages`.
+- **Velocidad**: pasar fórmulas a LaTeX es lo lento. Por eso viene apagado (ver [Velocidad](#velocidad)).
 - **Notas al pie y encabezados de página**: los encabezados repetidos se quitan; las notas al pie quedan como texto pequeño.
+
+## Velocidad
+
+Medido con el PDF de ejemplo (3 páginas, 8 ecuaciones, 2 tablas) en el computador gratis de GitHub (4 núcleos, sin tarjeta gráfica). Tu PC puede ir más rápido o más lento.
+
+| Qué | Tiempo | Aproximado |
+|---|---|---|
+| MarkItDown | 7 s para 3 páginas | segundos por libro corto |
+| Docling **sin** LaTeX (lo normal) | 35 s para 3 páginas, contando la carga de los modelos | unos 6 s por página: un libro de 400 páginas, del orden de 40 minutos |
+| Docling escaneado (OCR), sin LaTeX | 87 s para 3 páginas | unos 30 s por página |
+| Docling **con** fórmulas a LaTeX | 1517 s (unos 25 minutos) para las 3 páginas; 39 s para la página 3 sola | de 20 segundos a 4 minutos **por fórmula**, según lo complicada que sea |
+
+Con LaTeX en un libro entero, unas 600 fórmulas podrían tardar de 3 horas a más de un día. Por eso la casilla viene apagada: conviertes el libro completo rápido y luego activas LaTeX solo en el capítulo que estés estudiando (*Páginas desde/hasta* en la ventana, o `--pages 120-160 --latex`).
 
 ## Licencias
 

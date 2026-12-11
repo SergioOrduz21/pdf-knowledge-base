@@ -139,7 +139,7 @@ def convert_pdf(
     if engine.supports_formulas:
         if options.with_latex:
             say(
-                "Fórmulas a LaTeX activado: en un procesador normal tarda unos 2 a 4 minutos por fórmula. "
+                "Fórmulas a LaTeX activado: sin tarjeta gráfica tarda de 20 segundos a 4 minutos por fórmula. "
                 "Para un libro entero, úsalo solo en las páginas que lo necesiten."
             )
         else:

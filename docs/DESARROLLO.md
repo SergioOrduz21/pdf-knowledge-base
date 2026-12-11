@@ -44,8 +44,9 @@ Sale en `dist/<versión>/pdfkb/pdfkb.exe`. Si el completo falla con "No such fil
 `.github/workflows/build-windows.yml` corre en Windows al lanzar la acción a mano o al crear una etiqueta `v*`:
 
 1. Pruebas.
-2. Docling de verdad con los dos PDFs de ejemplo (imprime los resultados en el registro y los guarda como artefacto).
-3. Construye el .exe, lo prueba convirtiendo un PDF y sube el zip al release `programa-windows`.
+2. Docling de verdad, sin LaTeX, con los dos PDFs de ejemplo (imprime los resultados en el registro y los guarda como artefacto). Máximo 30 minutos.
+3. Construye el .exe (con `LICENSE`, `THIRD_PARTY_NOTICES.md` y `licencias/` al lado), lo prueba convirtiendo un PDF y sube el zip al release `programa-windows`.
+4. Al final mide fórmulas a LaTeX en una sola página. Es lento y, si falla o se pasa de 25 minutos, no frena la publicación.
 
 ## Al terminar un cambio
 
@@ -56,3 +57,4 @@ Sale en `dist/<versión>/pdfkb/pdfkb.exe`. Si el completo falla con "No such fil
   ```powershell
   pdfkb --kb examples/salida_motor_basic convert examples/apuntes_cimentaciones.pdf --engine basic --title "Apuntes de geotecnia (ejemplo)" --author "Documento de prueba" --book-id apuntes-ejemplo
   ```
+- El PDF de ejemplo se arma con Typst desde `examples/apuntes_cimentaciones.typ` (`pip install typst`, luego `python -c "import typst; typst.compile('examples/apuntes_cimentaciones.typ', output='examples/apuntes_cimentaciones.pdf')"`). El escaneado son esas páginas pasadas a imagen a 200 ppp.
