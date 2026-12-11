@@ -1,0 +1,42 @@
+# Resultados de la prueba (11 de diciembre de 2026)
+
+## PDF de prueba
+
+`examples/apuntes_cimentaciones.pdf`: 3 páginas escritas para esta prueba (texto libre, CC0), con dos capítulos, siete ecuaciones (Terzaghi, factores Nc/Nq/Nγ, Fellenius, Bishop), dos tablas y una gráfica. Las ecuaciones están dibujadas como objetos, no como texto, igual que en muchos libros.
+
+`examples/apuntes_escaneado.pdf`: el mismo documento convertido a imágenes, para probar el OCR.
+
+No se usó ningún libro con derechos de autor.
+
+## Qué se probó y cómo salió
+
+| Prueba | Resultado |
+|---|---|
+| Detectar PDF con texto vs escaneado (`pdfkb inspect`) | Bien: el normal sale "con texto", el escaneado "necesita OCR" |
+| Motor `basic` de punta a punta | Bien: capítulos, secciones, páginas, gráfica guardada como PNG con su título, notas con propiedades para Obsidian, búsqueda con cita |
+| Motor `basic` con ecuaciones | Como se esperaba, **no las lee**: quedan huecos en el texto. Por eso Docling es el motor por defecto |
+| Motor `basic` con tablas sin bordes verticales | No las detecta como tabla; salen como texto |
+| Traducción de un documento de Docling a la base (`tests/test_docling_mapping.py`) | Bien: títulos, fórmula en LaTeX, tabla con su título, encabezados de página quitados |
+| Lectura del Markdown de Marker (páginas, fórmulas `$$`, tablas, listas) | Bien, con un ejemplo armado a mano |
+| `rebuild` sin volver a convertir | Bien, conserva las imágenes |
+| Pruebas automáticas | 17 de 17 pasan |
+
+La carpeta `examples/salida_motor_basic` tiene la salida real del motor `basic` para que veas el formato. Ábrela en Obsidian.
+
+## Lo que falta probar en tu PC
+
+**Docling y Marker no se corrieron completos aquí**: el entorno en la nube donde se armó esto no tiene acceso a Hugging Face, que es de donde los dos descargan sus modelos la primera vez. En tu PC eso no es problema.
+
+La primera prueba en tu PC es:
+
+```powershell
+pdfkb convert examples\apuntes_cimentaciones.pdf --title "Apuntes de geotecnia (ejemplo)" --book-id apuntes-docling
+```
+
+Debería salir con 7 fórmulas en `formulas_revision.md`, 2 tablas en `tablas.xlsx` y 1 figura. Si algo sale distinto, ese resultado es lo que hay que revisar.
+
+Después, el escaneado (prueba el OCR):
+
+```powershell
+pdfkb convert examples\apuntes_escaneado.pdf --title "Apuntes escaneados" --book-id apuntes-ocr
+```

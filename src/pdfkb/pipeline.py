@@ -1,0 +1,175 @@
+"""Full conversion: PDF -> blocks -> structure -> chunks/formulas/tables -> knowledge base."""
+
+from __future__ import annotations
+
+import re
+import time
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Callable, Optional
+
+from . import __version__
+from .blocks import CAPTION, FIGURE, TABLE, TEXT, Block
+from .chunker import DEFAULT_MAX_CHARS, build_chunks
+from .engines import get_engine
+from .extract import extract_records, label_ids
+from .inspect_pdf import PdfReport, inspect_pdf
+from .store import file_sha256, save_book, slugify
+from .structure import assign_heading_levels
+
+
+@dataclass
+class ConvertOptions:
+    engine: str = "docling"
+    ocr: str = "auto"  # auto | on | off
+    with_latex: bool = True
+    page_range: Optional[tuple[int, int]] = None
+    page_offset: int = 0
+    max_chunk_chars: int = DEFAULT_MAX_CHARS
+    batch_size: int = 40
+    threads: int = 4
+    languages: list[str] = field(default_factory=lambda: ["es", "en"])
+    overwrite: bool = True
+
+
+@dataclass
+class BookInfo:
+    title: str
+    book_id: Optional[str] = None
+    author: Optional[str] = None
+    year: Optional[str] = None
+    edition: Optional[str] = None
+
+
+def decide_ocr(report: PdfReport, mode: str) -> tuple[bool, bool]:
+    """Return (use_ocr, force_full_page_ocr)."""
+    if mode == "off":
+        return False, False
+    if mode == "on":
+        return True, True
+    if report.needs_ocr:
+        return True, True
+    # Mixed PDFs: OCR only fills the parts that have no text layer.
+    return report.is_mixed, False
+
+
+FIGURE_CAPTION = re.compile(r"^\s*(fig\.|figura|figure|gr[aá]fica|chart)\s*[0-9ivx]", re.IGNORECASE)
+TABLE_CAPTION = re.compile(r"^\s*(tabla|table|cuadro)\s*[0-9ivx]", re.IGNORECASE)
+
+
+def attach_captions(blocks: list[Block]) -> list[Block]:
+    """Move "Figura 3.2 ..." / "Tabla 3.1 ..." text next to a figure or table into its caption."""
+    result: list[Block] = []
+    for index, block in enumerate(blocks):
+        if block.kind in (TEXT, CAPTION):
+            previous = result[-1] if result else None
+            following = blocks[index + 1] if index + 1 < len(blocks) else None
+            matched = False
+            for neighbour, pattern, kind in (
+                (previous, FIGURE_CAPTION, FIGURE),
+                (following, FIGURE_CAPTION, FIGURE),
+                (following, TABLE_CAPTION, TABLE),
+                (previous, TABLE_CAPTION, TABLE),
+            ):
+                if (
+                    neighbour is not None
+                    and neighbour.kind == kind
+                    and not neighbour.caption
+                    and neighbour.page == block.page
+                    and pattern.match(block.text)
+                    and len(block.text) < 400
+                ):
+                    neighbour.caption = block.text
+                    matched = True
+                    break
+            if matched:
+                continue
+        result.append(block)
+    return result
+
+
+def structure_blocks(blocks: list[Block], book_id: str, title: str) -> list[Block]:
+    blocks = attach_captions(blocks)
+    blocks = assign_heading_levels(blocks, document_title=title)
+    label_ids(blocks)
+    return blocks
+
+
+def convert_pdf(
+    pdf_path: Path,
+    kb_dir: Path,
+    book: BookInfo,
+    options: ConvertOptions,
+    on_progress: Optional[Callable[[str], None]] = None,
+) -> Path:
+    say = on_progress or (lambda message: None)
+    pdf_path = Path(pdf_path)
+    report = inspect_pdf(pdf_path)
+    say(report.summary())
+    use_ocr, force_full_page_ocr = decide_ocr(report, options.ocr)
+    if options.engine == "basic" and report.needs_ocr:
+        raise RuntimeError("Este PDF es escaneado y el motor 'basic' no hace OCR. Usa --engine docling.")
+    say(f"OCR: {'sí (página completa)' if force_full_page_ocr else 'solo donde falte texto' if use_ocr else 'no'}")
+
+    book_id = book.book_id or slugify(book.title)
+    started = time.time()
+    convert = get_engine(options.engine)
+    blocks = convert(
+        pdf_path,
+        use_ocr=use_ocr,
+        force_full_page_ocr=force_full_page_ocr,
+        with_latex=options.with_latex,
+        languages=options.languages,
+        page_range=options.page_range,
+        batch_size=options.batch_size,
+        threads=options.threads,
+        on_progress=say,
+    )
+    blocks = structure_blocks(blocks, book_id, book.title)
+    chunks = build_chunks(blocks, book_id, book.title, options.max_chunk_chars, options.page_offset)
+    formulas, tables = extract_records(blocks, book_id, options.page_offset)
+
+    metadata = {
+        "book_id": book_id,
+        "title": book.title,
+        "author": book.author,
+        "year": book.year,
+        "edition": book.edition,
+        "source_file": pdf_path.name,
+        "source_sha256": file_sha256(pdf_path),
+        "pages": report.page_count,
+        "page_range": list(options.page_range) if options.page_range else None,
+        "page_offset": options.page_offset,
+        "scanned": report.needs_ocr,
+        "ocr_used": use_ocr,
+        "engine": options.engine,
+        "latex_formulas": options.with_latex,
+        "tool_version": __version__,
+        "seconds": round(time.time() - started, 1),
+        "converted_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
+    book_dir = save_book(kb_dir, metadata, blocks, chunks, formulas, tables, options.page_offset, options.overwrite)
+    say(
+        f"Listo en {metadata['seconds']} s: {len(chunks)} fragmentos, {len(formulas)} fórmulas, "
+        f"{len(tables)} tablas -> {book_dir}"
+    )
+    return book_dir
+
+
+def rebuild_book(book_dir: Path, max_chunk_chars: int = DEFAULT_MAX_CHARS, page_offset: Optional[int] = None) -> Path:
+    """Re-create chunks/formulas/tables from blocks.jsonl without converting the PDF again."""
+    from .store import load_blocks, read_metadata
+
+    metadata = read_metadata(book_dir)
+    if metadata is None:
+        raise FileNotFoundError(f"No hay metadata.json en {book_dir}")
+    if page_offset is not None:
+        metadata["page_offset"] = page_offset
+    offset = metadata.get("page_offset") or 0
+    blocks = structure_blocks(load_blocks(book_dir), metadata["book_id"], metadata["title"])
+    chunks = build_chunks(blocks, metadata["book_id"], metadata["title"], max_chunk_chars, offset)
+    formulas, tables = extract_records(blocks, metadata["book_id"], offset)
+    metadata.pop("counts", None)
+    metadata["rebuilt_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return save_book(book_dir.parent.parent, metadata, blocks, chunks, formulas, tables, offset, overwrite=True, keep_images=True)

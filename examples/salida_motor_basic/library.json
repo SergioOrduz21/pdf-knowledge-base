@@ -1,0 +1,23 @@
+{
+  "books": [
+    {
+      "book_id": "apuntes-ejemplo",
+      "title": "Apuntes de geotecnia (ejemplo)",
+      "author": "Documento de prueba",
+      "year": null,
+      "source_file": "apuntes_cimentaciones.pdf",
+      "pages": 3,
+      "engine": "basic",
+      "converted_at": "2026-12-11T14:05:03+00:00",
+      "counts": {
+        "blocks": 24,
+        "chunks": 8,
+        "formulas": 0,
+        "formulas_with_latex": 0,
+        "tables": 0,
+        "figures": 1,
+        "figure_images": 1
+      }
+    }
+  ]
+}
