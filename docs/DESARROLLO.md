@@ -1,0 +1,58 @@
+# Desarrollo
+
+## Instalar
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+pip install -e ".[docling,markitdown,dev]"
+```
+
+Extras de `pyproject.toml`: `docling`, `marker`, `markitdown`, `dev` (pytest), `build` (PyInstaller).
+
+## Pruebas
+
+```powershell
+pytest -q
+```
+
+| Archivo | Qué prueba |
+|---|---|
+| `tests/test_api.py` | La API pública, validaciones, registro de motores y la **frontera** interfaz/lógica |
+| `tests/test_notes.py` | Notas por sección, partes, que no se corten fórmulas ni tablas |
+| `tests/test_pipeline.py` | Niveles de títulos, fragmentos, guardado, búsqueda, motor básico de punta a punta |
+| `tests/test_docling_mapping.py` | Traducción de un documento de Docling a bloques (sin descargar modelos) |
+| `tests/test_markitdown_engine.py` | Títulos, páginas y tablas con MarkItDown |
+
+Los PDFs de prueba están en `examples/` y son de dominio público. No subas libros con derechos de autor.
+
+Para ver la ventana sin pantalla (Linux): `xvfb-run python -m pdfkb.gui`.
+
+## Construir el programa de Windows
+
+```powershell
+pip install -e ".[docling,markitdown,build]"
+python packaging/build.py basico     # sin Docling (zip de unos 35 MB)
+python packaging/build.py completo   # con Docling y OCR
+python packaging/build.py completo --console   # con consola, para ver errores
+```
+
+Sale en `dist/<versión>/pdfkb/pdfkb.exe`. Si el completo falla con "No such file" o "Could not import module", falta un paquete en `DOCLING_PACKAGES` de `packaging/build.py`.
+
+## GitHub Actions
+
+`.github/workflows/build-windows.yml` corre en Windows al lanzar la acción a mano o al crear una etiqueta `v*`:
+
+1. Pruebas.
+2. Docling de verdad con los dos PDFs de ejemplo (imprime los resultados en el registro y los guarda como artefacto).
+3. Construye el .exe, lo prueba convirtiendo un PDF y sube el zip al release `programa-windows`.
+
+## Al terminar un cambio
+
+- `pytest -q` en verde.
+- Si cambiaste lo que ve el usuario: README.
+- Si cambiaste módulos, nombres o la API: el documento de `docs/` que corresponde y la tabla de [INDEX.md](INDEX.md).
+- Si cambiaste el formato de salida: [SALIDA.md](SALIDA.md) y regenera `examples/salida_motor_basic`:
+  ```powershell
+  pdfkb --kb examples/salida_motor_basic convert examples/apuntes_cimentaciones.pdf --engine basic --title "Apuntes de geotecnia (ejemplo)" --author "Documento de prueba" --book-id apuntes-ejemplo
+  ```

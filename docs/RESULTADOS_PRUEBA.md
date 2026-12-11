@@ -22,7 +22,9 @@ No se usó ningún libro con derechos de autor.
 | Notas por sección y partes (`tests/test_notes.py`) | Bien: una nota por sección; una sección de unas 370 líneas con límite de 200 queda en 2 partes de 184 y 182 líneas, sin partir fórmulas ni tablas, con propiedades y enlaces anterior/siguiente |
 | Ventana (`pdfkb.gui`) | Bien: se manejó con un script en una pantalla virtual; convierte, muestra el registro y avisa si un dato está mal |
 | Programa empaquetado (PyInstaller) | Bien: la versión básica convierte. La completa arranca Docling y llega hasta la descarga de modelos, que aquí está bloqueada |
-| Pruebas automáticas | 20 de 20 pasan |
+| Motor MarkItDown con el PDF de ejemplo | Bien: capítulos, secciones, páginas y las 2 tablas (incluida la que no tiene bordes). No lee las ecuaciones |
+| Frontera ventana / lógica (`tests/test_api.py`) | Bien: la ventana y la terminal solo importan `pdfkb.api` |
+| Pruebas automáticas | 44 de 44 pasan |
 
 La carpeta `examples/salida_motor_basic` tiene la salida real del motor `basic` para que veas el formato. Ábrela en Obsidian.
 

@@ -11,11 +11,12 @@ La idea es que tus apps de cálculo (capacidad portante, estabilidad de taludes 
 ## Qué hace
 
 1. **Revisa el PDF**: si tiene texto seleccionable lo lee directo; si es escaneado activa OCR solo.
-2. **Convierte a Markdown** con uno de tres motores:
+2. **Convierte a Markdown** con uno de cuatro motores:
    | Motor | Para qué | Fórmulas | OCR | Costo |
    |---|---|---|---|---|
    | `docling` (por defecto) | libros de texto, papers | sí, a LaTeX | sí | gratis, código abierto (MIT, IBM) |
    | `marker` (opcional) | segunda opinión cuando Docling falla en algo | sí, a LaTeX | sí | gratis para uso personal; ver licencia abajo |
+   | `markitdown` | PDFs simples de solo texto (MarkItDown, de Microsoft) | **no** | no | gratis, código abierto (MIT) |
    | `basic` | probar en segundos, documentos de solo texto | **no** | no | gratis, sin modelos |
 3. **Parte por capítulo y sección**: una nota por sección, y si una sección es muy larga la parte en 2, 3 o más partes (ver [Tamaño de las notas](#tamaño-de-las-notas)). Cada nota y cada fragmento guarda libro, capítulo, sección y páginas.
 4. **Separa** fórmulas (JSON + una nota para revisarlas), tablas (CSV + un Excel) y gráficas (PNG insertadas en la nota de su sección).
@@ -106,7 +107,7 @@ pdfkb search "Fellenius dovelas"
 1. **Archivo PDF**: *Buscar...* y elige el libro. Debajo aparece cuántas páginas tiene y si es escaneado.
 2. **Datos del libro**: título, autor, edición y año. Salen en cada nota y en las citas. El identificador se llena solo.
 3. **Opciones**:
-   - **Motor**: *Docling* para libros con fórmulas o escaneados; *Básico* para probar rápido.
+   - **Motor**: *Docling* para libros con fórmulas o escaneados; *MarkItDown* para PDFs simples de solo texto; *Básico* para probar rápido. Solo aparecen los que están instalados.
    - **Páginas desde/hasta**: para probar con un capítulo antes del libro completo. Vacío = todo.
    - **Páginas antes de la página 1 impresa**: si la página 1 del libro es la 19 del PDF, escribe 18. Así las citas dicen la página del libro.
    - **Máximo de líneas por nota .md**: 500 por defecto. Ponle 700 si prefieres notas más largas, o 300 si las quieres más cortas (mínimo 50).
@@ -153,7 +154,9 @@ pdfkb convert "C:\Libros\das-cimentaciones.pdf" `
 - `--max-lines 700`: máximo de líneas por nota .md (por defecto 500). Ver [Tamaño de las notas](#tamaño-de-las-notas).
 - `--no-latex`: no convierte fórmulas a LaTeX. Es mucho más rápido; úsalo para libros donde no te interesan las fórmulas.
 - `--batch-size 20`: procesa de a 20 páginas. Bájalo si tu PC se queda sin memoria.
+- `--engine markitdown`: MarkItDown, para PDFs simples de solo texto. Sin fórmulas ni OCR.
 - `--engine basic`: conversión en segundos, sin fórmulas. Sirve para ver si el texto sale bien.
+- `pdfkb engines`: muestra los motores y si están instalados.
 - `--ocr on`: fuerza OCR (por ejemplo, si el texto del PDF sale con caracteres raros).
 
 Si conviertes otra vez el mismo `--book-id`, se reemplaza.
@@ -294,3 +297,9 @@ pytest
 ```
 
 Ver [`docs/RESULTADOS_PRUEBA.md`](docs/RESULTADOS_PRUEBA.md) para lo que se probó y cómo salió.
+
+## Para desarrolladores (o una IA) que quieran meterle mano
+
+Empieza por [`docs/INDEX.md`](docs/INDEX.md): es un índice que dice qué archivo hace qué, sin tener que leer todo. Ahí están la arquitectura, las convenciones de nombres, cómo agregar un motor y la frontera entre la ventana y la lógica.
+
+La ventana está hecha con **Tkinter** y solo llama a `pdfkb.api`. Si algún día quieres otra ventana (otra librería o una página web), se cambia solo la parte gráfica; la lógica queda igual.

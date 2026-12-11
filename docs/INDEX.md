@@ -1,0 +1,46 @@
+# Índice para desarrolladores (y para asistentes de IA)
+
+Empieza aquí. Cada fila te manda al archivo exacto; no hace falta leer todo.
+
+## Documentos
+
+| Documento | Qué tiene | Léelo cuando |
+|---|---|---|
+| [ARQUITECTURA.md](ARQUITECTURA.md) | Capas, flujo PDF → bloques → notas, qué hace cada módulo | Vas a tocar código por primera vez |
+| [INTERFAZ_Y_API.md](INTERFAZ_Y_API.md) | La frontera entre la ventana y la lógica; funciones de `pdfkb.api` | Vas a cambiar la ventana o hacer otra interfaz |
+| [MOTORES.md](MOTORES.md) | Cómo funciona el registro de motores y cómo agregar uno | Quieres otro motor de conversión |
+| [CONVENCIONES.md](CONVENCIONES.md) | Nombres, prefijos, idiomas, estilo | Vas a crear un archivo, función o campo |
+| [SALIDA.md](SALIDA.md) | Archivos que se generan y sus campos | Una app va a leer la base de conocimiento |
+| [DESARROLLO.md](DESARROLLO.md) | Instalar, pruebas, construir el .exe, GitHub Actions | Vas a probar, compilar o publicar |
+| [RESULTADOS_PRUEBA.md](RESULTADOS_PRUEBA.md) | Qué se probó y cómo salió | Quieres saber qué está verificado |
+| [../README.md](../README.md) | Manual de uso para el usuario final | Quieres saber cómo se usa |
+
+## "Quiero cambiar…" → ve a
+
+| Quiero cambiar… | Archivo | Detalle |
+|---|---|---|
+| La ventana (botones, textos, diseño) | `src/pdfkb/ui/tk_app.py` | Solo dibuja y llama a `pdfkb.api` |
+| Qué valida el formulario y sus mensajes de error | `src/pdfkb/api.py` → `ConversionRequest.validate` | Mensajes en español |
+| Los comandos de la terminal | `src/pdfkb/cli.py` | Solo llama a `pdfkb.api` |
+| Agregar o quitar un motor | `src/pdfkb/engines/__init__.py` + `<nombre>_engine.py` | Ver [MOTORES.md](MOTORES.md) |
+| Cómo se lee un PDF con Docling | `src/pdfkb/engines/docling_engine.py` | `build_converter`, `docling_document_to_blocks` |
+| Detectar si un PDF es escaneado | `src/pdfkb/inspect_pdf.py` | Umbrales `MIN_CHARS_PER_PAGE`, `MIN_TEXT_PAGE_RATIO` |
+| Cuándo se activa el OCR | `src/pdfkb/pipeline.py` → `decide_ocr` | |
+| Qué es capítulo, sección o subsección | `src/pdfkb/structure.py` → `infer_heading_level` | Expresiones regulares |
+| Cómo se parten las notas .md y su tamaño | `src/pdfkb/notes.py` | `DEFAULT_MAX_LINES`, `split_into_parts` |
+| Nombres de archivos y propiedades YAML | `src/pdfkb/notes.py`, `src/pdfkb/store.py` → `frontmatter`, `note_fields` | |
+| Cómo se ve cada bloque en Markdown | `src/pdfkb/render.py` → `block_to_markdown` | |
+| Fragmentos para buscar (chunks) | `src/pdfkb/chunker.py` | `DEFAULT_MAX_CHARS` |
+| Fórmulas, tablas y figuras aparte | `src/pdfkb/extract.py`, `src/pdfkb/store.py` → `write_tables`, `write_formula_review` | |
+| La búsqueda | `src/pdfkb/search.py` | BM25 sin internet |
+| Carpeta por defecto, comportamiento del .exe | `src/pdfkb/runtime.py` | |
+| Empaquetado del .exe | `packaging/build.py`, `packaging/launcher_*.py` | |
+| Compilación automática en GitHub | `.github/workflows/build-windows.yml` | |
+
+## Reglas que no se rompen
+
+1. Las interfaces (`ui/`, `cli.py`) importan **solo** `pdfkb.api`. Lo vigila `tests/test_api.py::test_interfaces_only_import_the_api`.
+2. Los motores devuelven `list[Block]` y nada más. Todo lo demás es común (ver [ARQUITECTURA.md](ARQUITECTURA.md)).
+3. Nunca se parte una fórmula, una tabla ni una figura entre dos notas.
+4. Todo lo que ve el usuario va en español; los nombres en el código, en inglés.
+5. Si cambias el código, actualiza el documento de la fila correspondiente.
