@@ -32,7 +32,8 @@ NOT_SHIPPED = {"pyinstaller", "pyinstaller-hooks-contrib", "altgraph", "pefile",
 LICENSE_FILE = re.compile(r"(LICEN[CS]E|COPYING|NOTICE|AUTHORS)", re.IGNORECASE)
 
 # Packages that load data files, plugins or their own version at run time.
-DOCLING_PACKAGES = ["docling", "docling_core", "docling_parse", "docling_ibm_models", "rapidocr", "easyocr", "pypdfium2", "latex2mathml", "transformers", "torchvision"]
+DOCLING_PACKAGES = ["docling", "docling_core", "docling_parse", "docling_ibm_models", "rapidocr", "easyocr", "pypdfium2", "latex2mathml", "transformers", "torchvision",
+                    "kernels", "huggingface_hub", "tokenizers", "safetensors", "accelerate"]
 MARKITDOWN_PACKAGES = ["markitdown", "magika", "pdfminer"]
 MARKITDOWN_METADATA = ["markitdown", "magika", "pdfminer.six"]
 DOCLING_METADATA = [
@@ -58,6 +59,7 @@ DOCLING_METADATA = [
     "pydantic",
     "pydantic-settings",
     "accelerate",
+    "kernels",
 ]
 
 
