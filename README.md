@@ -43,8 +43,8 @@ Es **portable**: no hay instalador. Se descomprime un `.zip` y se abre `pdfkb.ex
 1. Entra al repo en GitHub y abre **Releases** (columna derecha) → **Programa para Windows**.
    Si todavía no aparece, en la pestaña **Actions** abre *Construir programa Windows* y dale **Run workflow**; tarda entre 20 y 40 minutos.
 2. Descarga uno de los dos `.zip`:
-   - **`pdfkb-completo-windows.zip`**: con Docling. Lee fórmulas, tablas y escaneados. Pesa unos 400 MB comprimido porque trae PyTorch adentro.
-   - **`pdfkb-basico-windows.zip`**: pequeño y rápido, pero **no lee fórmulas ni escaneados**. Sirve para libros de solo texto o para probar.
+   - **`pdfkb-completo-windows.zip`** (unos 400 MB): trae los motores Docling, MarkItDown y Básico. Docling lee fórmulas, tablas, figuras y libros escaneados (OCR). **Es el que sirve para libros de ingeniería.** Pesa más porque trae PyTorch, y la primera vez descarga los modelos de Docling (necesita internet una sola vez).
+   - **`pdfkb-basico-windows.zip`** (unos 64 MB): solo MarkItDown y Básico. Rápido y sin descargas, pero **no lee fórmulas ni escaneados**. Sirve para PDFs de solo texto (apuntes, normas) o para probar.
 3. Clic derecho en el `.zip` → **Extraer todo...** → elige una carpeta, por ejemplo `Documentos\pdfkb-programa`.
 4. Entra a la carpeta `pdfkb` y abre **`pdfkb.exe`**. No muevas el `.exe` fuera de su carpeta: necesita la carpeta `_internal` que está al lado.
 5. Si Windows muestra **"Windows protegió su PC"**, es porque el programa no está firmado (firmarlo cuesta). Dale **Más información → Ejecutar de todas formas**.
