@@ -31,11 +31,16 @@ Propuesta de lo que debe cumplirse para llamarla 1.0. Cada punto se puede compro
     protegido con contraseña, PDF dañado, disco lleno, carpeta de salida sin permiso.
 11. La ventana muestra el número de versión (ya lo hace, en su título).
 
+### Nombre y logo
+
+12. La app tiene su nombre definitivo y un logo propio, y los dos se ven en la ventana, en el
+    ícono del .exe y en el manual. (Pedido por Sergio el 12 de diciembre de 2026: entra en la 1.0.)
+
 ### Documentación y publicación
 
-12. El manual (`README.md`) y `SALIDA.md` describen la 1.0 tal como es.
-13. `THIRD_PARTY_NOTICES.md` revisado contra lo que de verdad va en el .exe.
-14. La 1.0 se publica con la etiqueta `v1.0.0`, que arma y sube los dos zips.
+13. El manual (`README.md`) y `SALIDA.md` describen la 1.0 tal como es.
+14. `THIRD_PARTY_NOTICES.md` revisado contra lo que de verdad va en el .exe.
+15. La 1.0 se publica con la etiqueta `v1.0.0`, que arma y sube los dos zips.
 
 ## Ideas a futuro (después de la 1.0)
 
@@ -53,7 +58,6 @@ Propuesta de lo que debe cumplirse para llamarla 1.0. Cada punto se puede compro
 
 ### Otras
 
-- Logo propio para el programa.
 - Versión en Google Colab: convertir en la nube gratis y bajar el `.md`.
 - Servidor propio solo si algún día se vende la herramienta.
 - Bajar más el peso del programa: ver la propuesta en [peso-de-la-app.md](peso-de-la-app.md),
