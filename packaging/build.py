@@ -39,8 +39,8 @@ NOT_SHIPPED = {"pyinstaller", "pyinstaller-hooks-contrib", "altgraph", "pefile",
 # Files inside the bundled libraries that pdfkb never loads (same decision).
 PRUNE = [
     ("cv2", "opencv_videoio_ffmpeg*.dll"),  # OpenCV reading video
-    ("torch", "protoc*"),  # builds PyTorch add-ons
-    ("torch", "torch_shm_manager*"),  # shares memory between processes
+    ("torch/bin", "protoc*"),  # builds PyTorch add-ons
+    ("torch/bin", "torch_shm_manager*"),  # shares memory between processes (Linux only)
 ]
 # EasyOCR keeps one alphabet file per language; pdfkb only reads Spanish and English.
 EASYOCR_ALPHABETS = {"es_char.txt", "en_char.txt"}

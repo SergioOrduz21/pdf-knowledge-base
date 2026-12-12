@@ -1,8 +1,10 @@
 # Peso de la app: qué se usa de cada librería y qué se puede quitar
 
-Fecha: 12 de diciembre de 2026. Es un análisis: **todavía no se quitó nada**. Sergio
-decide qué recortes entran en la versión 0.2.0, y cada recorte aceptado lleva su
-decisión en [`decisions/`](decisions/README.md) con este razonamiento.
+Fecha: 12 de diciembre de 2026. Sergio decide qué recortes entran, y cada recorte
+aceptado lleva su decisión en [`decisions/`](decisions/README.md) con este razonamiento.
+La 0.2.0 trae los recortes seguros ([decisión 0024](decisions/0024-programa-mas-liviano.md)).
+La [sección 6](#6-análisis-de-fondo-se-puede-bajar-mucho-más) mira opciones más grandes,
+sin aplicar ninguna.
 
 ## En corto
 
@@ -166,8 +168,10 @@ solo ese y ahorrar unos 140 MB en la primera vez (deducido, sin verificar).
 
 > **Aplicado en la 0.2.0:** S1 a S7 y M4 ([decisión 0024](decisions/0024-programa-mas-liviano.md)).
 > Al probarlo salió que pluggy no se puede quitar (Docling lo carga al arrancar), así que
-> S6 queda en pytest, pygments e iniconfig. El peso real se mide en el CI, en el paso
-> "Medir qué pesa cada parte".
+> S6 queda en pytest, pygments e iniconfig. Medido en el CI: el completo pasó de 405 a
+> **338 MB** de zip (900 MB de carpeta) y el básico de 65 a **47 MB** (102 MB de carpeta).
+> pix2tex y sus ayudantes suman 4 MB dentro del programa; su modelo (unos 120 MB) se baja
+> la primera vez que se usa.
 
 1. Para la versión 0.2.0: los siete seguros (S1 a S7) y M4, que es el que más baja el
    programa básico.
@@ -200,3 +204,66 @@ solo ese y ahorrar unos 140 MB en la primera vez (deducido, sin verificar).
 - Una conversión completa con Docling midiendo qué carga el modelo de tablas por dentro.
 - Los tamaños de los modelos de Hugging Face.
 - La composición exacta de la carpeta de Windows (se estimó; el total sí cuadra con el zip).
+
+---
+
+## 6. Análisis de fondo: ¿se puede bajar mucho más?
+
+Sin aplicar nada. Sergio preguntó si 1 GB se justifica. Primero la lógica, después las
+opciones.
+
+### 6.1 La lógica: qué hace pesado al programa
+
+1. **Los modelos ya no van dentro del programa.** El diseño de página, las tablas, el OCR
+   y pix2tex se descargan la primera vez y se guardan en el PC. Así que "bajar los modelos
+   cuando se necesiten" ya está hecho: no ahorra nada en el `.exe`.
+2. **Lo pesado es el motor que corre esos modelos: PyTorch** (unos 410 MB de la carpeta,
+   casi todo una sola DLL que se usa entera). En Windows ya es la versión solo para
+   procesador, así que "PyTorch solo CPU" tampoco ahorra nada.
+3. **PyTorch hace falta mientras haya algo que solo corra en PyTorch.** Hoy hay tres
+   cosas así: el modelo de tablas (TableFormer), EasyOCR y pix2tex. Para sacar PyTorch
+   hay que reemplazar **las tres**; con que quede una, PyTorch se queda entero.
+4. **Las tablas son lo que ata.** Revisé el Docling instalado (2.158): el modelo de diseño
+   de página sí tiene versión ONNX (`docling-layout-heron-onnx`), RapidOCR corre en ONNX
+   y lee alfabeto latino, y pix2tex tiene una versión ONNX hecha por otros
+   ([RapidLaTeXOCR](https://github.com/RapidAI/RapidLaTeXOCR), sin probar aquí). Pero
+   **TableFormer solo corre en PyTorch**: no hay versión ONNX ni en el código de Docling
+   ni en sus modelos. Y las tablas son una de las razones de pdfkb para libros de
+   ingeniería.
+
+Conclusión de la lógica: mientras pdfkb lea tablas con TableFormer en el PC, el programa
+completo no baja de unos 750 MB de carpeta (unos 300 MB de zip), haga lo que se
+haga con lo demás.
+
+### 6.2 Las opciones
+
+| # | Opción | Ahorro en el programa | Qué se pierde o arriesga | Veredicto |
+|---|---|---|---|---|
+| F1 | PyTorch solo para procesador | 0 | Nada | Ya está así |
+| F2 | Bajar los modelos cuando se usen | 0 en el `.exe` | Nada | Ya está así |
+| F3 | Modelos más pequeños o cuantizados | 0 en el `.exe`; menos descarga la primera vez y algo menos de RAM | Docling ofrece modelos de diseño más pequeños (egret medium). Cuantizar TableFormer no está soportado; habría que hacerlo y medir la calidad a mano | Solo para la primera descarga. Lo útil y sin riesgo: bajar solo el modelo de tablas preciso (unos 140 MB menos la primera vez, [3.4](#34-fuera-del-programa-la-primera-descarga)) |
+| F4 | ONNX Runtime en vez de PyTorch, pieza por pieza | Nada mientras quede TableFormer. Cambiar EasyOCR por RapidOCR **sube** el peso (RapidOCR + onnxruntime pesan más que EasyOCR, y PyTorch sigue) | Cambiar el OCR obliga a volver a probar tildes y eñes | No, mientras las tablas usen PyTorch |
+| F5 | Sin PyTorch del todo: diseño en ONNX, OCR con RapidOCR, LaTeX con RapidLaTeXOCR, y tablas con pdfplumber o con el modelo de diseño | Unos 500 MB de carpeta; el zip podría quedar cerca de 120 a 150 MB (deducido) | **Tablas mucho peores** en libros: pdfplumber solo lee bien tablas con líneas, y sin TableFormer las celdas unidas y las tablas sin bordes salen mal. Es reescribir medio motor | No lo recomiendo: cambia peso por calidad justo en lo que importa |
+| F6 | Modo rápido para PDF digitales al lado de Docling | 0 en el completo (Docling sigue dentro) | Nada | Ya existe: los motores MarkItDown y Básico, y el programa básico aparte. Lo que sí se puede hacer es mejorar el Básico con la lectura por posición de la 0.2.0 |
+| F7 | Dos descargas: un programa pequeño que, la primera vez que eliges Docling, baja el "paquete Docling" (PyTorch y compañía) desde GitHub | El zip que bajas de entrada queda en unos 30 a 60 MB; quien nunca usa Docling no baja el resto | En disco pesa lo mismo cuando se baja el paquete. Más código para descargar, revisar la huella y actualizar el paquete; si GitHub falla, Docling no arranca | Posible más adelante, si la descarga inicial molesta a quien lo use. No cambia el total |
+| F8 | Recortes de riesgo medio (M1, M2, M3, M5, M6) | Unos 40 MB de zip y 130 de carpeta | Cada uno con su prueba, como dice la [sección 3.2](#32-riesgo-bajo-o-medio) | Sí, uno por uno, para la versión siguiente |
+| F9 | Instalar `docling-slim` con solo lo que pdfkb usa (PDF, modelos locales, EasyOCR), en vez de `docling` entero | Deducido: pocos MB, porque el armado ya solo mete lo que se importa. Sobre todo da una lista de dependencias más limpia | Hay que revisar que no falte una pieza al correr | Vale la pena junto con F8, porque deja el armado más predecible |
+
+### 6.3 ¿Se justifica 1 GB?
+
+Lo que compran los 750 a 900 MB que quedan: leer tablas con un modelo de IA, OCR en
+español y fórmulas a LaTeX, todo en el PC, gratis y sin internet después de la primera
+vez. Cualquier instalación de Docling en un PC pesa eso o más; no es pdfkb el que
+infla, es PyTorch. La única forma de bajar mucho es renunciar a TableFormer (F5), y eso
+empeora justo las tablas de los libros.
+
+### 6.4 Propuesta
+
+1. Dejar PyTorch y TableFormer.
+2. Para la versión siguiente: F8 y F9 juntos, uno por uno con su prueba, y bajar solo el
+   modelo de tablas preciso (parte de F3). Ahorro esperado: unos 40 MB de zip y 140 MB
+   menos en la primera descarga.
+3. F7 solo si alguien se queja del tamaño de la descarga inicial.
+4. F5 solo si algún día aparece una versión ONNX de TableFormer; entonces se vuelve a
+   mirar.
+

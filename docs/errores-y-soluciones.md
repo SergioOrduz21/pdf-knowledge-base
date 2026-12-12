@@ -9,6 +9,14 @@ Cada entrada dice: fecha, lo que se vio, la causa, la solución y dónde quedó
 
 ---
 
+### El recorte de PyTorch borraba un archivo de más
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la primera prueba de la 0.2.0, el registro del CI mostró que además de `protoc.exe` se había borrado `torch/distributed/checkpoint/protocol.py`.
+- **Causa:** el recorte buscaba "protoc*" en toda la carpeta de PyTorch, y "protocol.py" también empieza así. pdfkb no usa esa parte de PyTorch, por eso las pruebas pasaron igual.
+- **Solución:** el recorte busca solo dentro de `torch/bin`, donde están las dos herramientas.
+- **Dónde:** `packaging/build.py` (`PRUNE`).
+
 ### La licencia de pluggy no se copiaba junto al programa
 
 - **Fecha:** 12 de diciembre de 2026
