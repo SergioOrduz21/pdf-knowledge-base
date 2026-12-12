@@ -148,3 +148,30 @@ def test_docling_dropped_cells_warning_says_page_and_table():
         logging.getLogger("MatchingPostProcessor").removeHandler(handler)
     assert "página 54 del PDF, tabla 2 de esa página" in records[-1]
     assert docling_engine._table_notices[-1]["bbox"] == [5.0, 150.0, 55.0, 200.0]
+
+
+def test_short_contents_pages_and_far_page_numbers_do_not_become_chapters():
+    blocks = [
+        Block(HEADING, "Contenido", 9),
+        Block(HEADING, "1 Ingeniería geotécnica: desde el principio 1", 9),
+        Block(HEADING, "1.1 Introducción 1", 9),
+        Block(HEADING, "1.2 Antes del siglo XVIII 2", 9),
+        Block(HEADING, "10 Asentamiento 240", 11),
+        Block(HEADING, "10.1 Introducción 240", 11),
+        Block(HEADING, "10.2 Fundamentos 241", 11),
+        # a contents page where only two lines came out as text, between two full ones
+        Block(HEADING, "11 Mejoramiento del suelo 266", 12),
+        Block(HEADING, "12 Exploración del subsuelo 287", 12),
+        Block(HEADING, "13 Presión lateral 320", 13),
+        Block(HEADING, "13.1 Introducción 320", 13),
+        Block(HEADING, "13.2 Reposo 321", 13),
+        # a contents line on a page with nothing else: its page number is far ahead
+        Block(HEADING, "18 Pilotes de cimentación 533", 15),
+        Block(HEADING, "1.1 Introducción", 22),
+        Block(HEADING, "CAPÍTULO 1", 22),
+        Block(TEXT, "Para propósitos de ingeniería, el suelo...", 22),
+        Block(HEADING, "2.1 Introducción", 37),
+    ]
+    result = structure_blocks(blocks, "libro", "Libro")
+    chapters = [block.text for block in result if block.kind == HEADING and block.level == 1]
+    assert chapters == ["Capítulo 1: Ingeniería geotécnica: desde el principio", "Capítulo 2"]

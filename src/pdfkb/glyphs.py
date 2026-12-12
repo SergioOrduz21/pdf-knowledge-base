@@ -67,12 +67,19 @@ def _font_name(textpage, index: int) -> str:
 def read_page_glyphs(page) -> list[Glyph]:
     """The letters of a pypdfium2 page, in the order the file draws them. Spaces are left out."""
     height = page.get_size()[1]
+    import pypdfium2.raw as pdfium_c
+
     textpage = page.get_textpage()
     try:
-        text = textpage.get_text_range()
         glyphs = []
-        for index, char in enumerate(text):
-            if char.isspace():
+        # Ask for each letter by its index: the page text from get_text_range() can
+        # drop or add characters, and then letters and boxes no longer line up.
+        for index in range(textpage.count_chars()):
+            if pdfium_c.FPDFText_IsGenerated(textpage.raw, index) == 1:
+                continue
+            code = pdfium_c.FPDFText_GetUnicode(textpage.raw, index)
+            char = chr(code) if 0 < code < 0x110000 else ""
+            if not char or char.isspace():
                 continue
             # The loose box spans the letter's full advance, so gaps between boxes are real spaces.
             left, bottom, right, top = textpage.get_charbox(index, loose=True)
@@ -128,7 +135,8 @@ def glyphs_in(glyphs: Iterable[Glyph], box: Box) -> list[Glyph]:
 
 def _squeeze(text: str) -> str:
     """The text without spaces or the separators Docling adds, with ligatures split."""
-    return "".join(c for c in unicodedata.normalize("NFKC", text) if not c.isspace() and c not in ADDED_SEPARATORS)
+    text = unicodedata.normalize("NFKC", text).translate(DASHES)
+    return "".join(c for c in text if not c.isspace() and c not in ADDED_SEPARATORS)
 
 
 def read_backwards(current: str, from_page: str) -> bool:
@@ -222,6 +230,29 @@ def reread(glyphs: list[Glyph], box: Box, current: str) -> Optional[str]:
     if not same_letters(text, current) or not read_backwards(current, text):
         return None
     return text if text != current else None
+
+
+def reread_row(glyphs: list[Glyph], boxes: list[Box], currents: list[str]) -> Optional[list[str]]:
+    """The texts of a whole table row read by position, when the row reads backwards.
+
+    Docling spreads the letters of a backwards word over the cells it overlaps, so
+    no single cell keeps all of its letters and ``reread`` can't fix it. Taken as a
+    row, the letters must still be exactly the same; then each cell gets the text
+    found inside its own box. ``None`` keeps the row as it is.
+    """
+    insides = [glyphs_in(glyphs, box) for box in boxes]
+    letters = [glyph for inside in insides for glyph in inside]
+    if len(letters) < 2 or any(glyph.right - glyph.left < 0.01 for glyph in letters):
+        return None
+    if len({id(glyph) for glyph in letters}) != len(letters) or len(set(letters)) != len(letters):
+        return None  # cells overlap: a letter would end up twice
+    texts = [text_by_position(inside) if inside else "" for inside in insides]
+    joined_page, joined_current = " ".join(t for t in texts if t), " ".join(c for c in currents if c)
+    if not same_letters(joined_page, joined_current) or not same_letters(joined_current, joined_page):
+        return None
+    if not read_backwards(joined_current, joined_page):
+        return None
+    return texts if texts != list(currents) else None
 
 
 class PageGlyphs:

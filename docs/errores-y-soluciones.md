@@ -9,6 +9,54 @@ Cada entrada dice: fecha, lo que se vio, la causa, la solución y dónde quedó
 
 ---
 
+### pix2tex guardaba relleno como si fuera LaTeX
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la prueba de la 0.2.0 (páginas 1 a 100), las ecuaciones 2.4, 2.6, 3.5 y 3.42 salieron como tablas vacías o como "\mathrm{~}" repetido muchas veces.
+- **Causa:** pix2tex a veces no reconoce la imagen y devuelve relleno. La comparación con el PDF las marcaba para revisar, pero igual guardaba ese relleno como LaTeX.
+- **Solución:** si la respuesta no trae ni el 30 % de las letras y cifras que tiene la fórmula en el PDF, se prueba el otro tamaño de imagen, y si tampoco sirve la fórmula queda sin LaTeX y marcada "Revisar" con la explicación.
+- **Dónde:** `src/pdfkb/formula_latex.py` (`unreadable`).
+
+### Valores de los ejemplos tomados como números de ecuación
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** pasos de ejemplos salían con número de ecuación "2.66", "9.81" o "16.2", sacados de cálculos como "(0.098)(2.66)" o "Gs(9.81)".
+- **Causa:** se tomaba cualquier número entre paréntesis con forma de número de ecuación, aunque estuviera pegado a otra cosa dentro de una cuenta.
+- **Solución:** solo cuenta un número entre paréntesis que va suelto, sin nada pegado antes ni después. Además tiene que ser del capítulo en que está (en el capítulo 3, "16.2" no cuenta). También se acepta con espacios entre las cifras, como "( 3 . 3 9 )".
+- **Dónde:** `src/pdfkb/formula_latex.py` (`_standalone_numbers`, `fits_chapter`).
+
+### Capítulos del índice que volvían a salir
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** con la portada y el índice dentro del rango, salían capítulos falsos como "11 Mejoramiento del suelo 266" o "18 Pilotes de cimentación 533".
+- **Causa:** una página del índice solo contaba como tal si tenía al menos tres líneas del índice. En las páginas 12 y 15 del libro Docling leyó solo una o dos como texto.
+- **Solución:** una página que queda entre dos páginas del índice, o justo después de la última, cuenta como índice con una sola línea. Y un título "N Nombre PÁGINA" cuyo número de página está más de 30 páginas adelante de donde aparece tampoco es un capítulo.
+- **Dónde:** `src/pdfkb/structure.py` (`contents_pages`, `far_ahead_contents_line`).
+
+### Rangos y cifras de tablas que seguían al revés
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** después del arreglo de la decisión 0023 seguían al revés "4 . 1 - 9 . 0" (0.9–1.4), "0 5 - 0 3" (30–50) y las masas retenidas "0 1,6 . 1 2" (10 y 21.6) de las Tablas 2.x y 3.1.
+- **Causa:** había dos. La principal: al leer las letras de la página, cada letra se emparejaba con su caja por su lugar en el texto que da pdfium, pero ese texto a veces tiene letras de más o de menos. Desde ese punto, cada letra quedaba con la caja de otra y la página no se podía releer. La segunda: el guion largo del libro (–) y el guion corto de Docling (-) se tomaban como letras distintas.
+- **Solución:** cada letra se pide a pdfium por su número, junto con su caja, saltando las que pdfium agrega por su cuenta. Los distintos guiones cuentan como el mismo. Simulado en las páginas 1 a 100: 222 arreglos y ninguno equivocado.
+- **Dónde:** `src/pdfkb/glyphs.py` (`read_page_glyphs`, `_squeeze`).
+
+### Palabras al revés repartidas entre celdas de una fila
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** la mitad de abajo de la tabla AASHTO (A-4 a A-7) tenía "0 0 2 úm. N" y "á m x á m" sueltos en varias celdas.
+- **Causa:** Docling reparte cada letra en la celda que más toca, así que las letras de una palabra al revés quedan en celdas distintas. Ninguna celda tiene todas sus letras y no se podía releer celda por celda.
+- **Solución:** si una fila entera tiene las mismas letras que la página en esas cajas y está al revés, se relee la fila completa y cada celda se queda con lo que hay dentro de su caja. Esta parte no se pudo probar con el libro real aquí (el modelo de tablas de Docling no corre en este entorno), solo con una tabla de prueba.
+- **Dónde:** `src/pdfkb/glyphs.py` (`reread_row`), `src/pdfkb/engines/docling_engine.py` (`reread_table_rows`).
+
+### Un valor quedaba solo en la fila de abajo
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la Tabla 2.4, "Hornblenda" salía sin valor y "3.0–3.47" en una fila aparte, sin nombre.
+- **Causa:** Docling partió esa fila en dos.
+- **Solución:** una fila sin nombre que llena justo las celdas vacías de la fila de arriba se junta con ella. La tabla queda con una nota para compararla con el PDF.
+- **Dónde:** `src/pdfkb/engines/docling_engine.py` (`merge_orphan_rows`).
+
 ### El recorte de PyTorch borraba un archivo de más
 
 - **Fecha:** 12 de diciembre de 2026

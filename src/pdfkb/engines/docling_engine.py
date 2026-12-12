@@ -210,7 +210,7 @@ def reorder_backwards_text(document, page_glyphs) -> set[str]:
     Changes the Docling items in place and returns the ``self_ref`` of each table
     that had a cell fixed, so the table can say so in its review notes.
     """
-    from ..glyphs import formula_text, reread
+    from ..glyphs import formula_text, reread, reread_row
 
     fixed_tables: set[str] = set()
     for item, _depth in document.iterate_items():
@@ -234,6 +234,8 @@ def reorder_backwards_text(document, page_glyphs) -> set[str]:
                 if text:
                     cell.text = text
                     fixed_tables.add(item.self_ref)
+            if reread_table_rows(item, glyphs, height):
+                fixed_tables.add(item.self_ref)
         elif label in REORDERED_LABELS:
             box = _top_left_box(provenance[0].bbox, height)
             original = getattr(item, "orig", None)
@@ -249,6 +251,40 @@ def reorder_backwards_text(document, page_glyphs) -> set[str]:
             if item.text == current:
                 item.text = text
     return fixed_tables
+
+
+def reread_table_rows(item, glyphs, height: float) -> bool:
+    """Read backwards rows as a whole, for words whose letters Docling split between cells.
+
+    Only rows whose cells each take one row and one column, with their own box.
+    Returns True if a row changed.
+    """
+    from ..glyphs import reread_row
+
+    changed = False
+    for row in getattr(getattr(item, "data", None), "grid", None) or []:
+        cells = []
+        for cell in row:
+            if any(cell is seen for seen in cells):
+                continue
+            cells.append(cell)
+        filled = [cell for cell in cells if (cell.text or "").strip()]
+        if len(filled) < 2:
+            continue
+        if any(
+            cell.bbox is None
+            or cell.end_row_offset_idx - cell.start_row_offset_idx != 1
+            or cell.end_col_offset_idx - cell.start_col_offset_idx != 1
+            for cell in filled
+        ):
+            continue
+        texts = reread_row(glyphs, [_top_left_box(cell.bbox, height) for cell in filled], [cell.text for cell in filled])
+        if texts is None:
+            continue
+        for cell, text in zip(filled, texts):
+            cell.text = text
+        changed = True
+    return changed
 
 
 NOTE_SPLIT_ROWS = "Una fila juntaba varias filas del libro; la separé según la altura de cada línea. Compárala con el PDF."
@@ -298,6 +334,36 @@ def split_stacked_rows(document, page_glyphs) -> dict[str, list[list[str]]]:
         if changed:
             fixed[item.self_ref] = new_rows
     return fixed
+
+
+NOTE_MERGED_ROWS = "Un valor había quedado solo en la fila de abajo; lo subí a la fila de su nombre. Compáralo con el PDF."
+
+
+def merge_orphan_rows(rows: list[list[str]]) -> Optional[list[list[str]]]:
+    """Put back a value that Docling left alone in the row below its name.
+
+    "Hornblenda | (empty)" followed by "(empty) | 3.0-3.47" becomes one row. The
+    lone row must have no name and fill exactly the cells left empty above it.
+    Returns ``None`` when no row needed it.
+    """
+    merged: list[list[str]] = []
+    changed = False
+    for row in rows:
+        if merged and row and not row[0].strip():
+            above = merged[-1]
+            filled = {index for index, text in enumerate(row) if text.strip()}
+            empty_above = {index for index, text in enumerate(above) if not text.strip()}
+            if (
+                filled
+                and len(above) == len(row)
+                and above[0].strip()
+                and filled == empty_above
+            ):
+                merged[-1] = [row[index] if index in filled else text for index, text in enumerate(above)]
+                changed = True
+                continue
+        merged.append(list(row))
+    return merged if changed else None
 
 
 def item_page(item) -> int:
@@ -364,6 +430,9 @@ def docling_document_to_blocks(
             blocks.append(formula)
         elif label == "table":
             rows = (split_rows or {}).get(getattr(item, "self_ref", None)) or table_rows(item)
+            orphans_merged = merge_orphan_rows(rows)
+            if orphans_merged:
+                rows = orphans_merged
             table = Block(TABLE, "", page, table_rows=rows, caption=caption_of(item, document))
             notice = table_notice_for(item, document, table_notices or [])
             if notice:
@@ -375,6 +444,8 @@ def docling_document_to_blocks(
                 table.extra.setdefault("review_notes", []).append(NOTE_REORDERED)
             if getattr(item, "self_ref", None) in (split_rows or {}):
                 table.extra.setdefault("review_notes", []).append(NOTE_SPLIT_ROWS)
+            if orphans_merged:
+                table.extra.setdefault("review_notes", []).append(NOTE_MERGED_ROWS)
             blocks.append(table)
         elif label in ("picture", "chart"):
             blocks.append(Block(FIGURE, "", page, caption=caption_of(item, document), image=picture_of(item, document)))

@@ -74,7 +74,7 @@ def test_only_numbered_formulas_are_read_and_a_second_try_fixes_a_mismatch():
     add_equation_numbers(PDF, blocks)
     model = FakeModel([r"e=\frac{V_{n}}{V_{s}}", r"e=\frac{V_{v}}{V_{s}}", r"n=\frac{e}{1+e}", r"n=\frac{e}{1+e}"])
     counts = read_formulas_with_pix2tex(PDF, blocks, numbered_only=True, model=model)
-    assert counts == {"read": 2, "review": 0, "skipped": 1}
+    assert counts == {"read": 2, "review": 0, "skipped": 1, "unreadable": 0}
     assert blocks[0].latex == r"e=\frac{V_{v}}{V_{s}}" and "latex_check" not in blocks[0].extra
     assert blocks[2].latex is None
     assert model.sizes[1][0] > model.sizes[0][0]  # the second try uses the bigger picture
@@ -99,3 +99,39 @@ def test_function_names_and_math_italic_greek_match_the_pdf():
 
 def test_array_column_specs_are_not_letters():
     assert latex_letters(r"\begin{array}{c c}{{x}}&{{y}}\end{array}") == latex_letters("x y")
+
+
+def test_filler_from_pix2tex_is_thrown_away_and_marked():
+    from pdfkb.formula_latex import CHECK_UNREADABLE, unreadable
+
+    printed = [(char, "") for char in "SVwVv"]
+    assert unreadable(r"\mathrm{~\sum~}\mathrm{~}\mathrm{~}\mathrm{~}", printed)
+    assert unreadable(r"\begin{array}{c c}{{}}&{{}}\\ {{\cdot\cdot}}\end{array}", printed)
+    assert not unreadable(r"S={\frac{V_{w}}{V_{v}}}", printed)
+
+    blocks = sample_formulas()[:1]
+    add_equation_numbers(PDF, blocks)
+    filler = r"\begin{array}{c}{{\mathrm{~~~~~~~~}}}\end{array}"
+    counts = read_formulas_with_pix2tex(PDF, blocks, model=FakeModel([filler, filler]))
+    assert counts["unreadable"] == 1 and counts["read"] == 0
+    assert blocks[0].latex is None
+    assert blocks[0].extra["latex_check"] == CHECK_UNREADABLE
+
+
+def test_values_inside_a_calculation_are_not_equation_numbers():
+    assert equation_number_in("S(%) = (0.098)(2.66) / 0.48 (100) = 54.3%") is None
+    assert equation_number_in("e = (2.66)(1000) / 1794.4 - 1 = 0.48") is None
+    assert equation_number_in("Gs(9.81) / (1 + (0.20)Gs) = 16.2") is None
+    assert equation_number_in("f(x) = 2 (b)") is None
+    assert equation_number_in("SL = wi(%) - ( 3 . 3 9 )") == "3.39"
+    assert equation_number_in("x = a + b (12.105a)") == "12.105a"
+
+
+def test_an_equation_number_must_belong_to_its_chapter():
+    from pdfkb.blocks import HEADING
+    from pdfkb.formula_latex import fits_chapter
+
+    assert fits_chapter("3.5", "3") and not fits_chapter("16.2", "3") and fits_chapter("16.2", None)
+    blocks = [Block(HEADING, "3.2 Relaciones", 70), Block(FORMULA, "gsat gd(1 w) (16.2)", 75)]
+    add_equation_numbers(PDF, blocks)
+    assert "equation_number" not in blocks[1].extra

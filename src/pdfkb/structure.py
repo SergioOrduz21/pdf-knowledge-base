@@ -115,6 +115,8 @@ CONTENTS_CHAPTER = re.compile(r"^\s*(\d{1,2})\.?\s+(\D.*?)\s+\d{1,4}\s*$")
 CONTENTS_TITLE = re.compile(r"^\s*(contenido|[ií]ndice( general)?|contents|table of contents|sumario)\s*$", re.IGNORECASE)
 # A page with this many contents lines among its headings is a contents page.
 MIN_CONTENTS_LINES_PER_PAGE = 3
+# A chapter heading that names a page this much further on is a contents line.
+FAR_AHEAD_PAGES = 30
 
 
 def contents_pages(blocks: list[Block]) -> set[int]:
@@ -127,7 +129,24 @@ def contents_pages(blocks: list[Block]) -> set[int]:
         if block.kind in (HEADING, TEXT, LIST_ITEM) and CONTENTS_LINE.match(block.text):
             lines_per_page[block.page] = lines_per_page.get(block.page, 0) + 1
     pages |= {page for page, count in lines_per_page.items() if count >= MIN_CONTENTS_LINES_PER_PAGE}
+    if pages:
+        # A contents page between two others, or right after the last, can have
+        # fewer lines (the rest went into a table or a picture). One line is enough there.
+        first, last = min(pages), max(pages)
+        pages |= {page for page in lines_per_page if first <= page <= last + 1}
     return pages
+
+
+def far_ahead_contents_line(block: Block, page_offset: int = 0) -> bool:
+    """A "N Title PAGE" heading that points far ahead of where it sits, like "18 Pilotes 533" on page 15.
+
+    A chapter's own opening never ends in a page number much bigger than its page.
+    """
+    match = CONTENTS_CHAPTER.match(block.text)
+    if not match:
+        return False
+    target = int(re.findall(r"(\d{1,4})\s*$", block.text)[0])
+    return target > block.page + page_offset + FAR_AHEAD_PAGES
 
 
 def fix_contents_and_chapters(blocks: list[Block]) -> list[Block]:
@@ -146,7 +165,8 @@ def fix_contents_and_chapters(blocks: list[Block]) -> list[Block]:
     chapter_titles: dict[str, str] = {}
     result: list[Block] = []
     for block in blocks:
-        if block.page in toc_pages and block.kind == HEADING and block.level != 0:
+        in_contents = block.page in toc_pages or (block.kind == HEADING and far_ahead_contents_line(block))
+        if in_contents and block.kind == HEADING and block.level != 0:
             match = CONTENTS_CHAPTER.match(block.text)
             if match:
                 chapter_titles.setdefault(match.group(1), match.group(2).strip())

@@ -31,3 +31,14 @@ Ninguna fórmula mala pasó sin marca.
 - Pasar todas las fórmulas siempre: triplica el tiempo con pasos de ejemplos que no aportan.
 - Otros lectores de fórmulas (Nougat, Marker/Texify): licencias que no sirven para vender
   cerrado o mucho más pesados.
+
+## Ampliación (12 de diciembre de 2026, tras la prueba de la 0.2.0)
+Por qué: en la prueba con Braja, pix2tex devolvió relleno para cuatro ecuaciones, y varios
+valores de los ejemplos se tomaron por números de ecuación. Un LaTeX vacío guardado como si
+fuera bueno es peor que no tener LaTeX, y un número de ecuación falso hace que se lean pasos
+de ejemplos aunque el usuario pidió solo ecuaciones numeradas.
+
+- Si la respuesta de pix2tex no trae ni el 30 % de las letras y cifras de la fórmula en el
+  PDF, se descarta. La fórmula queda sin LaTeX y marcada para revisar.
+- Un número de ecuación cuenta solo si va suelto entre paréntesis, sin nada pegado antes
+  ni después, y si es del capítulo en que está.

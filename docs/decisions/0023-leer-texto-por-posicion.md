@@ -35,3 +35,19 @@ ninguna. pypdfium2 ya viene con Docling, no agrega peso.
   ni sirve para celdas de dos cifras como "0 1".
 - OCR de la tabla: más lento y con sus propios errores, cuando el texto correcto ya está en
   el PDF.
+
+## Ampliación (12 de diciembre de 2026, tras la prueba de la 0.2.0)
+Por qué: en la tabla AASHTO, Docling reparte las letras de una palabra al revés entre
+varias celdas, así que ninguna celda tiene todas sus letras y la regla de arriba no la
+toca. Las mismas dos condiciones siguen protegiendo el texto bueno si se aplican a la fila
+entera: las letras de toda la fila tienen que ser exactamente las de las cajas de sus
+celdas en la página.
+
+- Si una fila no se arregló celda por celda, se prueba la fila completa con las mismas dos
+  condiciones. Si se cumplen, cada celda toma el texto que hay dentro de su caja. Solo en
+  filas donde cada celda ocupa una fila y una columna.
+- Una fila sin nombre que llena justo las celdas vacías de la fila de arriba (la
+  Hornblenda de la Tabla 2.4) se junta con esa fila. La tabla lleva su nota.
+- Las letras de la página se piden a pdfium una por una, por su número. Antes se tomaban
+  del texto de la página y se emparejaban con sus cajas por su lugar en ese texto, pero ese
+  texto puede tener letras de más o de menos, y desde ahí todo quedaba corrido.

@@ -25,7 +25,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Callable, Optional
 
-from .blocks import FORMULA, Block
+from .blocks import FORMULA, HEADING, Block
 
 log = logging.getLogger(__name__)
 
@@ -35,7 +35,9 @@ FORMULA_READERS = (PIX2TEX, DOCLING)
 
 # "(3.4)", "(2.10a)". Kept to chapter.number so page numbers and years don't match.
 # "(3.4)", also with the spaces some PDFs put between every character: "( 3 . 4 )".
-EQUATION_NUMBER = re.compile(r"\(\s*(\d{1,2}\s?\.\s?\d{1,3}\s?[a-z]?)\s*\)")
+EQUATION_NUMBER = re.compile(r"\(\s*([1-9](?:\s?\d)?\s?\.\s?\d(?:\s?\d){0,2}\s?[a-z]?)\s*\)")
+# "3.4 Relaciones..." or "Capítulo 3": the chapter a heading belongs to.
+HEADING_CHAPTER = re.compile(r"^\s*(?:cap[ií]tulo\s+)?(\d{1,2})(?:\.\d{1,3})*\b", re.IGNORECASE)
 
 # pix2tex weights: fixed release and hashes, so the program never runs a file that changed.
 WEIGHTS_RELEASE = "https://github.com/lukas-blecher/LaTeX-OCR/releases/download/v0.0.1/"
@@ -75,29 +77,60 @@ def equation_number_in(text: str) -> Optional[str]:
     Some PDFs draw the number right to left, so ") 6 . 2 (" is read too, as "2.6".
     """
     text = text or ""
-    found = EQUATION_NUMBER.findall(text)
+    found = _standalone_numbers(text)
     if not found and re.search(r"\)\s*\d", text):
-        found = EQUATION_NUMBER.findall(text[::-1])
-    return found[-1].replace(" ", "") if found else None
+        found = _standalone_numbers(text[::-1])
+    return found[-1] if found else None
+
+
+def _standalone_numbers(text: str) -> list[str]:
+    """Each "(N.M)" that stands alone, not a value inside a calculation.
+
+    In "(0.098)(2.66)" or "Gs(9.81)" the brackets touch another bracket or a letter:
+    those are numbers being multiplied, not an equation's label.
+    """
+    numbers = []
+    for match in EQUATION_NUMBER.finditer(text):
+        before = text[match.start() - 1] if match.start() > 0 else " "
+        after = text[match.end()] if match.end() < len(text) else " "
+        if before.isalnum() or before in ")]" or after == "(" or after.isalnum():
+            continue
+        numbers.append(match.group(1).replace(" ", ""))
+    return numbers
+
+
+def fits_chapter(number: str, chapter: Optional[str]) -> bool:
+    """Books number equations by chapter: (3.4) can only be in chapter 3."""
+    return chapter is None or number.split(".")[0] == chapter
 
 
 def add_equation_numbers(pdf_path: Path, blocks: list[Block]) -> int:
     """Fill ``extra["equation_number"]`` for each formula. Returns how many have one.
 
     Looks first at the formula's own text and then at the PDF text on the same
-    line to its right, where books print the number.
+    line to its right, where books print the number. A number only counts when it
+    stands alone and matches the chapter of the headings above it, so values in a
+    worked example, like "(0.098)(2.66)" or "(16.2)" in chapter 3, are not taken.
     """
     pages = _PdfPages(pdf_path) if any(_box(block) for block in blocks if block.kind == FORMULA) else None
     count = 0
+    chapter = None
     try:
         for block in blocks:
+            if block.kind == HEADING:
+                match = HEADING_CHAPTER.match(block.text)
+                if match:
+                    chapter = str(int(match.group(1)))
+                continue
             if block.kind != FORMULA:
                 continue
             number = equation_number_in(block.text)
+            if number and not fits_chapter(number, chapter):
+                number = None
             box = _box(block)
             if box and pages is not None:
                 found = pages.number_right_of(block.page, box)
-                if found:
+                if found and fits_chapter(found[0], chapter):
                     number, block.extra["number_left"] = found
             if number:
                 block.extra["equation_number"] = number
@@ -209,6 +242,24 @@ def check_against_pdf(latex: str, chars: list[tuple[str, str]]) -> Optional[str]
     return "no coincide con el texto del PDF (" + "; ".join(parts) + "): puede haber un subíndice o un número mal leído"
 
 
+# pix2tex reads at least this share of the PDF's letters, or its answer is filler.
+MIN_LETTERS_READ = 0.3
+CHECK_UNREADABLE = (
+    "pix2tex no pudo leer esta fórmula (salió vacía o solo con espacios y puntos), así que no guardé su LaTeX. "
+    "Pásala a mano mirando el PDF"
+)
+
+
+def unreadable(latex: str, chars: list[tuple[str, str]]) -> bool:
+    """True when pix2tex gave back filler (empty arrays, "\\mathrm{~}" over and over) instead of the formula."""
+    shown = latex_letters(latex)
+    if not chars:
+        return sum(shown.values()) < 2
+    printed = pdf_letters(chars)
+    found = sum((shown & printed).values())
+    return found < max(2, MIN_LETTERS_READ * sum(printed.values()))
+
+
 # ---------------------------------------------------------------- pix2tex
 
 
@@ -307,7 +358,7 @@ def read_formulas_with_pix2tex(
     if numbered_only:
         skipped = sum(1 for block in todo if not block.extra.get("equation_number"))
         todo = [block for block in todo if block.extra.get("equation_number")]
-    counts = {"read": 0, "review": 0, "skipped": skipped}
+    counts = {"read": 0, "review": 0, "skipped": skipped, "unreadable": 0}
     if not todo:
         return counts
     model = model or load_pix2tex(threads, say)
@@ -326,10 +377,16 @@ def read_formulas_with_pix2tex(
                 except Exception as error:  # a bad crop should not stop the book
                     log.warning("pix2tex no pudo leer la fórmula de la página %s: %s", block.page, error)
                     continue
+                if unreadable(guess, chars):
+                    continue  # filler: try the next size, and keep nothing if none reads
                 latex, problem = guess, check_against_pdf(guess, chars)
                 if problem is None:
                     break
-            if latex:
+            if not latex:
+                block.extra["latex_reader"] = PIX2TEX
+                block.extra["latex_check"] = CHECK_UNREADABLE
+                counts["unreadable"] += 1
+            else:
                 block.latex = latex
                 block.extra["latex_reader"] = PIX2TEX
                 counts["read"] += 1

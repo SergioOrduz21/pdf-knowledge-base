@@ -203,6 +203,8 @@ def convert_pdf(
         message = f"pix2tex pasó {counts['read']} fórmulas a LaTeX"
         if counts["review"]:
             message += f"; {counts['review']} no coinciden con el texto del PDF y quedan para revisar"
+        if counts.get("unreadable"):
+            message += f"; {counts['unreadable']} no se pudieron leer y quedaron sin LaTeX, marcadas para revisar"
         if counts["skipped"]:
             message += f". {counts['skipped']} sin número quedaron sin LaTeX (ejemplos y pasos sueltos)"
         say(message + ".")

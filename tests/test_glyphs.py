@@ -5,7 +5,7 @@ import pytest
 from pdfkb.glyphs import Glyph, read_backwards, reread, same_letters, text_by_position
 
 # Helvetica advance widths at 12 pt, enough for the characters used here.
-WIDTHS = {"0": 6.672, "1": 6.672, "4": 6.672, "5": 6.672, "7": 6.672, ".": 3.336, "T": 7.332, "a": 6.672, "m": 9.996, "i": 2.664, "z": 6.0}
+WIDTHS = {"0": 6.672, "1": 6.672, "2": 6.672, "3": 6.672, "6": 6.672, "9": 6.672, "–": 6.672, "4": 6.672, "5": 6.672, "7": 6.672, ".": 3.336, "T": 7.332, "a": 6.672, "m": 9.996, "i": 2.664, "z": 6.0}
 PAGE_HEIGHT = 800
 
 
@@ -174,3 +174,37 @@ def test_equation_number_with_spaces_or_backwards():
     assert equation_number_in("D10 ( 2 . 7 )") == "2.7"
     assert equation_number_in(") 6 . 2 ( K B 30h") == "2.6"
     assert equation_number_in("f(x) = 2 (b)") is None
+
+
+def test_backwards_range_with_a_different_dash_is_reread():
+    glyphs = as_glyphs(list(reversed(placed("0.9–1.4", 100, 500))))
+    assert reread(glyphs, (90, 280, 160, 310), "4 . 1 - 9 . 0") == "0.9–1.4"
+
+
+def test_a_row_is_reread_when_docling_split_a_backwards_word_between_cells():
+    from pdfkb.glyphs import reread_row
+
+    # "10" and "21.6" are drawn backwards; Docling put the "1" of "10" in the second cell.
+    glyphs = as_glyphs(list(reversed(placed("10", 100, 500))) + list(reversed(placed("21.6", 140, 500))))
+    boxes = [(95, 280, 120, 310), (135, 280, 175, 310)]
+    assert reread_row(glyphs, boxes, ["0", "1 6 . 1 2"]) == ["10", "21.6"]
+    assert reread_row(glyphs, boxes, ["10", "21.6"]) is None  # already right
+    assert reread_row(glyphs, boxes, ["0", "9 9"]) is None  # other letters: not this row
+
+
+def test_letters_line_up_with_their_boxes_on_every_line(tmp_path):
+    pytest.importorskip("pypdfium2")
+    import pypdfium2
+
+    from pdfkb.glyphs import read_page_glyphs
+
+    pdf = tmp_path / "lineas.pdf"
+    runs = [placed("Tamiz", 100, 600), placed("10", 300, 600), list(reversed(placed("4.750", 100, 500))), placed("0.5", 100, 400)]
+    make_pdf(pdf, runs)
+    document = pypdfium2.PdfDocument(str(pdf))
+    try:
+        glyphs = read_page_glyphs(document[0])
+    finally:
+        document.close()
+    expected = {(char, round(x)) for run in runs for char, x, _y in run}
+    assert {(glyph.char, round(glyph.left)) for glyph in glyphs} == expected
