@@ -9,6 +9,14 @@ Cada entrada dice: fecha, lo que se vio, la causa, la solución y dónde quedó
 
 ---
 
+### La licencia de pluggy no se copiaba junto al programa
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** al preparar los recortes de la 0.2.0, se comprobó qué librerías carga Docling al arrancar. Una es pluggy, que estaba en la lista de "solo para probar" de `build.py`.
+- **Causa:** se la había puesto en esa lista junto con pytest, que también la trae. Por eso el programa la llevaba dentro pero su licencia no se copiaba a la carpeta `licencias/`.
+- **Solución:** pluggy sale de esa lista y queda en `THIRD_PARTY_NOTICES.md`. Los recortes de la 0.2.0 se probaron importando pdfkb, Docling y pix2tex con las librerías recortadas bloqueadas.
+- **Dónde:** `packaging/build.py`, [decisión 0024](decisions/0024-programa-mas-liviano.md).
+
 ### Cifras de tablas al revés y separadas por espacios
 
 - **Fecha:** 12 de diciembre de 2026

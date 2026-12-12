@@ -164,6 +164,11 @@ solo ese y ahorrar unos 140 MB en la primera vez (deducido, sin verificar).
 
 ### 3.5 Propuesta
 
+> **Aplicado en la 0.2.0:** S1 a S7 y M4 ([decisión 0024](decisions/0024-programa-mas-liviano.md)).
+> Al probarlo salió que pluggy no se puede quitar (Docling lo carga al arrancar), así que
+> S6 queda en pytest, pygments e iniconfig. El peso real se mide en el CI, en el paso
+> "Medir qué pesa cada parte".
+
 1. Para la versión 0.2.0: los siete seguros (S1 a S7) y M4, que es el que más baja el
    programa básico.
 2. Después, si la 0.2.0 funciona bien en tu PC: M1, M2 y M3, uno por uno, con su prueba.

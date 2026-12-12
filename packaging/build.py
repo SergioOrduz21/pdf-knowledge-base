@@ -27,24 +27,38 @@ ROOT = Path(__file__).resolve().parent.parent
 # See THIRD_PARTY_NOTICES.md and docs/decisions/.
 BLOCKED_MODULES = ["marker", "surya", "fitz", "pymupdf"]
 # Tools that only build or test the program; they are not shipped.
+# Libraries Docling or MarkItDown install that pdfkb never uses: left out to make
+# the program lighter (docs/decisions/0024-programa-mas-liviano.md).
+LEFT_OUT = ["rapidocr", "onnxruntime", "magika", "faker", "polyfactory", "tree_sitter", "tree_sitter_c",
+            "tree_sitter_javascript", "tree_sitter_python", "tree_sitter_typescript",
+            "pytest", "_pytest", "pygments", "iniconfig"]
 NOT_SHIPPED = {"pyinstaller", "pyinstaller-hooks-contrib", "altgraph", "pefile", "pywin32-ctypes",
-               "pip", "setuptools", "wheel", "pytest", "pluggy", "iniconfig", "pygments"}
+               "pip", "setuptools", "wheel", "pytest", "iniconfig", "pygments",
+               "rapidocr", "onnxruntime", "magika", "faker", "polyfactory", "tree-sitter", "tree-sitter-c",
+               "tree-sitter-javascript", "tree-sitter-python", "tree-sitter-typescript"}
+# Files inside the bundled libraries that pdfkb never loads (same decision).
+PRUNE = [
+    ("cv2", "opencv_videoio_ffmpeg*.dll"),  # OpenCV reading video
+    ("torch", "protoc*"),  # builds PyTorch add-ons
+    ("torch", "torch_shm_manager*"),  # shares memory between processes
+]
+# EasyOCR keeps one alphabet file per language; pdfkb only reads Spanish and English.
+EASYOCR_ALPHABETS = {"es_char.txt", "en_char.txt"}
 LICENSE_FILE = re.compile(r"(LICEN[CS]E|COPYING|NOTICE|AUTHORS)", re.IGNORECASE)
 
 # Packages that load data files, plugins or their own version at run time.
-DOCLING_PACKAGES = ["docling", "docling_core", "docling_parse", "docling_ibm_models", "rapidocr", "easyocr", "pypdfium2", "latex2mathml", "transformers", "torchvision",
+DOCLING_PACKAGES = ["docling", "docling_core", "docling_parse", "docling_ibm_models", "easyocr", "pypdfium2", "latex2mathml", "transformers", "torchvision",
                     "kernels", "huggingface_hub", "tokenizers", "safetensors", "accelerate"]
-MARKITDOWN_PACKAGES = ["markitdown", "magika", "pdfminer"]
+MARKITDOWN_PACKAGES = ["markitdown", "pdfminer"]
 # pix2tex reads formulas to LaTeX; it loads its settings and tokenizer from its own folder.
 FORMULA_PACKAGES = ["pix2tex", "x_transformers", "entmax", "timm", "einops", "munch", "albumentations", "albucore"]
 FORMULA_METADATA = ["pix2tex", "x-transformers", "entmax", "timm", "einops", "munch", "albumentations", "albucore"]
-MARKITDOWN_METADATA = ["markitdown", "magika", "pdfminer.six"]
+MARKITDOWN_METADATA = ["markitdown", "pdfminer.six"]
 DOCLING_METADATA = [
     "docling",
     "docling-core",
     "docling-parse",
     "docling-ibm-models",
-    "rapidocr",
     "easyocr",
     "transformers",
     "huggingface-hub",
@@ -95,7 +109,7 @@ def pyinstaller_args(flavor: str, console: bool) -> list[str]:
     ]
     args.append("--console" if console else "--windowed")
     # Never bundle copyleft engines: they would block closed distribution.
-    for package in BLOCKED_MODULES:
+    for package in BLOCKED_MODULES + LEFT_OUT:
         args += ["--exclude-module", package]
     # MarkItDown goes in both versions: it is small and reads simple PDFs.
     if find_spec("markitdown") is not None:
@@ -133,8 +147,30 @@ def main() -> int:
     args = pyinstaller_args(options.flavor, options.console)
     print("pyinstaller " + " ".join(args), flush=True)
     PyInstaller.__main__.run(args)
-    copy_license_files(ROOT / "dist" / options.flavor / args[args.index("--name") + 1])
+    app_dir = ROOT / "dist" / options.flavor / args[args.index("--name") + 1]
+    prune(app_dir)
+    copy_license_files(app_dir)
     return 0
+
+
+def prune(app_dir: Path) -> None:
+    """Delete bundled files pdfkb never loads (see PRUNE and EASYOCR_ALPHABETS)."""
+    internal = app_dir / "_internal"
+    root = internal if internal.is_dir() else app_dir
+    removed = 0
+    for folder, pattern in PRUNE:
+        for path in (root / folder).rglob(pattern) if (root / folder).is_dir() else []:
+            if path.is_file():
+                print(f"recorto {path.relative_to(root)}", flush=True)
+                removed += path.stat().st_size
+                path.unlink()
+    alphabets = root / "easyocr" / "character"
+    if alphabets.is_dir():
+        for path in alphabets.iterdir():
+            if path.is_file() and path.name not in EASYOCR_ALPHABETS:
+                removed += path.stat().st_size
+                path.unlink()
+    print(f"recortados {removed / 2**20:.0f} MB de archivos que pdfkb no usa", flush=True)
 
 
 def copy_license_files(app_dir: Path) -> None:

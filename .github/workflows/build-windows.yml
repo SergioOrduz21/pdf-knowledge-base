@@ -110,7 +110,32 @@ jobs:
             $read = @($formulas | Where-Object { $_.latex_reader -eq "pix2tex" }).Count
             Write-Output "Fórmulas leídas con pix2tex: $read"
             if ($read -eq 0) { throw "pix2tex no leyó ninguna fórmula en el programa construido" }
+            # A scanned PDF goes through EasyOCR inside the built program.
+            $p = Start-Process -FilePath $exe -ArgumentList @("--kb", "$PWD\salida_exe", "convert", "examples\apuntes_escaneado.pdf", "--book-id", "prueba-ocr", "--engine", "docling") -Wait -PassThru
+            Get-Content "$HOME\Documents\pdfkb\registro.txt" -ErrorAction SilentlyContinue | Select-Object -Last 30
+            if ($p.ExitCode -ne 0) { throw "El programa con el PDF escaneado terminó con código $($p.ExitCode)" }
+            $text = Get-Content "salida_exe\books\prueba-ocr\chunks.jsonl" -Raw
+            if ($text -notmatch "Terzaghi" -or $text -notmatch "cimentaciones") { throw "El OCR del programa construido no leyó el PDF escaneado" }
+            Write-Output "PDF escaneado leído con OCR dentro del programa"
           }
+          if (Select-String -Path "$HOME\Documents\pdfkb\registro.txt" -Pattern "No pude revisar las letras" -Quiet -ErrorAction SilentlyContinue) {
+            throw "La lectura por posición falló dentro del programa construido"
+          }
+
+      - name: Medir qué pesa cada parte
+        shell: pwsh
+        run: |
+          $root = "dist/${{ matrix.flavor }}/pdfkb/_internal"
+          $sizes = Get-ChildItem $root | ForEach-Object {
+            $mb = (Get-ChildItem $_.FullName -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum / 1MB
+            [pscustomobject]@{ Parte = $_.Name; MB = [math]::Round($mb, 1) }
+          }
+          $sizes | Sort-Object MB -Descending | Select-Object -First 25 | Format-Table -AutoSize
+          $total = (Get-ChildItem "dist/${{ matrix.flavor }}/pdfkb" -Recurse -File | Measure-Object Length -Sum).Sum / 1MB
+          Write-Output ("Carpeta completa: {0:N0} MB" -f $total)
+          $formulas = @("pix2tex", "x_transformers", "entmax", "timm", "einops", "munch", "albumentations", "albucore")
+          $pix = ($sizes | Where-Object { $formulas -contains $_.Parte } | Measure-Object MB -Sum).Sum
+          Write-Output ("pix2tex y sus ayudantes: {0:N1} MB" -f $pix)
 
       - name: Comprimir
         shell: pwsh
