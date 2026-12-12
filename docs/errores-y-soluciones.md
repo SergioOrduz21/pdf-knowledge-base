@@ -9,6 +9,14 @@ Cada entrada dice: fecha, lo que se vio, la causa, la solución y dónde quedó
 
 ---
 
+### Fórmulas bien leídas marcadas «no coincide» y errores típicos de pix2tex
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la corrida completa de Braja, 388 de 707 fórmulas leídas por pix2tex salían con «no coincide con el texto del PDF». Casi todas decían «sobra una letra griega».
+- **Causa:** dos cosas. El comparador ignoraba la letra Δ del libro, porque la fuente de operadores («Optr») la guarda como «¢», así que cada Δ bien leída contaba como sobrante. Y pix2tex se equivoca siempre igual: lee el subíndice v o w como \nu, el 50 de D50 como «so», la s de Gs como \circ y el «(%)» como una letra con subíndice.
+- **Solución:** la «¢» de esa fuente cuenta como letra griega. Después de leer cada fórmula, el programa prueba esos cambios uno a uno y solo deja el que acerca el LaTeX a las letras que el PDF imprime; si el PDF de verdad tiene la letra griega, no se toca. Con la salida de esta corrida, 62 de las 388 pasan a coincidir y ninguna de las que coincidían se daña. Las demás son errores reales de lectura y siguen marcadas.
+- **Dónde:** `src/pdfkb/formula_latex.py` (`repair_with_pdf`, `OPERATOR_FONT_GREEK`), pruebas `test_pix2tex_slips_are_fixed_only_when_the_pdf_agrees` y `test_delta_in_the_operator_font_counts_as_a_greek_letter`.
+
 ### 42 tablas pedían revisión solo porque se habían arreglado cifras al revés
 
 - **Fecha:** 12 de diciembre de 2026

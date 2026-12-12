@@ -10,6 +10,7 @@ from pdfkb.formula_latex import (
     fix_accents,
     latex_letters,
     read_formulas_with_pix2tex,
+    repair_with_pdf,
     tidy_latex,
 )
 
@@ -135,3 +136,22 @@ def test_an_equation_number_must_belong_to_its_chapter():
     blocks = [Block(HEADING, "3.2 Relaciones", 70), Block(FORMULA, "gsat gd(1 w) (16.2)", 75)]
     add_equation_numbers(PDF, blocks)
     assert "equation_number" not in blocks[1].extra
+
+
+def chars(text: str, font: str = "Times-Italic") -> list[tuple[str, str]]:
+    return [(char, font) for char in text]
+
+
+def test_pix2tex_slips_are_fixed_only_when_the_pdf_agrees():
+    # A subscript v read as \nu, the 50 of D50 read as "so" and "(%)" read as a letter with a subscript.
+    assert repair_with_pdf(r"n={\frac{V_{\nu}}{V}}", chars("nVvV")) == r"n={\frac{V_{v}}{V}}"
+    assert repair_with_pdf(r"\frac{0.06}{D_{\mathrm{so}}}", chars("0.06D50")) == r"\frac{0.06}{D_{\mathrm{50}}}"
+    fixed = repair_with_pdf(r"w_{i}(\mathcal{Q}_{C})=\frac{m_{1}}{m_{2}}", chars("wi(%)m1m2"))
+    assert fixed == r"w_{i}(\%)=\frac{m_{1}}{m_{2}}"
+    assert check_against_pdf(fixed, chars("wi(%)m1m2")) is None
+    # When the PDF really prints the Greek letter, nothing changes.
+    assert repair_with_pdf(r"v=\nu A", [("v", "Times-Italic"), ("n", "Grk"), ("A", "Times-Italic")]) == r"v=\nu A"
+
+
+def test_delta_in_the_operator_font_counts_as_a_greek_letter():
+    assert check_against_pdf(r"i={\frac{\Delta h}{L}}", [("i", "Times-Italic"), ("¢", "Optr"), ("h", "Times-Italic"), ("L", "Times-Italic")]) is None

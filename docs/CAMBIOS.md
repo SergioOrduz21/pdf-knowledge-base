@@ -10,6 +10,7 @@ demás son puntos de control en `main` (ver [decisión 0025](decisions/0025-rama
 - El cuadro para elegir el PDF abre en la última carpeta donde elegiste uno; la primera vez, en el Escritorio.
 - Con el libro completo, cada capítulo vuelve a empezar en su primera página (antes las secciones N.1 y N.2 quedaban en el capítulo anterior).
 - Las tablas cuyo único aviso era «cifras al revés» ya no piden revisión (el arreglo queda anotado como `fixed_notes`).
+- Fórmulas: la Δ del libro ya no cuenta como letra sobrante, y los errores típicos de pix2tex (v leída como ν, «so» por 50, «(%)» leído como letra) se corrigen cuando el PDF lo confirma.
 - Registro de errores por corrida en `docs/pruebas/` (`python -m pdfkb.revision`), con la corrida 0.2.1 de las páginas 1 a 100 como punto de partida.
 
 ## 0.2.1 (12 de diciembre de 2026)

@@ -147,6 +147,8 @@ GREEK = "Γ"  # every Greek letter counts the same: fonts type them with differe
 GREEK_NAMES = set(GREEK_AS_LATIN) | {"vartheta", "varrho", "varsigma", "zeta", "xi", "kappa", "iota", "omicron"}
 # Fonts that only draw big brackets, roots and operators; their "letters" are pieces of those.
 DELIMITER_FONT = re.compile(r"rads|pbb|optr|extension|mtextra|cmex|delim|bracket|radical", re.IGNORECASE)
+# Greek letters that live in an operator font ("Optr") under another character.
+OPERATOR_FONT_GREEK = {"¢"}
 
 
 def _plain(text: str) -> str:
@@ -191,6 +193,8 @@ def pdf_letters(chars: list[tuple[str, str]]) -> Counter:
     for char, font in chars:
         name = (font or "").lower()
         if DELIMITER_FONT.search(name):
+            if char in OPERATOR_FONT_GREEK and "optr" in name:
+                counts[GREEK] += 1  # this operator font types the capital Delta as "¢"
             continue
         plain = _plain(char)  # math italic letters (𝛾, 𝑐) fold to plain ones
         if any(letter in UNICODE_GREEK for letter in plain) or (
@@ -220,6 +224,76 @@ SPACE_IN_NUMBER = re.compile(r"(?<=[\d.])(?:\\[,;:! ]|\s)+(?=\d)")
 def tidy_latex(latex: str) -> str:
     """Remove the thin spaces pix2tex sometimes puts inside a number ("9.8\\,1" -> "9.81")."""
     return SPACE_IN_NUMBER.sub("", latex).strip()
+
+
+# Letters pix2tex mixes up with a Greek letter, and Latin letters or digits it mixes up with each other.
+GREEK_LOOKALIKES = {
+    "v": (r"\nu", r"\upsilon", r"\gamma"), "w": (r"\nu", r"\omega", r"\varpi"), "n": (r"\eta", r"\iota", r"\pi"),
+    "u": (r"\mu", r"\upsilon"), "k": (r"\kappa",), "x": (r"\chi",), "p": (r"\rho",), "o": (r"\circ", r"\sigma"),
+    "s": (r"\circ",),
+}
+CHAR_LOOKALIKES = {
+    ("o", "0"), ("O", "0"), ("s", "5"), ("S", "5"), ("l", "1"), ("I", "1"), ("i", "1"), ("z", "2"), ("Z", "2"),
+    ("b", "6"), ("g", "9"), ("v", "w"), ("w", "v"), ("u", "v"), ("r", "v"), ("c", "e"), ("e", "c"), ("m", "n"),
+    ("n", "m"),
+}
+_SPACE = r"(?:\s|\\[,;:! ])*"
+_ATOM = r"(?:\{?\\[A-Za-z]+(?:\{[^{}]*\})?\}?|\{[^{}]*\}|[A-Za-z0-9])"
+_SCRIPT = r"(?:\s*[_^]\s*(?:\{(?:[^{}]|\{[^{}]*\})*\}|[A-Za-z0-9]|\\[A-Za-z]+))"
+# "(%)" that pix2tex read as a letter with a subscript: "(\sigma_{O})", "(\mathcal{Q}_{C})".
+PERCENT_MISREAD = re.compile(r"(\\left\(|\()" + _SPACE + _ATOM + _SCRIPT + "+" + _SPACE + r"(\\right\)|\))")
+MAX_REPAIRS = 12
+
+
+def _distance(latex: str, printed: Counter) -> int:
+    shown = latex_letters(latex)
+    return sum((shown - printed).values()) + sum((printed - shown).values())
+
+
+def _repair_candidates(latex: str, printed: Counter, want_percent: bool) -> list[str]:
+    shown = latex_letters(latex)
+    extra, missing = shown - printed, printed - shown
+    found = []
+    if want_percent:
+        for match in PERCENT_MISREAD.finditer(latex):
+            found.append(latex[: match.start()] + match.group(1) + r"\%" + match.group(2) + latex[match.end() :])
+    for letter in missing:
+        for command in GREEK_LOOKALIKES.get(letter, ()):
+            if extra[GREEK] or command == r"\circ":
+                for match in re.finditer(re.escape(command) + r"(?![A-Za-z])", latex):
+                    found.append(latex[: match.start()] + letter + latex[match.end() :])
+    for wrong in extra:
+        for right in missing:
+            if (wrong, right) not in CHAR_LOOKALIKES:
+                continue
+            for match in re.finditer(re.escape(wrong), latex):
+                if re.search(r"\\[A-Za-z]*$", latex[: match.start()]):
+                    continue  # a letter inside a command name such as \frac
+                found.append(latex[: match.start()] + right + latex[match.end() :])
+    return found
+
+
+def repair_with_pdf(latex: str, chars: list[tuple[str, str]]) -> str:
+    """Fix pix2tex's usual slips (a subscript v read as \nu, "50" read as "so", "(%)" read as a letter)
+    one at a time, and keep a change only when it brings the LaTeX closer to the letters the PDF prints."""
+    if not chars or not latex:
+        return latex
+    printed = pdf_letters(chars)
+    percents = sum(char == "%" for char, _font in chars)
+    best, distance = latex, _distance(latex, printed)
+    for _ in range(MAX_REPAIRS):
+        if distance == 0:
+            break
+        want_percent = best.count(r"\%") < percents
+        better = None
+        for candidate in _repair_candidates(best, printed, want_percent):
+            score = _distance(candidate, printed)
+            if score < distance:
+                better, distance = candidate, score
+        if better is None:
+            break
+        best = better
+    return best
 
 
 def _describe(counts: Counter) -> str:
@@ -374,6 +448,7 @@ def read_formulas_with_pix2tex(
             for shrink in PICTURE_SIZES:
                 try:
                     guess = tidy_latex(fix_accents(_quiet_call(model, pages.picture(block.page, box, shrink)), pdf_text))
+                    guess = repair_with_pdf(guess, chars)
                 except Exception as error:  # a bad crop should not stop the book
                     log.warning("pix2tex no pudo leer la fórmula de la página %s: %s", block.page, error)
                     continue
