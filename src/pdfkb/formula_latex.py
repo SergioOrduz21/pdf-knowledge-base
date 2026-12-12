@@ -113,9 +113,27 @@ def _plain(text: str) -> str:
     return "".join(char for char in unicodedata.normalize("NFKD", text) if not unicodedata.combining(char))
 
 
+# Functions the PDF prints as plain letters ("tan", "cos"), so their letters count.
+OPERATOR_NAMES = {
+    "sin", "cos", "tan", "cot", "sec", "csc", "arcsin", "arccos", "arctan", "sinh", "cosh", "tanh",
+    "log", "ln", "exp", "lim", "max", "min", "sup", "inf", "det", "dim", "deg", "arg",
+}
+# Environment names and column specs (\begin{array}{c c}) are not printed.
+ENVIRONMENT = re.compile(r"\\(?:begin\{[A-Za-z*]+\}(?:\{[^{}]*\})?|end\{[A-Za-z*]+\})")
+
+
+def _command(match: re.Match) -> str:
+    name = match.group(1)
+    if name in GREEK_NAMES or name.lower() in GREEK_NAMES:
+        return GREEK
+    if name in OPERATOR_NAMES:
+        return f" {name} "
+    return " "
+
+
 def latex_letters(latex: str) -> Counter:
     """Letters and digits a LaTeX formula shows; Greek letters all count as one kind."""
-    text = re.sub(r"\\([A-Za-z]+)", lambda match: GREEK if match.group(1) in GREEK_NAMES else " ", latex)
+    text = re.sub(r"\\([A-Za-z]+)", _command, ENVIRONMENT.sub(" ", latex))
     counts = Counter()
     for char in _plain(text):
         if char == GREEK or char in UNICODE_GREEK:
@@ -134,12 +152,15 @@ def pdf_letters(chars: list[tuple[str, str]]) -> Counter:
         name = (font or "").lower()
         if DELIMITER_FONT.search(name):
             continue
-        if char in UNICODE_GREEK or (char.isalpha() and any(hint in name for hint in GREEK_FONT_HINTS)):
+        plain = _plain(char)  # math italic letters (𝛾, 𝑐) fold to plain ones
+        if any(letter in UNICODE_GREEK for letter in plain) or (
+            char.isalpha() and any(hint in name for hint in GREEK_FONT_HINTS)
+        ):
             counts[GREEK] += 1
             continue
-        for plain in _plain(char):
-            if plain.isalnum():
-                counts[plain] += 1
+        for letter in plain:
+            if letter.isalnum():
+                counts[letter] += 1
     return counts
 
 

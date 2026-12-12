@@ -9,6 +9,20 @@ Cada entrada dice: fecha, lo que se vio, la causa, la solución y dónde quedó
 
 ---
 
+### pix2tex marcaba «Revisar» fórmulas que estaban bien
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en el PDF de ejemplo, 6 de 7 fórmulas salían para revisar, y una de ellas, `m_α(n) = cos α_n + ...`, estaba bien.
+- **Causa:** la comparación con el texto del PDF no contaba las letras de `\cos`, `\tan` y `\sin`, que el PDF sí escribe; contaba como letras los nombres de `\begin{array}{c c}`; y no reconocía como griegas las letras en cursiva matemática (𝛾, 𝜙).
+- **Solución:** se cuentan las letras de esas funciones, se ignoran los nombres de entornos y las letras matemáticas se pasan a su forma normal antes de comparar. En las 41 ecuaciones de Braja el resultado no cambió: 33 bien y 8 marcadas.
+
+### En una prueba del CI, la conversión con OCR se cerró sola
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** la conversión del PDF escaneado de ejemplo terminó sin mensaje de error y sin resultado.
+- **Causa:** no se encontró; al repetir la misma prueba sin cambiar nada, pasó. Se toma como una falla pasajera del computador del CI.
+- **Solución:** ninguna por ahora. Si vuelve a pasar, investigar si es falta de memoria.
+
 ### Al cambiar de motor la ventana se trababa un momento
 
 - **Fecha:** 12 de diciembre de 2026

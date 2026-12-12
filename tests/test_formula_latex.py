@@ -8,6 +8,7 @@ from pdfkb.formula_latex import (
     check_against_pdf,
     equation_number_in,
     fix_accents,
+    latex_letters,
     read_formulas_with_pix2tex,
     tidy_latex,
 )
@@ -88,3 +89,13 @@ def test_a_formula_that_never_matches_is_marked_for_review():
     assert counts["review"] == 1
     assert "sobra n" in blocks[0].extra["latex_check"]
     assert blocks[0].latex == "e=V_{n}"
+
+
+def test_function_names_and_math_italic_greek_match_the_pdf():
+    latex = r"m_{\alpha(n)}=\cos\alpha_{n}+\frac{\tan\phi^{\prime}\sin\alpha_{n}}{F S}"
+    pdf = [(char, "NewCMMath-Regular") for char in "𝑚𝛼(𝑛)=cos𝛼𝑛+tan𝜙′sin𝛼𝑛𝐹𝑆"]
+    assert check_against_pdf(latex, pdf) is None
+
+
+def test_array_column_specs_are_not_letters():
+    assert latex_letters(r"\begin{array}{c c}{{x}}&{{y}}\end{array}") == latex_letters("x y")
