@@ -9,6 +9,14 @@ Cada entrada dice: fecha, lo que se vio, la causa, la solución y dónde quedó
 
 ---
 
+### Con un rango de páginas, «1. Tamaño de grano» salía como capítulo
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la prueba con las páginas 99 a 148 de Braja, apareció una carpeta de capítulo «1. Tamaño de grano» entre los capítulos 4 y 5, y se llevó las secciones 4.3 y 4.4.
+- **Causa:** «1. Tamaño de grano» es un punto numerado de la sección 4.2, pero un título que empieza con un número solo parece un capítulo. Con el libro completo pasaba desapercibido porque el capítulo 1 ya existía; con un rango que empieza en el capítulo 4, el programa abría un capítulo 1 nuevo.
+- **Solución:** un título «N. Algo» con un número menor que el del capítulo en el que va queda como subtítulo (nivel 3), no como capítulo. En el libro completo, los 19 capítulos siguen abriendo en su página. El revisor ahora también avisa cuando sale una carpeta de capítulo que no es «Capítulo N», y en una corrida por rango solo da por arreglados los problemas de capítulos que esa corrida tiene.
+- **Dónde:** `src/pdfkb/structure.py` (`fix_contents_and_chapters`), `src/pdfkb/revision.py` (`compare`, chequeo de capítulos), pruebas `test_a_numbered_point_inside_a_chapter_does_not_open_chapter_one` y `test_a_page_range_run_only_fixes_chapter_problems_of_its_own_chapters`.
+
 ### Cifras como «9 . 9» salían con espacios en las tablas
 
 - **Fecha:** 12 de diciembre de 2026

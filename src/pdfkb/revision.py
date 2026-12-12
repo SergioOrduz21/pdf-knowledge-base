@@ -205,18 +205,20 @@ def check_book(book_dir: Path, source: Source) -> list[Problem]:
 
     # Chapters and sections: chapter numbers without gaps, each "N.M" section inside chapter N,
     # and no section missing between the first and the last of a chapter.
-    chapters: dict[int, list[tuple[int, int]]] = {}
     for folder in sorted((book_dir / "chapters").iterdir()):
-        match = re.match(r"\d+ Capítulo (\d+)", folder.name)
-        if not match:
-            continue
-        number = int(match.group(1))
+        name = re.sub(r"^\d+ ", "", folder.name)
+        if folder.is_dir() and name != "Inicio" and not name.startswith("Capítulo "):
+            # "1. Tamaño de grano" made a chapter of its own and took the next sections with it
+            add("capitulo", 0, f"capítulo de más: {name}", f"«{_cut(name)}» salió como capítulo")
+    chapters: dict[int, list[tuple[int, int]]] = {}
+    for folder, number in _chapter_folders(book_dir):
         chapters[number] = []
         for note in sorted(folder.glob("*.md")):
             section = re.match(r"\d+\.\d+ (\d{1,2})\.(\d{1,3}) ", note.name)
             if section:
                 chapters[number].append((int(section.group(1)), int(section.group(2))))
-    for missing in sorted(set(range(1, max(chapters, default=0) + 1)) - set(chapters)):
+    # A run of a page range starts at its first chapter, not at chapter 1.
+    for missing in sorted(set(range(min(chapters, default=1), max(chapters, default=0) + 1)) - set(chapters)):
         add("capitulo", 0, f"capítulo {missing}", f"no salió el capítulo {missing}")
     for number, sections in chapters.items():
         own = sorted({section for chapter, section in sections if chapter == number})
@@ -228,16 +230,40 @@ def check_book(book_dir: Path, source: Source) -> list[Problem]:
     return problems
 
 
-def compare(now: list[Problem], before: list[Problem] | None, pages: range) -> dict[str, list[Problem]]:
-    """New, still there and fixed, counting as fixed only problems on pages this run covered."""
+def _chapter_folders(book_dir: Path) -> list[tuple[Path, int]]:
+    found = []
+    for folder in sorted((book_dir / "chapters").iterdir()):
+        match = re.match(r"\d+ Capítulo (\d+)", folder.name)
+        if match:
+            found.append((folder, int(match.group(1))))
+    return found
+
+
+def _chapter_of(problem: Problem) -> int | None:
+    """The chapter a chapter or section problem is about: "sección 5.2" -> 5, "... en capítulo 7" -> 7."""
+    match = re.search(r"capítulo (\d+)$", problem.key) or re.match(r"sección (\d+)\.", problem.key)
+    return int(match.group(1)) if match else None
+
+
+def compare(
+    now: list[Problem], before: list[Problem] | None, pages: range, chapters: set[int] | None = None
+) -> dict[str, list[Problem]]:
+    """New, still there and fixed, counting as fixed only problems on pages this run covered.
+    Chapter and section problems have no page; they count as fixed only for chapters this run has."""
     if before is None:
         return {"nuevo": now, "sigue": [], "arreglado": []}
     old = {(p.kind, p.page, p.key): p for p in before}
     new = {(p.kind, p.page, p.key): p for p in now}
+
+    def covered(problem: Problem) -> bool:
+        if problem.page:
+            return problem.page in pages
+        return chapters is None or _chapter_of(problem) in chapters
+
     return {
         "nuevo": [p for k, p in new.items() if k not in old],
         "sigue": [p for k, p in new.items() if k in old],
-        "arreglado": [p for k, p in old.items() if k not in new and (p.page in pages or p.page == 0)],
+        "arreglado": [p for k, p in old.items() if k not in new and covered(p)],
     }
 
 
@@ -292,7 +318,7 @@ def main(argv=None) -> int:
     before = None
     if args.anterior:
         before = [Problem(**p) for p in json.loads(args.anterior.read_text(encoding="utf-8"))["problemas"]]
-    groups = compare(now, before, pages)
+    groups = compare(now, before, pages, {number for _folder, number in _chapter_folders(args.libro)})
     path = write_report(args.salida, args.nombre, args.libro, pages, now, groups, args.anterior.stem if args.anterior else "")
     print(f"{len(now)} problemas: {len(groups['nuevo'])} nuevos, {len(groups['sigue'])} siguen, {len(groups['arreglado'])} arreglados -> {path}")
     return 0

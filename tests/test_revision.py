@@ -53,6 +53,7 @@ def test_sections_outside_their_chapter_or_missing_are_reported(tmp_path):
     for folder, notes in {
         "01 Capítulo 1 Ingeniería": ["01.00 Capítulo 1.md", "01.01 1.1 Introducción.md", "01.02 1.3 Fin.md", "01.03 Rocas.md", "01.04 2.3 Depósitos.md"],
         "03 Capítulo 3 Relaciones": ["03.01 3.1 Introducción.md"],
+        "04 1. Tamaño de grano": ["04.00 1. Tamaño de grano.md"],
     }.items():
         (tmp_path / "chapters" / folder).mkdir(parents=True)
         for note in notes:
@@ -61,3 +62,14 @@ def test_sections_outside_their_chapter_or_missing_are_reported(tmp_path):
     assert "no salió el capítulo 2" in details
     assert "no salió la sección 1.2 como título" in details
     assert "la sección 2.3 quedó dentro del capítulo 1" in details
+    assert "«1. Tamaño de grano» salió como capítulo" in details
+
+
+def test_a_page_range_run_only_fixes_chapter_problems_of_its_own_chapters():
+    before = [
+        Problem("capitulo", 0, "sección 5.2", "no salió la sección 5.2 como título"),
+        Problem("capitulo", 0, "sección 12.1", "no salió la sección 12.1 como título"),
+        Problem("capitulo", 0, "sección 4.3 en capítulo 1", "la sección 4.3 quedó dentro del capítulo 1"),
+    ]
+    groups = compare([], before, range(99, 149), {4, 5, 6})
+    assert [p.key for p in groups["arreglado"]] == ["sección 5.2"]

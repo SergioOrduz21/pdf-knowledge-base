@@ -196,6 +196,13 @@ def fix_contents_and_chapters(blocks: list[Block]) -> list[Block]:
             continue  # "C A P Í T U L O 2": the chapter is opened from its sections
         if block.kind == HEADING and block.level == 1:
             number = chapter_number(block.text)
+            if (
+                number and number.isdigit() and current and current.isdigit() and int(number) < int(current)
+                and not CHAPTER_PATTERN.match(block.text) and NUMBERED_PATTERN.match(block.text)
+            ):
+                # "1. Tamaño de grano" inside chapter 4: a numbered point, not chapter 1
+                fixed.append(Block(HEADING, block.text, block.page, level=3, extra=dict(block.extra, numbered_point=True)))
+                continue
             if number and number in opened:
                 fixed.append(Block(TEXT, block.text, block.page, extra=dict(block.extra, chapter_label=True)))
                 continue

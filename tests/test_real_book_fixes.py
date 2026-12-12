@@ -216,3 +216,21 @@ def test_chapters_open_on_their_first_page_in_the_whole_book():
     assert (105, 2, "2.4 Suelos residuales") in headings
     assert [level for _, level, _ in headings].count(1) == 2
     assert not any(text.startswith("2.1 A continuación") for _, _, text in headings)
+
+
+def test_a_numbered_point_inside_a_chapter_does_not_open_chapter_one():
+    # A run of PDF pages 99 to 148: it starts in chapter 4, and "1. Tamaño de grano" is a point of 4.2.
+    blocks = [
+        Block(TEXT, "C A P Í T U L O 4", 99),
+        Block(TEXT, "Clasificación de suelos", 99),
+        Block(TEXT, "4.1 Introducción", 99),
+        Block(HEADING, "4.2 Sistema de clasificación AASHTO", 99),
+        Block(HEADING, "1. Tamaño de grano", 101),
+        Block(TEXT, "Grava: fracción que pasa el tamiz de 75 mm...", 101),
+        Block(HEADING, "4.3 Sistema unificado de clasificación de suelo", 103),
+    ]
+    result = structure_blocks(blocks, "libro", "Libro")
+    headings = [(block.page, block.level, block.text) for block in result if block.kind == HEADING]
+    assert [text for _, level, text in headings if level == 1] == ["Capítulo 4: Clasificación de suelos"]
+    assert (101, 3, "1. Tamaño de grano") in headings
+    assert (103, 2, "4.3 Sistema unificado de clasificación de suelo") in headings

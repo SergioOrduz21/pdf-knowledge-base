@@ -13,6 +13,7 @@ demás son puntos de control en `main` (ver [decisión 0025](decisions/0025-rama
 - Fórmulas: la Δ del libro ya no cuenta como letra sobrante, y los errores típicos de pix2tex (v leída como ν, «so» por 50, «(%)» leído como letra) se corrigen cuando el PDF lo confirma.
 - Tablas: las cifras que el PDF dibuja al revés y se leen igual de los dos lados («9.9», «20.02») ya no salen con espacios.
 - Revisor: una palabra con una letra griega que el PDF no tiene como texto ya no cuenta como faltante.
+- Un punto numerado como «1. Tamaño de grano» dentro de un capítulo ya no abre un capítulo nuevo cuando se convierte un rango de páginas.
 - Registro de errores por corrida en `docs/pruebas/` (`python -m pdfkb.revision`), con la corrida 0.2.1 de las páginas 1 a 100 como punto de partida.
 
 ## 0.2.1 (12 de diciembre de 2026)
