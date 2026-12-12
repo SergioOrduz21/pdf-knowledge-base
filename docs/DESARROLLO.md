@@ -46,7 +46,9 @@ Sale en `dist/<versión>/pdfkb/pdfkb.exe`. Si el completo falla con "No such fil
 1. Pruebas.
 2. Docling de verdad, sin LaTeX, con los dos PDFs de ejemplo (imprime los resultados en el registro y los guarda como artefacto). Máximo 30 minutos.
 3. Construye el .exe (con `LICENSE`, `THIRD_PARTY_NOTICES.md` y `licencias/` al lado), lo prueba convirtiendo un PDF y sube el zip al release `programa-windows`.
-4. Al final mide fórmulas a LaTeX en una sola página. Es lento y, si falla o se pasa de 25 minutos, no frena la publicación.
+4. Al final mide fórmulas a LaTeX en una sola página. Es lento y, si falla o se pasa de 25 minutos, no frena la publicación. Solo se mide en `main`.
+
+Si la lanzas desde otra rama, sube los zips a un release aparte llamado `prueba-<rama>`, así una prueba nunca reemplaza el programa de `main`.
 
 ## Al terminar un cambio
 

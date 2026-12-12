@@ -27,6 +27,16 @@ from pdfkb import api
 
 APP_TITLE = f"pdfkb {api.__version__} · PDF a base de conocimiento"
 
+# Window size. The form is taller than many laptop screens (1366x768 with the
+# Windows taskbar, or any screen at 125 % or 150 % scaling), so the window opens
+# at the size of the content or of the screen, whichever is smaller, and the
+# form scrolls when it does not fit.
+PREFERRED_WIDTH = 760
+MIN_HEIGHT = 360
+SCREEN_MARGIN_X = 40
+SCREEN_MARGIN_Y = 100  # room for the taskbar and the title bar
+LOG_LINES = 6  # the log starts small and grows when the window is taller
+
 
 def open_folder(path: Path) -> None:
     path.mkdir(parents=True, exist_ok=True)
@@ -58,8 +68,6 @@ class App:
         self.engine_labels = {choice.label: choice.key for choice in self.engines}
 
         root.title(APP_TITLE)
-        root.minsize(700, 800)
-        root.geometry("740x880")
         style = ttk.Style(root)
         if "vista" in style.theme_names():
             style.theme_use("vista")
@@ -84,6 +92,7 @@ class App:
         self.status = tk.StringVar(value="Listo.")
 
         self.build()
+        self.fit_to_screen()
         self.title_var.trace_add("write", self.suggest_book_id)
         self.engine_var.trace_add("write", self.describe_pdf)
         self.root.after(100, self.poll_messages)
@@ -91,8 +100,11 @@ class App:
     # ---------- layout ----------
     def build(self) -> None:
         padding = {"padx": 6, "pady": 3}
-        main = ttk.Frame(self.root, padding=10)
-        main.pack(fill="both", expand=True)
+        # Bottom bar first, so it stays visible however small the window gets.
+        ttk.Label(self.root, textvariable=self.status, relief="sunken", anchor="w", padding=(6, 2)).pack(fill="x", side="bottom")
+        bottom = ttk.Frame(self.root, padding=(10, 4, 10, 4))
+        bottom.pack(fill="x", side="bottom")
+        main = self.build_scroll_area()
         main.columnconfigure(0, weight=1)
 
         source = ttk.LabelFrame(main, text=" 1. Archivo PDF ", padding=8)
@@ -153,29 +165,90 @@ class App:
         ttk.Entry(output, textvariable=self.kb_dir).grid(row=0, column=0, sticky="ew", **padding)
         ttk.Button(output, text="Cambiar...", command=self.pick_kb_dir).grid(row=0, column=1, **padding)
 
-        buttons = ttk.Frame(main)
-        buttons.grid(row=4, column=0, sticky="ew", pady=6)
+        self.progress = ttk.Progressbar(bottom, mode="indeterminate")
+        self.progress.pack(fill="x", pady=(0, 6))
+        buttons = ttk.Frame(bottom)
+        buttons.pack(fill="x")
         self.convert_button = ttk.Button(buttons, text="Convertir", command=self.start_conversion)
         self.convert_button.pack(side="left", padx=(0, 6))
         self.open_button = ttk.Button(buttons, text="Abrir resultado", command=self.open_result, state="disabled")
         self.open_button.pack(side="left", padx=6)
         ttk.Button(buttons, text="Salir", command=self.root.destroy).pack(side="right")
 
-        self.progress = ttk.Progressbar(main, mode="indeterminate")
-        self.progress.grid(row=5, column=0, sticky="ew", pady=(4, 4))
-
         log_frame = ttk.LabelFrame(main, text=" Registro ", padding=4)
-        log_frame.grid(row=6, column=0, sticky="nsew", pady=(4, 0))
-        main.rowconfigure(6, weight=1)
+        log_frame.grid(row=4, column=0, sticky="nsew", pady=(6, 0))
+        main.rowconfigure(4, weight=1)
         log_frame.columnconfigure(0, weight=1)
         log_frame.rowconfigure(0, weight=1)
-        self.log = tk.Text(log_frame, height=10, wrap="word", state="disabled", font=("Consolas", 9))
+        self.log = tk.Text(log_frame, height=LOG_LINES, wrap="word", state="disabled", font=("Consolas", 9))
         scroll = ttk.Scrollbar(log_frame, command=self.log.yview)
         self.log.configure(yscrollcommand=scroll.set)
         self.log.grid(row=0, column=0, sticky="nsew")
         scroll.grid(row=0, column=1, sticky="ns")
 
-        ttk.Label(self.root, textvariable=self.status, relief="sunken", anchor="w", padding=(6, 2)).pack(fill="x", side="bottom")
+    def build_scroll_area(self) -> ttk.Frame:
+        """A frame that scrolls up and down when the window is shorter than the form.
+
+        When the window is taller than the form, the frame is stretched to fill it
+        and the log takes the extra room.
+        """
+        holder = ttk.Frame(self.root)
+        holder.pack(fill="both", expand=True)
+        self.canvas = tk.Canvas(holder, highlightthickness=0, borderwidth=0)
+        self.form_scroll = ttk.Scrollbar(holder, orient="vertical", command=self.canvas.yview)
+        self.canvas.configure(yscrollcommand=self.form_scroll.set)
+        self.canvas.pack(side="left", fill="both", expand=True)
+        inner = ttk.Frame(self.canvas, padding=(10, 10, 10, 4))
+        window = self.canvas.create_window(0, 0, window=inner, anchor="nw")
+
+        def relayout(_event=None) -> None:
+            width = self.canvas.winfo_width()
+            height = max(self.canvas.winfo_height(), inner.winfo_reqheight())
+            self.canvas.itemconfigure(window, width=width, height=height)
+            self.canvas.configure(scrollregion=(0, 0, width, height))
+            if inner.winfo_reqheight() > self.canvas.winfo_height():
+                if not self.form_scroll.winfo_ismapped():
+                    self.form_scroll.pack(side="right", fill="y", before=self.canvas)
+            elif self.form_scroll.winfo_ismapped():
+                self.form_scroll.pack_forget()
+                self.canvas.yview_moveto(0)
+
+        self.form = inner
+        self.canvas.bind("<Configure>", relayout)
+        inner.bind("<Configure>", relayout)
+        self.root.bind_all("<MouseWheel>", self.scroll_form, add="+")
+        self.root.bind_all("<Button-4>", self.scroll_form, add="+")
+        self.root.bind_all("<Button-5>", self.scroll_form, add="+")
+        return inner
+
+    def scroll_form(self, event) -> None:
+        # The log and the drop-down lists use the wheel themselves.
+        if event.widget.winfo_class() in ("Text", "TCombobox", "Listbox"):
+            return
+        if not self.form_scroll.winfo_ismapped():
+            return
+        if getattr(event, "num", None) == 4 or getattr(event, "delta", 0) > 0:
+            self.canvas.yview_scroll(-3, "units")
+        else:
+            self.canvas.yview_scroll(3, "units")
+
+    def fit_to_screen(self) -> None:
+        """Open at the size of the form, but never bigger than the screen."""
+        self.root.update_idletasks()
+        screen_w, screen_h = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
+        # The canvas asks for a fixed size, so count the form inside it instead.
+        around_h = self.root.winfo_reqheight() - self.canvas.winfo_reqheight()
+        wanted_w = max(PREFERRED_WIDTH, self.form.winfo_reqwidth() + self.form_scroll.winfo_reqwidth())
+        wanted_h = self.form.winfo_reqheight() + around_h
+        width = min(wanted_w, screen_w - SCREEN_MARGIN_X)
+        height = min(wanted_h, screen_h - SCREEN_MARGIN_Y)
+        x = max(0, (screen_w - width) // 2)
+        y = max(0, min(40, screen_h - SCREEN_MARGIN_Y - height))
+        # Narrower than the form would cut labels off, so that is the minimum width
+        # (unless the screen itself is narrower). Height can shrink: the form scrolls.
+        min_w = min(self.form.winfo_reqwidth() + self.form_scroll.winfo_reqwidth(), width)
+        self.root.minsize(min_w, min(MIN_HEIGHT, height))
+        self.root.geometry(f"{width}x{height}+{x}+{y}")
 
     def add_field(self, parent, row, column, label, variable, span=1) -> ttk.Entry:
         ttk.Label(parent, text=label).grid(row=row, column=column, sticky="w", padx=6, pady=3)
