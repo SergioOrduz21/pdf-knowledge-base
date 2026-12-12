@@ -9,6 +9,14 @@ Cada entrada dice: fecha, lo que se vio, la causa, la solución y dónde quedó
 
 ---
 
+### Con el libro completo, los capítulos empezaban unas páginas tarde
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la corrida de las 658 páginas de Braja, cada capítulo empezaba en la página de su primer encabezado repetido («Capítulo 2: Origen…»), no en su primera página. Las secciones 2.1 y 2.2 y sus subtítulos quedaban dentro del capítulo 1, y así en los 19 capítulos (40 secciones sin título). Con solo las páginas 1 a 100 no pasaba.
+- **Causa:** para reconocer el índice, el programa buscaba páginas con varias líneas que terminan en número y luego tomaba todo lo que había entre la primera y la última. En el libro completo hay páginas sueltas así muy adentro (listas de resultados, el índice alfabético del final), y el «índice» terminó abarcando casi todo el libro. Los títulos de las primeras páginas de cada capítulo se volvían texto.
+- **Solución:** el índice tiene que ser un grupo de páginas seguidas (a 2 páginas o menos una de otra); una página suelta en medio del libro ya no cuenta. Además, un «N.1 Título» corto que salió como párrafo abre el capítulo N, y la línea «C A P Í T U L O N» se quita. Con la salida de esta corrida, los 19 capítulos abren en su primera página y no falta ninguna sección.
+- **Dónde:** `src/pdfkb/structure.py` (`contents_pages`, `_missed_section`), prueba `test_chapters_open_on_their_first_page_in_the_whole_book`.
+
 ### La ventana y el selector de archivo se veían borrosos
 
 - **Fecha:** 12 de diciembre de 2026

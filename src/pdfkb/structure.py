@@ -115,6 +115,8 @@ CONTENTS_CHAPTER = re.compile(r"^\s*(\d{1,2})\.?\s+(\D.*?)\s+\d{1,4}\s*$")
 CONTENTS_TITLE = re.compile(r"^\s*(contenido|[ií]ndice( general)?|contents|table of contents|sumario)\s*$", re.IGNORECASE)
 # A page with this many contents lines among its headings is a contents page.
 MIN_CONTENTS_LINES_PER_PAGE = 3
+# Contents pages further apart than this are not the same table of contents.
+MAX_CONTENTS_GAP = 2
 # A chapter heading that names a page this much further on is a contents line.
 FAR_AHEAD_PAGES = 30
 
@@ -128,11 +130,23 @@ def contents_pages(blocks: list[Block]) -> set[int]:
             pages.add(block.page)
         if block.kind in (HEADING, TEXT, LIST_ITEM) and CONTENTS_LINE.match(block.text):
             lines_per_page[block.page] = lines_per_page.get(block.page, 0) + 1
-    pages |= {page for page, count in lines_per_page.items() if count >= MIN_CONTENTS_LINES_PER_PAGE}
-    if pages:
+    full = sorted(page for page, count in lines_per_page.items() if count >= MIN_CONTENTS_LINES_PER_PAGE)
+    # The contents come as a run of pages close together. A lone page deep in the book
+    # with a few lines ending in numbers (a list of results, references) is not one.
+    runs: list[list[int]] = []
+    for page in full:
+        if runs and page - runs[-1][-1] <= MAX_CONTENTS_GAP:
+            runs[-1].append(page)
+        else:
+            runs.append([page])
+    for run in runs:
+        if len(run) < 2 and not pages:
+            continue
+        if len(run) < 2 and not any(abs(run[0] - page) <= MAX_CONTENTS_GAP for page in pages):
+            continue
         # A contents page between two others, or right after the last, can have
         # fewer lines (the rest went into a table or a picture). One line is enough there.
-        first, last = min(pages), max(pages)
+        first, last = run[0], run[-1]
         pages |= {page for page in lines_per_page if first <= page <= last + 1}
     return pages
 
@@ -175,7 +189,11 @@ def fix_contents_and_chapters(blocks: list[Block]) -> list[Block]:
 
     fixed: list[Block] = []
     opened: set[str] = set()
+    last_section: dict[str, int] = {}  # chapter -> last "N.M" seen as a heading
+    current: Optional[str] = None
     for block in result:
+        if block.kind == TEXT and SPACED_CHAPTER.match(block.text):
+            continue  # "C A P Í T U L O 2": the chapter is opened from its sections
         if block.kind == HEADING and block.level == 1:
             number = chapter_number(block.text)
             if number and number in opened:
@@ -183,16 +201,69 @@ def fix_contents_and_chapters(blocks: list[Block]) -> list[Block]:
                 continue
             if number:
                 opened.add(number)
+                current = number
                 if CHAPTER_PATTERN.match(block.text) and number in chapter_titles and len(block.text) < 20:
                     block.text = f"Capítulo {number}: {chapter_titles[number]}"
-        elif block.kind == HEADING and block.level and block.level >= 2 and block.page not in toc_pages:
+        elif block.page not in toc_pages and (
+            (block.kind == HEADING and block.level and block.level >= 2) or _missed_section(block, current, last_section)
+        ):
             numbered = NUMBERED_PATTERN.match(block.text)
-            if numbered and "." in numbered.group(1):
-                number = numbered.group(1).split(".")[0]
+            parts = numbered.group(1).split(".") if numbered else []
+            if len(parts) == 2:
+                number, section = parts[0], int(parts[1])
+                if block.kind == HEADING and number == current and section < last_section.get(number, 0):
+                    # "2.1 A continuación se muestran ..." after "2.17 Resumen": a problem, not a section
+                    fixed.append(Block(TEXT, block.text, block.page, extra=dict(block.extra, numbered_problem=True)))
+                    continue
+                if block.kind == TEXT:
+                    block = Block(HEADING, block.text, block.page, level=2, extra=dict(block.extra, heading_from_text=True))
                 if number not in opened:
                     opened.add(number)
-                    title = chapter_titles.get(number)
+                    title = chapter_titles.get(number) or _opener_title(fixed, block.page)
                     label = f"Capítulo {number}: {title}" if title else f"Capítulo {number}"
                     fixed.append(Block(HEADING, label, block.page, level=1, extra={"added_from_sections": True}))
+                current = number
+                last_section[number] = max(section, last_section.get(number, 0))
         fixed.append(block)
     return fixed
+
+
+# "C A P Í T U L O 2": the big label on the first page of a chapter, letters spaced out.
+SPACED_CHAPTER = re.compile(r"^\s*C\s+A\s+P\s+[ÍI]\s+T\s+U\s+L\s+O\s+\d{1,2}\s*$", re.IGNORECASE)
+# "2.1 Introducción" written as plain text: short, starting with a capital, no page number at the end.
+SECTION_LINE = re.compile(r"^\s*(\d{1,2})\.(\d{1,3})\s+[A-ZÁÉÍÓÚÑ][^.:]*$")
+MAX_SECTION_LINE = 90
+
+
+def _missed_section(block: Block, current: Optional[str], last_section: dict[str, int]) -> bool:
+    """A section title the converter reported as a paragraph, like "2.1 Introducción" on a chapter's first page.
+
+    Only the next section in order counts: "N.1" of a chapter not opened yet, or the
+    section after the last one seen in the current chapter. Running heads like
+    "9.2 Principios de consolidación 183" end with a page number and do not count.
+    """
+    if block.kind != TEXT or len(block.text) > MAX_SECTION_LINE:
+        return False
+    match = SECTION_LINE.match(block.text)
+    if not match or match.group(0).rstrip()[-1].isdigit():
+        return False
+    number, section = match.group(1), int(match.group(2))
+    if number == current:
+        return section == last_section.get(number, 0) + 1
+    return section == 1 and (current is None or not current.isdigit() or int(number) == int(current) + 1)
+
+
+def _opener_title(fixed: list[Block], page: int) -> Optional[str]:
+    """The chapter's name: the short line just before its first section, on the same page."""
+    for index in range(len(fixed) - 1, max(-1, len(fixed) - 4), -1):
+        previous = fixed[index]
+        if previous.page != page or previous.kind not in (TEXT, HEADING):
+            return None
+        text = previous.text.strip()
+        if text.isdigit() or CHAPTER_PATTERN.match(text):
+            continue
+        if len(text) <= MAX_SECTION_LINE and not text.endswith(".") and not NUMBERED_PATTERN.match(text):
+            del fixed[index]
+            return text
+        return None
+    return None

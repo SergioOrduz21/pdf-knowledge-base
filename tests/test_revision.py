@@ -1,4 +1,4 @@
-from pdfkb.revision import NUMBER, WORD, Problem, _missing, _squeeze, compare
+from pdfkb.revision import NUMBER, WORD, Problem, _missing, _squeeze, check_book, compare
 
 
 def test_a_word_is_found_without_its_ligature_or_cut_by_a_hyphen():
@@ -32,3 +32,25 @@ def test_compare_sorts_problems_into_new_still_there_and_fixed():
 def test_the_first_run_has_only_new_problems():
     now = [Problem("formula", 57, "ecuación 2.2", "ecuación 2.2: no coincide")]
     assert compare(now, None, range(1, 101)) == {"nuevo": now, "sigue": [], "arreglado": []}
+
+
+class _NoSource:
+    pages = 0
+
+
+def test_sections_outside_their_chapter_or_missing_are_reported(tmp_path):
+    (tmp_path / "blocks.jsonl").write_text("", encoding="utf-8")
+    (tmp_path / "tables").mkdir()
+    (tmp_path / "tables" / "index.json").write_text("[]", encoding="utf-8")
+    (tmp_path / "formulas.json").write_text("[]", encoding="utf-8")
+    for folder, notes in {
+        "01 Capítulo 1 Ingeniería": ["01.00 Capítulo 1.md", "01.01 1.1 Introducción.md", "01.02 1.3 Fin.md", "01.03 Rocas.md", "01.04 2.3 Depósitos.md"],
+        "03 Capítulo 3 Relaciones": ["03.01 3.1 Introducción.md"],
+    }.items():
+        (tmp_path / "chapters" / folder).mkdir(parents=True)
+        for note in notes:
+            (tmp_path / "chapters" / folder / note).write_text("", encoding="utf-8")
+    details = [p.detail for p in check_book(tmp_path, _NoSource())]
+    assert "no salió el capítulo 2" in details
+    assert "no salió la sección 1.2 como título" in details
+    assert "la sección 2.3 quedó dentro del capítulo 1" in details

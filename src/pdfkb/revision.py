@@ -29,8 +29,10 @@ KINDS = {
     "palabra": "Palabras que no están en la página",
     "tabla": "Tablas con aviso",
     "formula": "Fórmulas para revisar",
-    "capitulo": "Capítulos",
+    "capitulo": "Capítulos y secciones",
 }
+# A paragraph can run on past a page or two of figures, so it is looked for in its page and the next 3.
+TEXT_WINDOW = 4
 SNIPPET = 40  # characters of the book kept in the report for each problem
 NUMBER = re.compile(r"\d+(?:[.,]\d+)+|\d{2,}")
 WORD = re.compile(r"[^\W\d_]{4,}")
@@ -81,6 +83,15 @@ class Source:
             self.cache[page] = _squeeze(text_by_position(read_page_glyphs(pdf_page))) if pdf_page else ""
         return self.cache[page]
 
+    def numbers(self, page: int) -> str:
+        """Numbers are read by position, because the PDF draws some backwards. On a page
+        turned sideways, like a long table, the position reading comes out letter by letter
+        down the columns, so there they are also read in drawing order."""
+        pdf_page = self._page(page)
+        if pdf_page is not None and pdf_page.get_rotation():
+            return self.words(page)
+        return self.text(page)
+
     def words(self, page: int) -> str:
         """The text by position plus the text in drawing order. Words are checked against
         both, because labels turned sideways in figures only read well in drawing order."""
@@ -97,7 +108,7 @@ class Source:
         if page not in self.heads_cache:
             pdf_page = self._page(page)
             raw = pdf_page.get_textpage().get_text_range() if pdf_page else ""
-            found = re.findall(r"(\w+)(?:\ufffe|\u00ad|-\s*\r?\n)", raw)
+            found = re.findall(r"(\w+) ?(?:\ufffe|\u00ad|-\s*\r?\n)", raw)
             self.heads_cache[page] = {_squeeze(head) for head in found if len(head) >= 3}
         return self.heads_cache[page]
 
@@ -111,7 +122,10 @@ def _found(squeezed: str, reference: str, heads: set[str]) -> bool:
     if squeezed in reference or LIGATURES.sub("", squeezed) in reference:
         return True
     # A word cut with a hyphen at the end of a line: its first half on the page, its end later.
-    return any(squeezed.startswith(head) and squeezed[len(head):] in reference for head in heads)
+    return any(
+        squeezed.startswith(head) and (squeezed[len(head):] in reference or LIGATURES.sub("", squeezed[len(head):]) in reference)
+        for head in heads
+    )
 
 
 def _missing(pieces, reference: str, pattern: re.Pattern, heads: set[str] = frozenset()) -> list[str]:
@@ -145,8 +159,8 @@ def check_book(book_dir: Path, source: Source) -> list[Problem]:
             continue
         # A paragraph can run on over the next pages, past a figure or a table.
         page = block["page"]
-        window = range(page, min(page + 3, source.pages + 1))
-        for number in _missing([block["text"]], "".join(source.text(n) for n in window), NUMBER):
+        window = range(page, min(page + TEXT_WINDOW, source.pages + 1))
+        for number in _missing([block["text"]], "".join(source.numbers(n) for n in window), NUMBER):
             add("numero", page, number, f"«{_cut(number)}» en el texto")
         heads = set().union(*(source.heads(n) for n in window))
         for word in _missing([block["text"]], "".join(source.words(n) for n in window), WORD, heads):
@@ -163,7 +177,7 @@ def check_book(book_dir: Path, source: Source) -> list[Problem]:
         window = range(page, min(page + 2, source.pages + 1))
         with open(book_dir / table["csv_file"], encoding="utf-8-sig", newline="") as handle:
             cells = [cell for row in csv.reader(handle) for cell in row if cell.strip()]
-        for number in _missing(cells, "".join(source.text(n) for n in window), NUMBER):
+        for number in _missing(cells, "".join(source.numbers(n) for n in window), NUMBER):
             add("numero", page, f"{name}: {number}", f"«{_cut(number)}» en la {name}")
         heads = set().union(*(source.heads(n) for n in window))
         for word in _missing(cells, "".join(source.words(n) for n in window), WORD, heads):
@@ -182,14 +196,28 @@ def check_book(book_dir: Path, source: Source) -> list[Problem]:
         reason = formula["latex_check"].split(":")[0]
         add("formula", formula.get("page") or 0, key, f"{key}: {reason}")
 
-    # Chapters: their numbers should run without gaps.
-    numbers = []
+    # Chapters and sections: chapter numbers without gaps, each "N.M" section inside chapter N,
+    # and no section missing between the first and the last of a chapter.
+    chapters: dict[int, list[tuple[int, int]]] = {}
     for folder in sorted((book_dir / "chapters").iterdir()):
         match = re.match(r"\d+ Capítulo (\d+)", folder.name)
-        if match:
-            numbers.append(int(match.group(1)))
-    for missing in sorted(set(range(1, max(numbers, default=0) + 1)) - set(numbers)):
+        if not match:
+            continue
+        number = int(match.group(1))
+        chapters[number] = []
+        for note in sorted(folder.glob("*.md")):
+            section = re.match(r"\d+\.\d+ (\d{1,2})\.(\d{1,3}) ", note.name)
+            if section:
+                chapters[number].append((int(section.group(1)), int(section.group(2))))
+    for missing in sorted(set(range(1, max(chapters, default=0) + 1)) - set(chapters)):
         add("capitulo", 0, f"capítulo {missing}", f"no salió el capítulo {missing}")
+    for number, sections in chapters.items():
+        own = sorted({section for chapter, section in sections if chapter == number})
+        for chapter, section in sections:
+            if chapter != number:
+                add("capitulo", 0, f"sección {chapter}.{section} en capítulo {number}", f"la sección {chapter}.{section} quedó dentro del capítulo {number}")
+        for missing in sorted(set(range(1, own[-1] + 1)) - set(own)) if own else []:
+            add("capitulo", 0, f"sección {number}.{missing}", f"no salió la sección {number}.{missing} como título")
     return problems
 
 
