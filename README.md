@@ -90,7 +90,13 @@ pip install -e ".[docling,markitdown]"
 python -m pdfkb.gui
 ```
 
-Cada vez que abras VS Code otra vez: abre la terminal, activa el entorno con `.\.venv\Scripts\Activate.ps1` y corre ese comando.
+**Lo más fácil:** doble clic en `abrir.bat`, en la carpeta del proyecto. Trae los últimos cambios de GitHub, reinstala si cambiaron las dependencias y abre la ventana. No hace falta activar nada.
+
+Sin el `.bat`, desde una terminal en la carpeta del proyecto:
+
+```powershell
+.venv\Scripts\python.exe -m pdfkb.gui
+```
 
 ### 5. (Opcional) Prueba con los PDFs de ejemplo desde la terminal
 
