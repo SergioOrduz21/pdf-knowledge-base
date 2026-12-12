@@ -274,3 +274,13 @@ def test_two_values_under_one_wide_column_go_to_the_empty_column_beside_it():
     numbers = " ".join(g.char for g in glyphs if g.left >= 160)
     grid = [[cell(0, 95, 160, "Tamiz"), cell(1, 160, 240, numbers), cell(2, 250, 290, "")]]
     assert rebuild_backwards_rows(grid, glyphs, PAGE_HEIGHT) == [(0, 0, [["Tamiz", "4.750", "10"]])]
+
+
+def test_backwards_number_that_reads_the_same_both_ways_loses_its_spaces():
+    # The PDF draws "9.9" right to left, Docling gives "9 . 9", and no direction can be told.
+    glyphs = as_glyphs(list(reversed(placed("9.9", 100, 500))))
+    assert reread(glyphs, (90, 280, 140, 310), "9 . 9") == "9.9"
+    glyphs = as_glyphs(list(reversed(placed("20.02", 100, 500))))
+    assert reread(glyphs, (90, 280, 140, 310), "2 0 . 0 2") == "20.02"
+    glyphs = as_glyphs(placed("9.9", 100, 500))
+    assert reread(glyphs, (90, 280, 140, 310), "9.9") is None

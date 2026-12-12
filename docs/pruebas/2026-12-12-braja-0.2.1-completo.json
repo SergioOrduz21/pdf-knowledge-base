@@ -6,18 +6,6 @@
  ],
  "problemas": [
   {
-   "kind": "palabra",
-   "page": 295,
-   "key": "es𝚫s",
-   "detail": "«es𝚫s» en el texto"
-  },
-  {
-   "kind": "palabra",
-   "page": 385,
-   "key": "hn𝛄w",
-   "detail": "«hn𝛄w» en el texto"
-  },
-  {
    "kind": "tabla",
    "page": 23,
    "key": "tabla 1 de la página",

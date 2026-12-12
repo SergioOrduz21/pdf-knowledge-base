@@ -118,9 +118,16 @@ class Source:
 LIGATURES = re.compile("ffi|ffl|ff|fi|fl")
 
 
+# Greek letters the PDF draws as a picture or under a control code, so its text has nothing there.
+GREEK_LETTER = re.compile("[\u0370-\u03ff]")
+
+
 def _found(squeezed: str, reference: str, heads: set[str]) -> bool:
     if squeezed in reference or LIGATURES.sub("", squeezed) in reference:
         return True
+    without_greek = GREEK_LETTER.sub("", squeezed)
+    if without_greek != squeezed and len(without_greek) >= 2 and without_greek in reference:
+        return True  # "esΔs" where the page text reads "ess"
     # A word cut with a hyphen at the end of a line: its first half on the page, its end later.
     return any(
         squeezed.startswith(head) and (squeezed[len(head):] in reference or LIGATURES.sub("", squeezed[len(head):]) in reference)

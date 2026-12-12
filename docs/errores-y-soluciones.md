@@ -9,6 +9,22 @@ Cada entrada dice: fecha, lo que se vio, la causa, la solución y dónde quedó
 
 ---
 
+### Cifras como «9 . 9» salían con espacios en las tablas
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la corrida completa de Braja, 12 celdas en 10 tablas salían como «9 . 9», «2 0 . 0 2» o «4 4», y algunas tablas pedían revisión por «letras separadas».
+- **Causa:** el PDF dibuja esas cifras de derecha a izquierda, como otras de la misma tabla, y Docling separa sus letras con espacios. El arreglo de cifras al revés decide la dirección comparando con el texto leído por posición, pero un número que se lee igual al derecho y al revés (9.9, 20.02, 44) no deja decidirla, así que la celda quedaba como venía.
+- **Solución:** si la celda tiene las mismas letras que el PDF en ese sitio y solo cambian los espacios, se toma el texto del PDF. Da igual la dirección, porque se lee igual de los dos lados.
+- **Dónde:** `src/pdfkb/glyphs.py` (`_spaced_palindrome`), prueba `test_backwards_number_that_reads_the_same_both_ways_loses_its_spaces`.
+
+### El revisor marcaba como faltantes dos palabras con letra griega
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** el registro de la corrida completa decía que «es𝚫s» (p. 295) y «hn𝛄w» (p. 385) no estaban en la página.
+- **Causa:** en esas dos páginas el PDF dibuja la letra griega como imagen o con un código que no es texto, así que su texto dice «ess» y «hn·w». La conversión sí trae la letra, así que la salida estaba bien y el error era del revisor.
+- **Solución:** una palabra con letras griegas también cuenta como encontrada si, sin ellas, está en la página. El registro de la corrida completa se volvió a sacar: 0 palabras faltantes.
+- **Dónde:** `src/pdfkb/revision.py` (`_found`), prueba `test_a_greek_letter_the_page_text_lacks_is_not_a_missing_word`.
+
 ### Fórmulas bien leídas marcadas «no coincide» y errores típicos de pix2tex
 
 - **Fecha:** 12 de diciembre de 2026

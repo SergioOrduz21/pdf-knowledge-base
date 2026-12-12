@@ -16,6 +16,7 @@ Coordinates here are PDF points with the origin at the top-left of the page.
 
 from __future__ import annotations
 
+import re
 import statistics
 import unicodedata
 from collections import Counter
@@ -309,9 +310,23 @@ def reread(glyphs: list[Glyph], box: Box, current: str) -> Optional[str]:
     text = text_by_position(inside)
     if len(text.split()) > len(inside) / 2 and len(inside) > 3:
         return None  # letters stacked one per line: sideways text, not ours to reorder
-    if not same_letters(text, current) or not read_backwards(current, text):
+    if not same_letters(text, current):
+        return None
+    if not read_backwards(current, text) and not _spaced_palindrome(current, text):
         return None
     return text if text != current else None
+
+
+def _spaced_palindrome(current: str, from_page: str) -> bool:
+    """ "9 . 9" for "9.9": a backwards cell that reads the same both ways, so ``read_backwards``
+    can't tell its direction, but Docling still split its letters with spaces."""
+    squeezed = _squeeze(current)
+    return (
+        re.fullmatch(r"\S(?: \S)+", current.strip()) is not None
+        and " " not in from_page.strip()
+        and squeezed == _squeeze(from_page)
+        and squeezed == squeezed[::-1]
+    )
 
 
 def reread_row(glyphs: list[Glyph], boxes: list[Box], currents: list[str]) -> Optional[list[str]]:

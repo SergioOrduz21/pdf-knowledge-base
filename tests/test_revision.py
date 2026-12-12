@@ -8,6 +8,13 @@ def test_a_word_is_found_without_its_ligature_or_cut_by_a_hyphen():
     assert _missing(["plagioclasa"], page, WORD, heads) == ["plagioclasa"]
 
 
+def test_a_greek_letter_the_page_text_lacks_is_not_a_missing_word():
+    # The PDF draws the Δ as a picture and the γ under a control code; the conversion has them.
+    page = _squeeze("por unidad de área ess(p) y un hn\x04w. La fuerza")
+    assert _missing(["es\U0001d6abs", "hn\U0001d6c4w"], page, WORD) == []
+    assert _missing(["esΔt"], page, WORD) == ["esΔt"]
+
+
 def test_a_number_missing_from_the_page_is_reported():
     page = _squeeze("Ca(Al2Si2O8) 0,25 mm")
     assert _missing(["O88 y 0,25"], page, NUMBER) == ["88"]
