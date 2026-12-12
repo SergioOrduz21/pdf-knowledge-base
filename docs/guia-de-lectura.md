@@ -97,6 +97,7 @@ Todo está en `src/pdfkb/`. La columna «¿Cuándo?» dice en qué orden convien
 | `chunker.py`, `notes.py`, `search.py` | fragmentos, notas por capítulo y búsqueda | cuando los necesites |
 | `formula_latex.py` | fórmulas con pix2tex | cuando trabajes con LaTeX |
 | `inspect_pdf.py` | mira el PDF antes de convertir | cuando trabajes con OCR o páginas |
+| `revision.py` | revisa un libro convertido contra el PDF original y deja el registro de la corrida en `docs/pruebas/` | cuando pruebes un lote |
 | `cli.py` | la versión de consola (`pdfkb convert ...`) | cuando uses la consola |
 | `ui/screen.py` | dónde y de qué tamaño abre la ventana, que se vea nítida, y la última carpeta donde elegiste un PDF | cuando toques la ventana |
 | `runtime.py` | rutas de la app (`APP_HOME`) y ajustes del .exe | puedes ignorarlo al principio |

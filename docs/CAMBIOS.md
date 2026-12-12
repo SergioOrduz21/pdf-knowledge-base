@@ -8,6 +8,7 @@ demás son puntos de control en `main` (ver [decisión 0025](decisions/0025-rama
 - Tabla AASHTO: A-4 y A-5 ya no quedan juntos en una celda.
 - La ventana y el cuadro para elegir el PDF se ven nítidos con la pantalla al 125 % o 150 %.
 - El cuadro para elegir el PDF abre en la última carpeta donde elegiste uno; la primera vez, en el Escritorio.
+- Registro de errores por corrida en `docs/pruebas/` (`python -m pdfkb.revision`), con la corrida 0.2.1 de las páginas 1 a 100 como punto de partida.
 
 ## 0.2.1 (12 de diciembre de 2026)
 
