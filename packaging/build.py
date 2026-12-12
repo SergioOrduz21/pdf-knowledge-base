@@ -35,6 +35,9 @@ LICENSE_FILE = re.compile(r"(LICEN[CS]E|COPYING|NOTICE|AUTHORS)", re.IGNORECASE)
 DOCLING_PACKAGES = ["docling", "docling_core", "docling_parse", "docling_ibm_models", "rapidocr", "easyocr", "pypdfium2", "latex2mathml", "transformers", "torchvision",
                     "kernels", "huggingface_hub", "tokenizers", "safetensors", "accelerate"]
 MARKITDOWN_PACKAGES = ["markitdown", "magika", "pdfminer"]
+# pix2tex reads formulas to LaTeX; it loads its settings and tokenizer from its own folder.
+FORMULA_PACKAGES = ["pix2tex", "x_transformers", "entmax", "timm", "einops", "munch", "albumentations", "albucore"]
+FORMULA_METADATA = ["pix2tex", "x-transformers", "entmax", "timm", "einops", "munch", "albumentations", "albucore"]
 MARKITDOWN_METADATA = ["markitdown", "magika", "pdfminer.six"]
 DOCLING_METADATA = [
     "docling",
@@ -107,6 +110,12 @@ def pyinstaller_args(flavor: str, console: bool) -> list[str]:
         for distribution in DOCLING_METADATA:
             if installed(distribution):
                 args += ["--copy-metadata", distribution]
+        if find_spec("pix2tex") is not None:
+            for package in FORMULA_PACKAGES:
+                args += ["--collect-all", package]
+            for distribution in FORMULA_METADATA:
+                if installed(distribution):
+                    args += ["--copy-metadata", distribution]
     else:
         # Keep the small build small even if Docling is installed in this Python.
         for package in ["docling", "torch", "torchvision", "transformers", "marker", "cv2", "scipy", "pandas"]:

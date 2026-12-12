@@ -213,12 +213,25 @@ def write_formula_review(path: Path, formula_records: list[dict], book_title: st
             "dice qué letras son. Para tenerlas bien, convierte esas páginas con «Pasar fórmulas a LaTeX».",
             "",
         ]
+    checked = [record for record in formula_records if record.get("latex_reader") == "pix2tex"]
+    if checked:
+        doubtful = sum(1 for record in checked if record.get("latex_check"))
+        lines += [
+            f"{len(checked)} fórmulas pasaron a LaTeX con pix2tex y se compararon con las letras del PDF. "
+            f"{doubtful} no coinciden y dicen «Revisar»; las demás coinciden, pero igual conviene mirarlas.",
+            "",
+        ]
     low = sum(1 for record in formula_records if record.get("priority") == "baja")
     if low:
         lines += [f"{low} de {len(formula_records)} parecen texto o un resultado suelto, no ecuaciones; están marcadas como prioridad baja.", ""]
     for record in formula_records:
         where = " / ".join(part for part in [record.get("chapter"), record.get("section")] if part)
-        title = f"## {record['id']} · {page_label(record)}"
+        title = f"## {record['id']}"
+        if record.get("equation_number"):
+            title += f" · ecuación ({record['equation_number']})"
+        title += f" · {page_label(record)}"
+        if record.get("latex_check"):
+            title += " · revisar"
         if record.get("priority") == "baja":
             title += " · prioridad baja"
         lines.append(title)
@@ -227,6 +240,8 @@ def write_formula_review(path: Path, formula_records: list[dict], book_title: st
         lines.append("")
         if record.get("priority") == "baja" and record.get("priority_reason"):
             lines += [f"Prioridad baja: {record['priority_reason']}.", ""]
+        if record.get("latex_check"):
+            lines += [f"Revisar: {record['latex_check']}.", ""]
         if record.get("greek_letters"):
             lines += [f"Letras griegas en esta página: {greek_legend(record['greek_letters'])}.", ""]
         if record.get("context_before"):

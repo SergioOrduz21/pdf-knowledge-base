@@ -43,7 +43,7 @@ Cada entrada dice: fecha, lo que se vio, la causa, la solución y dónde quedó
 
 - **Fecha:** 11 de diciembre de 2026
 - **Se vio:** con la opción de LaTeX, un libro tardaba horas: el modelo de fórmulas de Docling tarda de 20 s a 4 min por fórmula en un computador sin tarjeta gráfica.
-- **Solución en dos pasos:** primero la opción quedó apagada por defecto (commit `2c38ce0`, [decisión 0018](decisions/0018-latex-opcional.md)). Después se probó pix2tex para leer solo las fórmulas que Docling encuentra: cerca de 0,75 s por fórmula (en curso, decisión 0022).
+- **Solución en dos pasos:** primero la opción quedó apagada por defecto (commit `2c38ce0`, [decisión 0018](decisions/0018-latex-opcional.md)). Después, Docling solo encuentra las fórmulas y pix2tex las lee: cerca de 0,75 s por fórmula, y por defecto solo las ecuaciones numeradas ([decisión 0022](decisions/0022-formulas-con-pix2tex.md)).
 
 ### La página del PDF se confundía con la página impresa
 

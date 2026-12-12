@@ -99,6 +99,16 @@ def track_table_pages() -> None:
         logging.getLogger(name).addFilter(table_filter)
 
 
+def item_box(item, document) -> Optional[list[float]]:
+    """[left, top, right, bottom] in PDF points from the page's top-left corner, or None."""
+    try:
+        prov = item.prov[0]
+        box = prov.bbox.to_top_left_origin(document.pages[prov.page_no].size.height)
+        return [round(box.l, 2), round(box.t, 2), round(box.r, 2), round(box.b, 2)]
+    except (AttributeError, IndexError, KeyError, TypeError):
+        return None
+
+
 def table_notice_for(item, document, notices: list[dict]) -> Optional[dict]:
     """The dropped-cells notice that belongs to this table item, matched by page and position."""
     page = item_page(item)
@@ -235,7 +245,11 @@ def docling_document_to_blocks(document, table_notices: Optional[list[dict]] = N
             original = getattr(item, "orig", None) or ""
             # With formula enrichment, ``text`` holds LaTeX and ``orig`` the raw PDF text.
             latex = text if text and text != original else None
-            blocks.append(Block(FORMULA, original or text, page, latex=latex))
+            formula = Block(FORMULA, original or text, page, latex=latex)
+            box = item_box(item, document)
+            if box:
+                formula.extra["bbox"] = box  # where it is on the page, to read it with pix2tex
+            blocks.append(formula)
         elif label == "table":
             rows = table_rows(item)
             table = Block(TABLE, "", page, table_rows=rows, caption=caption_of(item, document))

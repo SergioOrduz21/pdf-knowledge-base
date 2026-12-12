@@ -25,6 +25,7 @@ Cada decisión importante del proyecto está en un archivo corto: contexto, deci
 | [0019](0019-ventana-se-ajusta-a-la-pantalla.md) | La ventana se ajusta a la pantalla y el formulario se desplaza | 2026-12-12 | aceptada |
 | [0020](0020-arreglos-tras-la-primera-prueba-con-un-libro.md) | Arreglos tras la primera prueba con un libro real | 2026-12-12 | aceptada |
 | [0021](0021-abrir-bat.md) | Abrir el programa desde el código con abrir.bat | 2026-12-12 | aceptada |
+| [0022](0022-formulas-con-pix2tex.md) | Fórmulas a LaTeX con pix2tex, solo las numeradas por defecto | 2026-12-12 | aceptada |
 
 ## Cómo agregar una decisión
 

@@ -51,6 +51,11 @@ def open_folder(path: Path) -> None:
         subprocess.Popen(["xdg-open", str(path)])
 
 
+FORMULA_READER_LABELS = {
+    "pix2tex": "con pix2tex (rápido, ~1 s por fórmula)",
+    "docling": "con Docling (lento, minutos por fórmula)",
+}
+
 class QueueLogHandler(logging.Handler):
     def __init__(self, messages: queue.Queue):
         super().__init__(level=logging.INFO)
@@ -92,6 +97,8 @@ class App:
         self.page_offset = tk.StringVar(value="")
         self.max_lines = tk.StringVar(value=str(api.DEFAULT_MAX_LINES))
         self.latex_var = tk.BooleanVar(value=False)
+        self.reader_var = tk.StringVar(value=FORMULA_READER_LABELS["pix2tex"])
+        self.numbered_var = tk.BooleanVar(value=True)
         self.kb_dir = tk.StringVar(value=str(api.default_kb_dir()))
         self.status = tk.StringVar(value="Listo.")
 
@@ -160,9 +167,18 @@ class App:
         ttk.Label(options, text="(una sección más larga se parte en partes)", foreground="#666").grid(
             row=4, column=3, columnspan=3, sticky="w", **padding
         )
-        ttk.Checkbutton(options, text="Pasar fórmulas a LaTeX (muy lento: úsalo solo en las páginas que lo necesiten)", variable=self.latex_var).grid(
-            row=5, column=0, columnspan=6, sticky="w", **padding
+        ttk.Checkbutton(options, text="Pasar fórmulas a LaTeX", variable=self.latex_var, command=self.update_latex_options).grid(
+            row=5, column=0, columnspan=2, sticky="w", **padding
         )
+        self.reader_box = ttk.Combobox(
+            options, textvariable=self.reader_var, values=list(FORMULA_READER_LABELS.values()), state="disabled", width=34
+        )
+        self.reader_box.grid(row=5, column=2, columnspan=4, sticky="w", **padding)
+        self.numbered_check = ttk.Checkbutton(
+            options, text="Solo ecuaciones numeradas, como (3.4): los pasos de los ejemplos no", variable=self.numbered_var,
+            state="disabled",
+        )
+        self.numbered_check.grid(row=6, column=0, columnspan=6, sticky="w", **padding)
 
         output = ttk.LabelFrame(main, text=" 4. Carpeta de la base ", padding=8)
         output.grid(row=3, column=0, sticky="ew", pady=6)
@@ -399,7 +415,20 @@ class App:
             page_offset=self.page_offset.get(),
             max_note_lines=self.max_lines.get(),
             with_latex=self.latex_var.get(),
+            formula_reader=self.reader_key(),
+            latex_numbered_only=self.numbered_var.get(),
         )
+
+    def reader_key(self) -> str:
+        for key, label in FORMULA_READER_LABELS.items():
+            if label == self.reader_var.get():
+                return key
+        return "pix2tex"
+
+    def update_latex_options(self) -> None:
+        on = self.latex_var.get()
+        self.reader_box.configure(state="readonly" if on else "disabled")
+        self.numbered_check.configure(state="normal" if on else "disabled")
 
     def start_conversion(self) -> None:
         if self.worker and self.worker.is_alive():

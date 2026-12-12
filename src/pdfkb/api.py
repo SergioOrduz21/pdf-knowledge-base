@@ -22,6 +22,7 @@ from typing import Callable, Optional, Union
 from . import __version__
 from .chunker import DEFAULT_MAX_CHARS
 from .engines import ENGINES, get_engine_info
+from .formula_latex import FORMULA_READERS
 from .notes import DEFAULT_MAX_LINES, MIN_MAX_LINES
 from .runtime import APP_HOME, default_kb_dir, fix_missing_console, prepare_frozen_process
 
@@ -185,7 +186,9 @@ class ConversionRequest:
     page_offset: FormValue = ""  # PDF pages before printed page 1; "" = read from the page headers
     max_note_lines: FormValue = DEFAULT_MAX_LINES
     max_chunk_chars: FormValue = DEFAULT_MAX_CHARS
-    with_latex: bool = False  # very slow on CPU (minutes per formula); off by default
+    with_latex: bool = False  # off by default
+    formula_reader: str = "pix2tex"  # pix2tex (about 1 s per formula) | docling (minutes per formula)
+    latex_numbered_only: bool = True  # only equations with a printed number like (3.4)
     batch_size: FormValue = 40
     threads: FormValue = 4
 
@@ -201,6 +204,8 @@ class ConversionRequest:
         engine = get_engine_info(self.engine)
         if not engine.is_available():
             raise ValueError(f"El motor {engine.label} no está instalado. Instálalo con: {engine.install_hint}")
+        if self.formula_reader not in FORMULA_READERS:
+            raise ValueError(f"Lector de fórmulas desconocido: {self.formula_reader}.")
         if self.ocr not in OCR_MODES:
             raise ValueError(f"OCR debe ser uno de: {', '.join(OCR_MODES)}.")
         first = _whole_number(self.page_from, "La página inicial")
@@ -235,6 +240,8 @@ class ConversionRequest:
             engine=self.engine,
             ocr=self.ocr,
             with_latex=bool(self.with_latex),
+            formula_reader=self.formula_reader,
+            latex_numbered_only=bool(self.latex_numbered_only),
             page_range=page_range,
             page_offset=offset,
             max_chunk_chars=chunk_chars,

@@ -76,7 +76,7 @@ Abre la terminal de VS Code (**Ctrl+ñ** o **Terminal → Nueva terminal**) y pe
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install -e ".[docling,markitdown]"
+pip install -e ".[docling,formulas,markitdown]"
 ```
 
 - Si sale un error de "ejecución de scripts deshabilitada", corre `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, responde `S` y repite la segunda línea.
@@ -117,7 +117,10 @@ pdfkb search "Fellenius dovelas"
    - **Páginas desde/hasta**: para probar con un capítulo antes del libro completo. Vacío = todo.
    - **Páginas antes de la página 1 impresa**: si la página 1 del libro es la 19 del PDF, escribe 18. Así las citas dicen la página del libro.
    - **Máximo de líneas por nota .md**: 500 por defecto. Ponle 700 si prefieres notas más largas, o 300 si las quieres más cortas (mínimo 50).
-   - **Pasar fórmulas a LaTeX**: viene apagado porque es **muy lento** (minutos por fórmula, ver [Velocidad](#velocidad)). Sin marcarlo, las fórmulas igual se detectan y quedan con su página en `formulas_revision.md`. Márcalo solo para las páginas que necesites, poniendo el rango en *Páginas desde/hasta*.
+   - **Pasar fórmulas a LaTeX**: viene apagado. Sin marcarlo, las fórmulas igual se detectan y quedan con su página en `formulas_revision.md`. Al marcarlo eliges quién las lee:
+     - **con pix2tex** (por defecto): cerca de 1 s por fórmula. La primera vez descarga unos 120 MB.
+     - **con Docling**: más lento, de segundos a minutos por fórmula (ver [Velocidad](#velocidad)). Úsalo para una fórmula que pix2tex lea mal.
+   - **Solo ecuaciones numeradas**: viene marcado. Pasa a LaTeX solo las ecuaciones con número impreso, como (3.4), y deja los pasos de los ejemplos, que repiten esas mismas ecuaciones.
 4. **Carpeta de la base**: dónde se guarda todo. Por defecto `Documentos\pdfkb\knowledge_base`.
 5. **Convertir**. Al terminar, **Abrir resultado** abre la carpeta del libro.
 
@@ -158,7 +161,9 @@ pdfkb convert "C:\Libros\das-cimentaciones.pdf" `
 
 - `--page-offset`: cuántas páginas del PDF van antes de la página **impresa** 1 (portada, índice, prólogo). Normalmente no hace falta: el programa lo lee de los números de página de encabezados y pies, y las citas dicen las dos páginas, "p. 57 del PDF (impresa 36)". Úsalo solo si lo detecta mal. Si la página 1 del libro es la página 19 del PDF, el offset es 18.
 - `--max-lines 700`: máximo de líneas por nota .md (por defecto 500). Ver [Tamaño de las notas](#tamaño-de-las-notas).
-- `--latex`: pasa las fórmulas a LaTeX. Es **muy lento** (ver [Velocidad](#velocidad)), así que úsalo con `--pages` solo en el capítulo que necesites, por ejemplo `--pages 120-160 --latex`.
+- `--latex`: pasa las fórmulas a LaTeX. Por defecto las lee pix2tex (cerca de 1 s por fórmula) y solo las ecuaciones numeradas.
+- `--formula-reader docling`: las lee el modelo de Docling en vez de pix2tex (mucho más lento).
+- `--all-formulas`: pasa también las fórmulas sin número, como los pasos de los ejemplos.
 - `--batch-size 20`: procesa de a 20 páginas. Bájalo si tu PC se queda sin memoria.
 - `--engine markitdown`: MarkItDown, para PDFs simples de solo texto. Sin fórmulas ni OCR.
 - `--engine basic`: conversión en segundos, sin fórmulas. Sirve para ver si el texto sale bien.
@@ -265,7 +270,7 @@ for score, chunk in search_chunks(chunks, "Fellenius", limit=3):
 
 Los modelos leen bien la mayoría de páginas, pero no son perfectos. Antes de usar una fórmula o una tabla en un cálculo:
 
-1. Abre `formulas_revision.md` y compara cada fórmula con la página del PDF.
+1. Abre `formulas_revision.md` y compara cada fórmula con la página del PDF. Empieza por las que dicen **«Revisar»**: son las que pix2tex leyó y no coinciden con el texto del PDF (sobra o falta alguna letra o número).
 2. Si está bien, cambia su `review_status` a `"revisada"` en `formulas.json`. Si no, corrige el `latex`.
 3. Haz lo mismo con las tablas (`tablas.xlsx` o los CSV).
 
@@ -279,7 +284,7 @@ Errores comunes: subíndices perdidos (`N_c` sale como `Nc`), primas de `c'` y `
 - **Motor `basic`**: no lee ecuaciones (salen vacías o rotas) y solo detecta tablas con bordes. Es para pruebas rápidas.
 - **Títulos de capítulo**: se detectan por el texto (`Capítulo 3`, `Chapter 3`, `3.2 ...`). Si un libro usa otro formato, avísame y se ajusta.
 - **Programa .exe**: no está firmado, así que Windows lo advierte la primera vez. El completo pesa mucho porque lleva PyTorch.
-- **Velocidad**: pasar fórmulas a LaTeX es lo lento. Por eso viene apagado (ver [Velocidad](#velocidad)).
+- **Velocidad**: pasar fórmulas a LaTeX con el modelo de Docling es lo lento; con pix2tex es cerca de 1 s por fórmula (ver [Velocidad](#velocidad)).
 - **Notas al pie y encabezados de página**: los encabezados repetidos se quitan; las notas al pie quedan como texto pequeño.
 
 ## Velocidad
@@ -291,9 +296,10 @@ Medido con el PDF de ejemplo (3 páginas, 8 ecuaciones, 2 tablas) en el computad
 | MarkItDown | 7 s para 3 páginas | segundos por libro corto |
 | Docling **sin** LaTeX (lo normal) | 35 s para 3 páginas, contando la carga de los modelos | unos 6 s por página: un libro de 400 páginas, del orden de 40 minutos |
 | Docling escaneado (OCR), sin LaTeX | 87 s para 3 páginas | unos 30 s por página |
-| Docling **con** fórmulas a LaTeX | 1517 s (unos 25 minutos) para las 3 páginas; 39 s para la página 3 sola | de 20 segundos a 4 minutos **por fórmula**, según lo complicada que sea |
+| Docling **con** fórmulas a LaTeX con su propio modelo | 1517 s (unos 25 minutos) para las 3 páginas; 39 s para la página 3 sola | de 20 segundos a 4 minutos **por fórmula**, según lo complicada que sea |
+| Fórmulas a LaTeX con **pix2tex** | 41 ecuaciones del libro de Braja Das en unos 33 s (sin contar Docling) | cerca de 1 s **por fórmula** |
 
-Con LaTeX en un libro entero, unas 600 fórmulas podrían tardar de 3 horas a más de un día. Por eso la casilla viene apagada: conviertes el libro completo rápido y luego activas LaTeX solo en el capítulo que estés estudiando (*Páginas desde/hasta* en la ventana, o `--pages 120-160 --latex`).
+Con el modelo de Docling, unas 600 fórmulas tardarían de 3 horas a más de un día; con pix2tex, unos 10 minutos más que la conversión sin LaTeX. De las 41 ecuaciones medidas con pix2tex, 33 salieron bien y las otras 8 quedaron marcadas «Revisar» ([decisión 0022](docs/decisions/0022-formulas-con-pix2tex.md)).
 
 ## Licencias
 
@@ -306,7 +312,7 @@ Con LaTeX en un libro entero, unas 600 fórmulas podrían tardar de 3 horas a m�
 
 En el entorno de la Opción B:
 ```powershell
-pip install -e ".[docling,markitdown,build]"
+pip install -e ".[docling,formulas,markitdown,build]"
 python packaging\build.py completo     # o: basico
 ```
 Queda en `dist\completo\pdfkb\pdfkb.exe`. En GitHub lo hace solo el flujo *Construir programa Windows* (Actions), gratis dentro de los minutos mensuales de GitHub.
