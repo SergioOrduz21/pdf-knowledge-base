@@ -9,6 +9,14 @@ Cada entrada dice: fecha, lo que se vio, la causa, la solución y dónde quedó
 
 ---
 
+### En la tabla AASHTO, A-4 y A-5 quedaban en la misma celda
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la prueba con la 0.2.1 (Braja4), la mitad de abajo de la tabla AASHTO ya se leía bien, pero los valores de A-4 y A-5 salían juntos en una celda: "36 mín. 36 mín.", "40 máx. 41 mín." y "10 máx. 10 máx.", con la celda de al lado vacía.
+- **Causa:** al armar las filas desde la página, cada trozo de la línea va a la columna de Docling que más lo cubre. Docling mide cada columna con todas las celdas de la tabla, y la mitad de arriba (ocho columnas de valores) está repartida distinto de la de abajo (cuatro). Así, una columna quedaba tan ancha que cubría los dos valores.
+- **Solución:** si dos trozos seguidos de una línea caen en la misma columna y la columna de al lado está vacía en esa línea, el de afuera pasa a esa columna. Los valores que el libro imprime separados quedan separados.
+- **Dónde:** `src/pdfkb/engines/docling_engine.py` (`_spread`).
+
 ### La fila de la plagioclasa salía con las letras repetidas
 
 - **Fecha:** 12 de diciembre de 2026
