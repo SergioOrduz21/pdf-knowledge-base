@@ -249,6 +249,8 @@ def write_formula_review(path: Path, formula_records: list[dict], book_title: st
             lines.append("")
         if record.get("latex"):
             lines += ["$$", record["latex"], "$$", "", "```latex", record["latex"], "```"]
+            if record.get("latex_check") and (record.get("raw_text") or "").strip():
+                lines += ["", "Texto tal cual del PDF (trae bien letras y números, no los signos):", "", "```", record["raw_text"].strip(), "```"]
         else:
             lines += ["Sin LaTeX (texto tal cual salió del PDF):", "", "```", record.get("raw_text") or "", "```"]
         lines.append("")

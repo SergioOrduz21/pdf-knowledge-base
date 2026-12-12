@@ -25,11 +25,19 @@ def table_to_markdown(rows: list[list[str]]) -> str:
     return "\n".join(lines)
 
 
+PDF_TEXT_LABEL = "LaTeX dudoso. Texto tal cual del PDF (sin signos ni rayas de fracción):"
+
+
 def formula_to_markdown(block: Block) -> str:
     formula_id = block.extra.get("formula_id", "")
     tag = f"<!-- fórmula {formula_id} -->\n" if formula_id else ""
     if block.latex:
-        return f"{tag}$$\n{block.latex}\n$$"
+        text = f"{tag}$$\n{block.latex}\n$$"
+        if block.extra.get("latex_check") and block.text.strip():
+            # The LaTeX may be misread: keep the PDF's own letters and numbers next to it (the PDF
+            # loses the signs and fraction bars, the LaTeX keeps them; together they can be understood).
+            text += f"\n\n{PDF_TEXT_LABEL}\n\n```texto-pdf\n{block.text.strip()}\n```"
+        return text
     # No LaTeX: keep the raw text in a code block so it is clearly "unverified".
     return f"{tag}```formula\n{block.text}\n```"
 
