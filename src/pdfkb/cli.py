@@ -65,6 +65,8 @@ def command_convert(args) -> int:
         max_note_lines=args.max_lines,
         max_chunk_chars=args.chunk_chars,
         with_latex=args.latex and not args.no_latex,
+        formula_reader=args.formula_reader,
+        latex_numbered_only=not args.all_formulas,
         batch_size=args.batch_size,
         threads=args.threads,
     )
@@ -139,12 +141,20 @@ def build_parser() -> argparse.ArgumentParser:
     )
     convert_cmd.add_argument("--ocr", choices=["auto", "on", "off"], default="auto", help="auto detecta si hace falta")
     convert_cmd.add_argument(
-        "--latex", action="store_true", help="pasa las fórmulas a LaTeX (muy lento en CPU: unos minutos por fórmula; úsalo con --pages)"
+        "--latex", action="store_true", help="pasa a LaTeX las ecuaciones numeradas, como (3.4), con pix2tex (cerca de 1 s cada una)"
+    )
+    convert_cmd.add_argument(
+        "--formula-reader", choices=["pix2tex", "docling"], default="pix2tex",
+        help="con --latex: pix2tex (rápido) o el modelo de Docling (minutos por fórmula, para fórmulas largas)"
+    )
+    convert_cmd.add_argument(
+        "--all-formulas", action="store_true", help="con --latex: también las fórmulas sin número (pasos de ejemplos)"
     )
     convert_cmd.add_argument("--no-latex", action="store_true", help=argparse.SUPPRESS)  # old flag; LaTeX is off by default now
     convert_cmd.add_argument("--pages", type=parse_page_range, help="solo estas páginas del PDF, p. ej. 120-160")
     convert_cmd.add_argument(
-        "--page-offset", type=int, default=0, help="páginas del PDF antes de la página impresa 1 (para citar bien)"
+        "--page-offset", type=int, default=None,
+        help="páginas del PDF antes de la página impresa 1 (si no lo pones, se lee de los encabezados)"
     )
     convert_cmd.add_argument("--chunk-chars", type=int, default=api.DEFAULT_MAX_CHARS, help="tamaño máximo de cada fragmento")
     convert_cmd.add_argument(

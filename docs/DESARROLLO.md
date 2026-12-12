@@ -41,12 +41,37 @@ Sale en `dist/<versión>/pdfkb/pdfkb.exe`. Si el completo falla con "No such fil
 
 ## GitHub Actions
 
-`.github/workflows/build-windows.yml` corre en Windows al lanzar la acción a mano o al crear una etiqueta `v*`:
+`.github/workflows/build-windows.yml` corre en Windows al lanzar la acción a mano o al subir una etiqueta que termina en `.0` (`v0.3.0`, `v1.0.0`); las etiquetas de parche (`v0.2.1`) no lo lanzan:
 
 1. Pruebas.
 2. Docling de verdad, sin LaTeX, con los dos PDFs de ejemplo (imprime los resultados en el registro y los guarda como artefacto). Máximo 30 minutos.
 3. Construye el .exe (con `LICENSE`, `THIRD_PARTY_NOTICES.md` y `licencias/` al lado), lo prueba convirtiendo un PDF y sube el zip al release `programa-windows`.
-4. Al final mide fórmulas a LaTeX en una sola página. Es lento y, si falla o se pasa de 25 minutos, no frena la publicación.
+4. Al final mide fórmulas a LaTeX en una sola página. Es lento y, si falla o se pasa de 25 minutos, no frena la publicación. Solo se mide en `main`.
+
+Si la lanzas desde otra rama, sube los zips a un release aparte llamado `prueba-<rama>`, así una prueba nunca reemplaza el programa de `main`.
+
+## Ramas, PRs y versiones
+
+Ver [decisión 0025](decisions/0025-ramas-por-lote-y-pr-a-main.md).
+
+- `main` es lo que funciona. Cada lote de arreglos va en una rama corta `lote-<tema>`.
+- Al terminar el lote se abre un PR a `main`. Se fusiona cuando el lote pasa la prueba
+  con el libro real.
+- Para probar un lote desde el código: `git switch lote-<tema>` y luego `abrir.bat`.
+  Después de fusionar: `git switch main`. `abrir.bat` trae los cambios de la rama en la
+  que esté la carpeta.
+- Cada PR sube el último número de la versión (`0.2.1`, `0.2.2`…) en `pyproject.toml` y
+  `src/pdfkb/__init__.py`, y anota lo que entra en [CAMBIOS.md](CAMBIOS.md).
+- Después de fusionar, se etiqueta ese punto en `main`:
+  ```powershell
+  git switch main
+  git pull
+  git tag -a v0.2.1 -m "Lote: lo que entró"
+  git push origin v0.2.1
+  ```
+- Para sacar un .exe nuevo, sube el número del medio (`0.3.0`) y etiqueta igual. Solo las
+  etiquetas que terminan en `.0` arman y publican el programa en la release
+  `programa-windows`; las demás solo marcan el punto.
 
 ## Al terminar un cambio
 

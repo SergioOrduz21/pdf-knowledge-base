@@ -1,0 +1,255 @@
+# Errores y soluciones
+
+Registro de los problemas que han salido usando pdfkb y cómo se resolvieron. Una
+entrada por problema, la más nueva arriba. Al arreglar algo nuevo, agrega aquí su
+entrada en el mismo commit.
+
+Cada entrada dice: fecha, lo que se vio, la causa, la solución y dónde quedó
+(commit o decisión en [`decisions/`](decisions/README.md)).
+
+---
+
+### La fila de la plagioclasa salía con las letras repetidas
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la prueba con la 0.2.1 (Braja4), la tabla 2.1 traía "effeellddeessppaattoo ddee scoaldciioo" y "CNaa((AAll2SSi3i2OO88))" en la fila de la plagioclasa.
+- **Causa:** en el libro, "Plagioclasa" va centrada entre dos líneas ("feldespato de calcio" y "feldespato de sodio") con una llave alta. La llave mide dos líneas, y al agrupar las letras por línea su altura hacía que las tres líneas contaran como una. Al ordenar esa línea de izquierda a derecha, las letras de las dos líneas se intercalaban. Lo destapó el arreglo nuevo de la tabla AASHTO, que arma filas desde la página.
+- **Solución:** una letra mucho más alta que las de su línea (como una llave) ya no ensancha el margen para juntar líneas, y si un grupo tiene letras una encima de otra, se parte en sus líneas. La AASHTO queda igual en la simulación y las cifras al revés de las 100 páginas también.
+- **Dónde:** `src/pdfkb/glyphs.py` (`_line_groups`, `_unstack`).
+
+### La tabla AASHTO seguía revuelta después de releer la fila entera
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la prueba siguiente (Braja3), la mitad de abajo de la tabla AASHTO salió igual: "0 0 2 úm. N", "0 4 0 1", "á m x á m" y celdas partidas como "36 mín" y ".".
+- **Causa:** en esa parte de la tabla, cada fila de Docling toma dos líneas del libro (por ejemplo "Núm. 200" con "Características de", o "Límite líquido" con "Índice de plasticidad"), y sus columnas cortan las palabras. Las letras de una fila de Docling no coinciden con las de una fila del libro, así que releer la fila entera nunca se aplicaba.
+- **Solución:** cuando unas filas tienen palabras al revés, esas filas se vuelven a armar desde la página: una fila por línea del libro, y cada trozo de la línea va a la columna que más lo cubre. Las filas vecinas que también quedaron revueltas entran en el mismo arreglo. Solo se aplica si ese tramo tiene exactamente las mismas letras que Docling puso en esas filas. Si no cuadran, el registro lo dice. Probado con una simulación de la página 100 que reparte las letras como lo hace Docling, porque el modelo de tablas no corre aquí.
+- **Dónde:** `src/pdfkb/engines/docling_engine.py` (`rebuild_backwards_rows`), `src/pdfkb/glyphs.py` (`pieces_by_position`).
+
+### pix2tex guardaba relleno como si fuera LaTeX
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la prueba de la 0.2.0 (páginas 1 a 100), las ecuaciones 2.4, 2.6, 3.5 y 3.42 salieron como tablas vacías o como "\mathrm{~}" repetido muchas veces.
+- **Causa:** pix2tex a veces no reconoce la imagen y devuelve relleno. La comparación con el PDF las marcaba para revisar, pero igual guardaba ese relleno como LaTeX.
+- **Solución:** si la respuesta no trae ni el 30 % de las letras y cifras que tiene la fórmula en el PDF, se prueba el otro tamaño de imagen, y si tampoco sirve la fórmula queda sin LaTeX y marcada "Revisar" con la explicación.
+- **Dónde:** `src/pdfkb/formula_latex.py` (`unreadable`).
+
+### Valores de los ejemplos tomados como números de ecuación
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** pasos de ejemplos salían con número de ecuación "2.66", "9.81" o "16.2", sacados de cálculos como "(0.098)(2.66)" o "Gs(9.81)".
+- **Causa:** se tomaba cualquier número entre paréntesis con forma de número de ecuación, aunque estuviera pegado a otra cosa dentro de una cuenta.
+- **Solución:** solo cuenta un número entre paréntesis que va suelto, sin nada pegado antes ni después. Además tiene que ser del capítulo en que está (en el capítulo 3, "16.2" no cuenta). También se acepta con espacios entre las cifras, como "( 3 . 3 9 )".
+- **Dónde:** `src/pdfkb/formula_latex.py` (`_standalone_numbers`, `fits_chapter`).
+
+### Capítulos del índice que volvían a salir
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** con la portada y el índice dentro del rango, salían capítulos falsos como "11 Mejoramiento del suelo 266" o "18 Pilotes de cimentación 533".
+- **Causa:** una página del índice solo contaba como tal si tenía al menos tres líneas del índice. En las páginas 12 y 15 del libro Docling leyó solo una o dos como texto.
+- **Solución:** una página que queda entre dos páginas del índice, o justo después de la última, cuenta como índice con una sola línea. Y un título "N Nombre PÁGINA" cuyo número de página está más de 30 páginas adelante de donde aparece tampoco es un capítulo.
+- **Dónde:** `src/pdfkb/structure.py` (`contents_pages`, `far_ahead_contents_line`).
+
+### Rangos y cifras de tablas que seguían al revés
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** después del arreglo de la decisión 0023 seguían al revés "4 . 1 - 9 . 0" (0.9–1.4), "0 5 - 0 3" (30–50) y las masas retenidas "0 1,6 . 1 2" (10 y 21.6) de las Tablas 2.x y 3.1.
+- **Causa:** había dos. La principal: al leer las letras de la página, cada letra se emparejaba con su caja por su lugar en el texto que da pdfium, pero ese texto a veces tiene letras de más o de menos. Desde ese punto, cada letra quedaba con la caja de otra y la página no se podía releer. La segunda: el guion largo del libro (–) y el guion corto de Docling (-) se tomaban como letras distintas.
+- **Solución:** cada letra se pide a pdfium por su número, junto con su caja, saltando las que pdfium agrega por su cuenta. Los distintos guiones cuentan como el mismo. Simulado en las páginas 1 a 100: 222 arreglos y ninguno equivocado.
+- **Dónde:** `src/pdfkb/glyphs.py` (`read_page_glyphs`, `_squeeze`).
+
+### Palabras al revés repartidas entre celdas de una fila
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** la mitad de abajo de la tabla AASHTO (A-4 a A-7) tenía "0 0 2 úm. N" y "á m x á m" sueltos en varias celdas.
+- **Causa:** Docling reparte cada letra en la celda que más toca, así que las letras de una palabra al revés quedan en celdas distintas. Ninguna celda tiene todas sus letras y no se podía releer celda por celda.
+- **Solución:** si una fila entera tiene las mismas letras que la página en esas cajas y está al revés, se relee la fila completa y cada celda se queda con lo que hay dentro de su caja. Esta parte no se pudo probar con el libro real aquí (el modelo de tablas de Docling no corre en este entorno), solo con una tabla de prueba.
+- **Dónde:** `src/pdfkb/glyphs.py` (`reread_row`), `src/pdfkb/engines/docling_engine.py` (`reread_table_rows`).
+
+### Un valor quedaba solo en la fila de abajo
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la Tabla 2.4, "Hornblenda" salía sin valor y "3.0–3.47" en una fila aparte, sin nombre.
+- **Causa:** Docling partió esa fila en dos.
+- **Solución:** una fila sin nombre que llena justo las celdas vacías de la fila de arriba se junta con ella. La tabla queda con una nota para compararla con el PDF.
+- **Dónde:** `src/pdfkb/engines/docling_engine.py` (`merge_orphan_rows`).
+
+### El recorte de PyTorch borraba un archivo de más
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la primera prueba de la 0.2.0, el registro del CI mostró que además de `protoc.exe` se había borrado `torch/distributed/checkpoint/protocol.py`.
+- **Causa:** el recorte buscaba "protoc*" en toda la carpeta de PyTorch, y "protocol.py" también empieza así. pdfkb no usa esa parte de PyTorch, por eso las pruebas pasaron igual.
+- **Solución:** el recorte busca solo dentro de `torch/bin`, donde están las dos herramientas.
+- **Dónde:** `packaging/build.py` (`PRUNE`).
+
+### La licencia de pluggy no se copiaba junto al programa
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** al preparar los recortes de la 0.2.0, se comprobó qué librerías carga Docling al arrancar. Una es pluggy, que estaba en la lista de "solo para probar" de `build.py`.
+- **Causa:** se la había puesto en esa lista junto con pytest, que también la trae. Por eso el programa la llevaba dentro pero su licencia no se copiaba a la carpeta `licencias/`.
+- **Solución:** pluggy sale de esa lista y queda en `THIRD_PARTY_NOTICES.md`. Los recortes de la 0.2.0 se probaron importando pdfkb, Docling y pix2tex con las librerías recortadas bloqueadas.
+- **Dónde:** `packaging/build.py`, [decisión 0024](decisions/0024-programa-mas-liviano.md).
+
+### Cifras de tablas al revés y separadas por espacios
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la segunda prueba con Braja (páginas 50 a 100), unas 52 celdas salían como "0 5 7 . 4" en vez de 4.750, "0 1" en vez de 10, "4 . 1 - 9 . 0" en vez de 0.9-1.4 (Tablas 2.5 y 3.1, entre otras). Otras celdas de la misma tabla salían bien.
+- **Causa:** el PDF dibuja esas cifras de derecha a izquierda, cada letra en su sitio. Docling copia el orden del archivo, no el de la página. El arreglo anterior solo daba vuelta los casos que se notaban por la forma (como "058.0"), así que "057.4" o "12" pasaban.
+- **Solución:** cada celda, párrafo y fórmula se vuelve a leer por la posición de sus letras en la página, solo cuando usa las mismas letras y la mayoría de sus palabras salieron al revés. La tabla queda con una nota en `tablas_revision.md`.
+- **Dónde:** `src/pdfkb/glyphs.py`, [decisión 0023](decisions/0023-leer-texto-por-posicion.md).
+
+### La Tabla 2.5 perdió su fila de títulos
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** la tabla de tamices empezaba en "4 | 4.750", sin "Tamiz núm. | Abertura (mm)".
+- **Causa:** en el PDF esos títulos están dibujados como figuras, no como texto, así que no hay letras que leer sin OCR.
+- **Solución:** toda tabla cuya primera fila son solo números queda marcada en `tablas_revision.md` para poner los títulos a mano.
+- **Dónde:** `src/pdfkb/textfix.py` (`check_table`).
+
+### La Tabla 2.4 juntaba 11 minerales en una sola celda
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** los nombres de los minerales quedaban todos en una celda y sus valores en otra, con Hornblenda en una fila aparte.
+- **Causa:** Docling no vio las líneas que separan las filas porque la tabla no las tiene.
+- **Solución:** si las celdas de una fila apilan varias líneas, la fila se parte en una por línea, juntando las líneas que están a la misma altura. Queda con una nota para compararla con el PDF.
+- **Dónde:** `src/pdfkb/glyphs.py` (`stack_rows`), [decisión 0023](decisions/0023-leer-texto-por-posicion.md).
+
+### Tabla AASHTO: mitad de abajo al revés y "Tabla 4.1" dentro de la primera celda
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** de A-4 a A-7 salía "N 002 úm." y ".ním 63"; la primera celda empezaba con "Tabla 4.1".
+- **Causa:** la mitad de abajo es el mismo caso de letras dibujadas al revés. El rótulo de la tabla está escrito aparte del resto del título y Docling lo metió en la tabla.
+- **Solución:** la mitad de abajo se arregla con la lectura por posición. Un "Tabla N.N" al comienzo de la primera celda se pasa al título de la tabla.
+- **Dónde:** `src/pdfkb/glyphs.py`, `src/pdfkb/textfix.py` (`move_label_to_caption`).
+
+### Fórmulas sin número de ecuación, con letras latinas en vez de griegas y la (2.6) al revés
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** `equation_number` vacío aunque el texto traía "(2.1)"; "r" y "h" en vez de ρ y η; la fórmula de la página 58 salía ") 6 . 2 ( K B 30h"; todas las fórmulas con la misma prioridad.
+- **Causa:** la prueba se hizo antes de que existiera la búsqueda del número de ecuación, que además no aceptaba "( 2 . 7 )" con espacios ni números al revés. El libro guarda las letras griegas como latinas con una fuente griega, y la lista de letras de cada página solo se explicaba en la hoja de revisión.
+- **Solución:** el número se reconoce también con espacios o al revés. El texto de cada fórmula se lee por posición cuando está al revés o tiene letras de una fuente griega, que pasan a ser griegas (ρs, γd). Las fórmulas sin número quedan con prioridad baja, porque suelen ser pasos de un ejemplo.
+- **Dónde:** `src/pdfkb/formula_latex.py`, `src/pdfkb/glyphs.py`, `src/pdfkb/extract.py`.
+
+### Rangos con un carácter raro en vez del guion
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la Tabla 2.4 los rangos como 2.65–2.80 llegaban con un carácter de control en el medio.
+- **Causa:** la fuente del libro guarda el guion de los rangos con el código 5.
+- **Solución:** ese código entre dos cifras se cambia por "–".
+- **Dónde:** `src/pdfkb/textfix.py`, `src/pdfkb/glyphs.py`.
+
+### pix2tex marcaba «Revisar» fórmulas que estaban bien
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en el PDF de ejemplo, 6 de 7 fórmulas salían para revisar, y una de ellas, `m_α(n) = cos α_n + ...`, estaba bien.
+- **Causa:** la comparación con el texto del PDF no contaba las letras de `\cos`, `\tan` y `\sin`, que el PDF sí escribe; contaba como letras los nombres de `\begin{array}{c c}`; y no reconocía como griegas las letras en cursiva matemática (𝛾, 𝜙).
+- **Solución:** se cuentan las letras de esas funciones, se ignoran los nombres de entornos y las letras matemáticas se pasan a su forma normal antes de comparar. En las 41 ecuaciones de Braja el resultado no cambió: 33 bien y 8 marcadas.
+
+### En una prueba del CI, la conversión con OCR se cerró sola
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** la conversión del PDF escaneado de ejemplo terminó sin mensaje de error y sin resultado.
+- **Causa:** no se encontró; al repetir la misma prueba sin cambiar nada, pasó. Se toma como una falla pasajera del computador del CI.
+- **Solución:** ninguna por ahora. Si vuelve a pasar, investigar si es falta de memoria.
+
+### Al cambiar de motor la ventana se trababa un momento
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** al abrir el desplegable de Motor y elegir otro, la app se ponía lenta y se congelaba.
+- **Causa:** cada cambio de motor volvía a leer el PDF entero para contar páginas y ver si era escaneado, y lo hacía en el mismo hilo que dibuja la ventana.
+- **Solución:** el PDF se revisa una sola vez por archivo y en segundo plano; cambiar el motor solo reescribe la línea de aviso.
+- **Dónde:** commit `50712b5`, [decisión 0019](decisions/0019-ventana-se-ajusta-a-la-pantalla.md).
+
+### La ventana abría corrida hacia arriba, con la barra de título fuera de la pantalla
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** con la barra de tareas de Windows arriba, la barra de título y el inicio de "1. Archivo PDF" quedaban detrás de ella y no se podía arrastrar la ventana.
+- **Causa:** la posición suponía la barra de tareas abajo y ponía la ventana pegada al borde superior de la pantalla.
+- **Solución:** se pide a Windows el área libre de la pantalla, esté donde esté la barra de tareas, y la ventana se centra ahí con el marco completo dentro. Al cerrar se guarda la posición en `Documents\pdfkb\ventana.txt` y se reusa si cabe.
+- **Dónde:** commit `50712b5`, [decisión 0019](decisions/0019-ventana-se-ajusta-a-la-pantalla.md).
+
+### Había que repetir varios pasos cada vez que se quería abrir la app
+
+- **Fecha:** 11 de diciembre de 2026
+- **Se vio:** para abrir la ventana desde el código había que activar el entorno, actualizar e instalar a mano.
+- **Solución:** `abrir.bat` hace todo con doble clic: trae los cambios (`git pull`), reinstala solo si cambiaron las dependencias y abre la ventana.
+- **Dónde:** commit `b8f1770`, [decisión 0021](decisions/0021-abrir-bat.md).
+
+### La instalación desde el código fallaba con Python 3.15
+
+- **Fecha:** 11 de diciembre de 2026
+- **Se vio:** `pip install` no encontraba PyTorch.
+- **Causa:** Python 3.15 es más nuevo que las versiones para las que PyTorch publica paquetes.
+- **Solución:** crear el entorno con Python 3.12: `py -3.12 -m venv .venv`.
+
+### Pasar fórmulas a LaTeX era demasiado lento
+
+- **Fecha:** 11 de diciembre de 2026
+- **Se vio:** con la opción de LaTeX, un libro tardaba horas: el modelo de fórmulas de Docling tarda de 20 s a 4 min por fórmula en un computador sin tarjeta gráfica.
+- **Solución en dos pasos:** primero la opción quedó apagada por defecto (commit `2c38ce0`, [decisión 0018](decisions/0018-latex-opcional.md)). Después, Docling solo encuentra las fórmulas y pix2tex las lee: cerca de 0,75 s por fórmula, y por defecto solo las ecuaciones numeradas ([decisión 0022](decisions/0022-formulas-con-pix2tex.md)).
+
+### La página del PDF se confundía con la página impresa
+
+- **Fecha:** 11 de diciembre de 2026
+- **Se vio:** en el libro de Braja Das las citas decían una página que no coincidía con la impresa: había un desfase de 21.
+- **Causa:** la portada, el prólogo y el índice ocupan páginas del PDF antes de la página 1 impresa.
+- **Solución:** el desfase se detecta solo leyendo los números impresos al pie o arriba de las páginas; también se puede escribir a mano en "Páginas antes de la página 1 impresa".
+- **Dónde:** commit `b9741e0`, [decisión 0020](decisions/0020-arreglos-tras-la-primera-prueba-con-un-libro.md).
+
+### OCR en un PDF digital, palabras partidas y letras griegas cambiadas
+
+- **Fecha:** 11 de diciembre de 2026
+- **Se vio:** el OCR corría aunque el PDF tenía texto; salían palabras partidas como "específi ca"; ρ salía como r y η como h.
+- **Causa:** el OCR estaba encendido para todas las páginas; las ligaduras (fi, fl) venían como un carácter aparte; la fuente griega del libro guarda las letras griegas como letras latinas.
+- **Solución:** el OCR corre solo en las páginas escaneadas; las ligaduras partidas se unen; las páginas con letras griegas quedan listadas para revisarlas.
+- **Dónde:** commit `b9741e0`, [decisión 0020](decisions/0020-arreglos-tras-la-primera-prueba-con-un-libro.md).
+
+### Una tabla con varias filas metidas en una sola celda
+
+- **Fecha:** 11 de diciembre de 2026
+- **Se vio:** en la Tabla 2.4 (p. 54) los minerales quedaban todos en una celda y una fila desalineada.
+- **Causa:** el detector de tablas de Docling no separó bien las filas de esa tabla.
+- **Solución:** no se puede arreglar sola con seguridad, así que las tablas sospechosas se marcan en `tablas_revision.md` para revisarlas a mano.
+- **Dónde:** commit `b9741e0`.
+
+### Texto girado salía al revés
+
+- **Fecha:** 11 de diciembre de 2026
+- **Se vio:** en las páginas 23, 68 y 100 había texto escrito de atrás para adelante.
+- **Causa:** ese texto está girado en la página (rótulos de figuras y tablas de lado).
+- **Solución:** se detecta el texto invertido y se voltea.
+- **Dónde:** commit `b9741e0`.
+
+### Todo el libro quedaba dentro del último capítulo
+
+- **Fecha:** 11 de diciembre de 2026
+- **Se vio:** todas las notas quedaban bajo "19 Pozos perforados".
+- **Causa:** las líneas del índice del libro (tabla de contenido) se tomaban como títulos de capítulo, y el último del índice se quedaba con todo.
+- **Solución:** las líneas del índice ya no cuentan como capítulos.
+- **Dónde:** commit `b9741e0`.
+
+### El aviso de celdas de tabla descartadas no decía dónde
+
+- **Fecha:** 11 de diciembre de 2026
+- **Se vio:** el registro avisaba que se descartaron celdas, sin decir de qué tabla.
+- **Solución:** el aviso ahora dice la página y la tabla.
+- **Dónde:** commit `b9741e0`.
+
+### Avisos raros de Docling en la primera corrida
+
+- **Fecha:** 11 de diciembre de 2026
+- **Se vio:** mensajes sobre descarga de modelos, `HF_TOKEN` y `hf_xet`.
+- **Causa:** son avisos normales de la librería que descarga los modelos; salen solo la primera vez.
+- **Solución:** no era un error; esos avisos se ocultaron para no asustar.
+- **Dónde:** commit `b9741e0`.
+
+### La ventana abría más grande que la pantalla
+
+- **Fecha:** 11 de diciembre de 2026
+- **Se vio:** casi no se podía cambiar el tamaño ni maximizar.
+- **Solución:** la ventana abre al tamaño de la pantalla, el formulario se desplaza con la rueda y los botones quedan siempre abajo.
+- **Dónde:** commit `a732b7a`, [decisión 0019](decisions/0019-ventana-se-ajusta-a-la-pantalla.md).
+
+### Problemas encontrados al armar el .exe
+
+- **Docling no encontraba fórmulas en el PDF de ejemplo** porque ese PDF, hecho con LibreOffice, no tenía las ecuaciones dibujadas. Se rehízo con Typst, y de paso MarkItDown dejó de convertir ecuaciones en tablas (commit `cecbbcd`).
+- **Al .exe completo le faltaban archivos de datos de `kernels`**, que necesita el procesador de imágenes de transformers. Se incluyeron al empaquetar (commit `1b1d91f`).

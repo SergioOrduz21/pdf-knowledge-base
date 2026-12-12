@@ -9,12 +9,17 @@ Empieza aquí. Cada fila te manda al archivo exacto; no hace falta leer todo.
 | [ARQUITECTURA.md](ARQUITECTURA.md) | Capas, flujo PDF → bloques → notas, qué hace cada módulo | Vas a tocar código por primera vez |
 | [INTERFAZ_Y_API.md](INTERFAZ_Y_API.md) | La frontera entre la ventana y la lógica; funciones de `pdfkb.api` | Vas a cambiar la ventana o hacer otra interfaz |
 | [MOTORES.md](MOTORES.md) | Cómo funciona el registro de motores y cómo agregar uno | Quieres otro motor de conversión |
+| [guia-de-lectura.md](guia-de-lectura.md) | El camino de «Convertir» paso a paso, mapa de archivos, conceptos de Python y ejercicios | Estás aprendiendo y quieres entender el código por partes |
 | [CONVENCIONES.md](CONVENCIONES.md) | Nombres, prefijos, idiomas, estilo | Vas a crear un archivo, función o campo |
 | [SALIDA.md](SALIDA.md) | Archivos que se generan y sus campos | Una app va a leer la base de conocimiento |
 | [DESARROLLO.md](DESARROLLO.md) | Instalar, pruebas, construir el .exe, GitHub Actions | Vas a probar, compilar o publicar |
 | [decisions/README.md](decisions/README.md) | Registro de decisiones: qué se decidió, por qué y qué se descartó | Vas a cambiar algo de fondo o no entiendes por qué algo está así |
 | [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) | Licencia de cada dependencia y si permite vender cerrado | Vas a agregar una biblioteca o un motor |
 | [RESULTADOS_PRUEBA.md](RESULTADOS_PRUEBA.md) | Qué se probó y cómo salió | Quieres saber qué está verificado |
+| [peso-de-la-app.md](peso-de-la-app.md) | Qué se usa de cada librería, cuánto pesa y qué se podría quitar | Quieres bajar el tamaño del programa |
+| [CAMBIOS.md](CAMBIOS.md) | Qué entró en cada versión (0.2.0, 0.2.1…) | Quieres saber con qué versión probaste algo |
+| [HOJA-DE-RUTA.md](HOJA-DE-RUTA.md) | Qué falta para la 1.0 e ideas para después (actualizador, Colab, logo) | Vas a planear la siguiente versión |
+| [errores-y-soluciones.md](errores-y-soluciones.md) | Errores que han salido usando pdfkb, su causa y cómo se resolvieron | Algo falla y quieres ver si ya pasó antes |
 | [../README.md](../README.md) | Manual de uso para el usuario final | Quieres saber cómo se usa |
 
 ## "Quiero cambiar…" → ve a
@@ -26,6 +31,7 @@ Empieza aquí. Cada fila te manda al archivo exacto; no hace falta leer todo.
 | Los comandos de la terminal | `src/pdfkb/cli.py` | Solo llama a `pdfkb.api` |
 | Agregar o quitar un motor | `src/pdfkb/engines/__init__.py` + `<nombre>_engine.py` | Ver [MOTORES.md](MOTORES.md) |
 | Cómo se lee un PDF con Docling | `src/pdfkb/engines/docling_engine.py` | `build_converter`, `docling_document_to_blocks` |
+| Cifras de tablas al revés, filas pegadas, letras griegas de fórmulas | `src/pdfkb/glyphs.py` + `docling_engine.reorder_backwards_text` | Ver [decisión 0023](decisions/0023-leer-texto-por-posicion.md) |
 | Detectar si un PDF es escaneado | `src/pdfkb/inspect_pdf.py` | Umbrales `MIN_CHARS_PER_PAGE`, `MIN_TEXT_PAGE_RATIO` |
 | Cuándo se activa el OCR | `src/pdfkb/pipeline.py` → `decide_ocr` | |
 | Qué es capítulo, sección o subsección | `src/pdfkb/structure.py` → `infer_heading_level` | Expresiones regulares |
@@ -48,4 +54,5 @@ Empieza aquí. Cada fila te manda al archivo exacto; no hace falta leer todo.
 4. Todo lo que ve el usuario va en español; los nombres en el código, en inglés.
 5. Si cambias el código, actualiza el documento de la fila correspondiente.
 6. Una decisión de fondo nueva (motor, licencia, formato, tecnología) va como registro en [decisions/](decisions/README.md).
-7. Nada con licencia GPL, AGPL o no comercial entra al `.exe`. Revisa [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) antes de agregar una biblioteca.
+7. Cada error arreglado se anota en [errores-y-soluciones.md](errores-y-soluciones.md), en el mismo commit.
+8. Nada con licencia GPL, AGPL o no comercial entra al `.exe`. Revisa [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) antes de agregar una biblioteca.

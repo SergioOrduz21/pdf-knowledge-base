@@ -16,7 +16,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Iterable, Optional
 
-from .blocks import HEADING, Block
+from .blocks import HEADING, LIST_ITEM, TEXT, Block
 
 MAX_LEVEL = 4
 
@@ -104,3 +104,95 @@ def iterate_with_paths(blocks: Iterable[Block]) -> Iterable[tuple[Block, Section
         if block.kind == HEADING and block.level:
             path.enter(block.text, block.level)
         yield block, path.copy()
+
+
+# ---------- table of contents and chapter openings ----------
+
+# "1 Ingeniería geotécnica: desde el principio 1" or "2.13 Gravedad específica 33":
+# a heading that ends with the page number is a line of the table of contents.
+CONTENTS_LINE = re.compile(r"^\s*(?:\d{1,2}(?:\.\d{1,3}){0,3}\.?\s+)?\D.*?\s(\d{1,4})\s*$")
+CONTENTS_CHAPTER = re.compile(r"^\s*(\d{1,2})\.?\s+(\D.*?)\s+\d{1,4}\s*$")
+CONTENTS_TITLE = re.compile(r"^\s*(contenido|[ií]ndice( general)?|contents|table of contents|sumario)\s*$", re.IGNORECASE)
+# A page with this many contents lines among its headings is a contents page.
+MIN_CONTENTS_LINES_PER_PAGE = 3
+# A chapter heading that names a page this much further on is a contents line.
+FAR_AHEAD_PAGES = 30
+
+
+def contents_pages(blocks: list[Block]) -> set[int]:
+    """Pages that hold the table of contents."""
+    lines_per_page: dict[int, int] = {}
+    pages: set[int] = set()
+    for block in blocks:
+        if block.kind == HEADING and CONTENTS_TITLE.match(block.text):
+            pages.add(block.page)
+        if block.kind in (HEADING, TEXT, LIST_ITEM) and CONTENTS_LINE.match(block.text):
+            lines_per_page[block.page] = lines_per_page.get(block.page, 0) + 1
+    pages |= {page for page, count in lines_per_page.items() if count >= MIN_CONTENTS_LINES_PER_PAGE}
+    if pages:
+        # A contents page between two others, or right after the last, can have
+        # fewer lines (the rest went into a table or a picture). One line is enough there.
+        first, last = min(pages), max(pages)
+        pages |= {page for page in lines_per_page if first <= page <= last + 1}
+    return pages
+
+
+def far_ahead_contents_line(block: Block, page_offset: int = 0) -> bool:
+    """A "N Title PAGE" heading that points far ahead of where it sits, like "18 Pilotes 533" on page 15.
+
+    A chapter's own opening never ends in a page number much bigger than its page.
+    """
+    match = CONTENTS_CHAPTER.match(block.text)
+    if not match:
+        return False
+    target = int(re.findall(r"(\d{1,4})\s*$", block.text)[0])
+    return target > block.page + page_offset + FAR_AHEAD_PAGES
+
+
+def fix_contents_and_chapters(blocks: list[Block]) -> list[Block]:
+    """Keep the table of contents from becoming chapters, and open chapters where they really start.
+
+    Many books list "1 Title 1", "2 Title 15" ... in the table of contents, and the
+    converter reports those lines as headings. They became one empty chapter each
+    and the whole book ended up in the last one. Here they turn into plain text.
+
+    Then, when a numbered section like "2.1 Introducción" appears and chapter 2 has
+    not been opened, a chapter heading is added right before it, named from the
+    table of contents ("Capítulo 2: Origen de los depósitos ...") when known.
+    A later "CAPÍTULO 2" heading for the same chapter is kept as text.
+    """
+    toc_pages = contents_pages(blocks)
+    chapter_titles: dict[str, str] = {}
+    result: list[Block] = []
+    for block in blocks:
+        in_contents = block.page in toc_pages or (block.kind == HEADING and far_ahead_contents_line(block))
+        if in_contents and block.kind == HEADING and block.level != 0:
+            match = CONTENTS_CHAPTER.match(block.text)
+            if match:
+                chapter_titles.setdefault(match.group(1), match.group(2).strip())
+            block = Block(TEXT, block.text, block.page, extra=dict(block.extra, contents_line=True))
+        result.append(block)
+
+    fixed: list[Block] = []
+    opened: set[str] = set()
+    for block in result:
+        if block.kind == HEADING and block.level == 1:
+            number = chapter_number(block.text)
+            if number and number in opened:
+                fixed.append(Block(TEXT, block.text, block.page, extra=dict(block.extra, chapter_label=True)))
+                continue
+            if number:
+                opened.add(number)
+                if CHAPTER_PATTERN.match(block.text) and number in chapter_titles and len(block.text) < 20:
+                    block.text = f"Capítulo {number}: {chapter_titles[number]}"
+        elif block.kind == HEADING and block.level and block.level >= 2 and block.page not in toc_pages:
+            numbered = NUMBERED_PATTERN.match(block.text)
+            if numbered and "." in numbered.group(1):
+                number = numbered.group(1).split(".")[0]
+                if number not in opened:
+                    opened.add(number)
+                    title = chapter_titles.get(number)
+                    label = f"Capítulo {number}: {title}" if title else f"Capítulo {number}"
+                    fixed.append(Block(HEADING, label, block.page, level=1, extra={"added_from_sections": True}))
+        fixed.append(block)
+    return fixed

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pdf-knowledge-base"
-version = "0.1.0"
+version = "0.2.1"
 description = "Convierte libros y papers de ingeniería en PDF a Markdown citable (libro, capítulo, página), con fórmulas y tablas aparte."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -18,6 +18,8 @@ dependencies = [
 
 [project.optional-dependencies]
 docling = ["docling>=2.50", "easyocr>=1.7"]
+# Formulas to LaTeX with pix2tex (MIT). pix2tex itself pins timm 0.5.4 and x-transformers 0.15.0.
+formulas = ["pix2tex==0.1.4", "albumentations==1.4.24"]
 marker = ["marker-pdf>=1.6"]
 markitdown = ["markitdown[pdf]>=0.1.2"]
 dev = ["pytest>=8"]

@@ -42,7 +42,8 @@ def pdfkb_imports(path: Path) -> set[str]:
 
 @pytest.mark.parametrize("path", INTERFACE_FILES, ids=lambda path: path.name)
 def test_interfaces_only_import_the_api(path):
-    assert pdfkb_imports(path) <= {"api"}, f"{path.name} must only import pdfkb.api"
+    # Helpers of the interface itself (pdfkb.ui.screen) are part of the interface.
+    assert pdfkb_imports(path) <= {"api", "ui"}, f"{path.name} must only import pdfkb.api"
 
 
 def test_engines_are_listed_from_the_registry():
@@ -150,3 +151,13 @@ def test_latex_formulas_are_off_unless_asked():
     parser = cli.build_parser()
     assert parser.parse_args(["convert", "x.pdf", "--title", "T"]).latex is False
     assert parser.parse_args(["convert", "x.pdf", "--title", "T", "--latex"]).latex is True
+
+
+def test_version_is_the_same_in_the_package_and_in_pyproject():
+    import re
+    from pathlib import Path
+
+    import pdfkb
+
+    pyproject = (Path(__file__).parent.parent / "pyproject.toml").read_text(encoding="utf-8")
+    assert re.search(r'^version = "([^"]+)"', pyproject, re.MULTILINE).group(1) == pdfkb.__version__

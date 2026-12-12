@@ -5,7 +5,7 @@ rem Doble clic y listo. Ver docs/decisions/0021-abrir-bat.md
 chcp 65001 >nul
 cd /d "%~dp0"
 set "PY=%~dp0.venv\Scripts\python.exe"
-set "EXTRAS=docling"
+set "EXTRAS=docling,formulas"
 
 if not exist "%PY%" (
     echo.

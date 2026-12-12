@@ -13,6 +13,7 @@ Layout::
         chunks.jsonl               citable pieces (one JSON per line) for search/apps
         formulas.json              every formula with page, chapter, section
         formulas_revision.md       same formulas, easy to read and check by hand
+        tablas_revision.md         every table with its page; tables that look badly read first
         tables/index.json          every table with page, chapter, section
         tables/t0001_p0012.csv     one CSV per table (opens in Excel)
         tablas.xlsx                all tables in one Excel file (one sheet each)
@@ -157,10 +158,13 @@ def write_tables_xlsx(path: Path, rows_by_id: dict, table_records: list[dict]) -
     workbook = Workbook()
     index_sheet = workbook.active
     index_sheet.title = "Indice"
-    index_sheet.append(["Tabla", "Página PDF", "Capítulo", "Sección", "Título", "Estado"])
+    index_sheet.append(["Tabla", "Página PDF", "Página impresa", "Capítulo", "Sección", "Título", "Estado", "Aviso"])
     for record in table_records:
         index_sheet.append(
-            [record["id"], record["page"], record["chapter"], record["section"], record["caption"], record["review_status"]]
+            [
+                record["id"], record["page"], record.get("printed_page"), record["chapter"], record["section"],
+                record["caption"], record["review_status"], " ".join(record.get("review_notes") or []),
+            ]
         )
         sheet = workbook.create_sheet(record["id"])
         sheet.append([f"Fuente: página {record['page']} — {record['chapter'] or ''} / {record['section'] or ''}"])
@@ -182,6 +186,18 @@ def write_tables_xlsx(path: Path, rows_by_id: dict, table_records: list[dict]) -
     workbook.save(path)
 
 
+def page_label(record: dict) -> str:
+    """"p. 57 del PDF (impresa 36)" so the page can be found on screen and on paper."""
+    label = f"p. {record['page']} del PDF"
+    if record.get("printed_page"):
+        label += f" (impresa {record['printed_page']})"
+    return label
+
+
+def greek_legend(letters: dict) -> str:
+    return ", ".join(f"{latin} es {greek}" for latin, greek in sorted(letters.items()))
+
+
 def write_formula_review(path: Path, formula_records: list[dict], book_title: str) -> None:
     lines = [
         f"# Fórmulas para revisar: {book_title}",
@@ -190,15 +206,44 @@ def write_formula_review(path: Path, formula_records: list[dict], book_title: st
         "Cuando la revises, cambia `review_status` a `revisada` en formulas.json.",
         "",
     ]
+    if any(record.get("greek_letters") for record in formula_records):
+        lines += [
+            "**Ojo con las letras griegas.** Este PDF guarda algunas letras griegas como letras latinas,",
+            "así que en el texto sin LaTeX ρ sale como r, η como h, γ como g, etc. En cada fórmula afectada",
+            "dice qué letras son. Para tenerlas bien, convierte esas páginas con «Pasar fórmulas a LaTeX».",
+            "",
+        ]
+    checked = [record for record in formula_records if record.get("latex_reader") == "pix2tex"]
+    if checked:
+        doubtful = sum(1 for record in checked if record.get("latex_check"))
+        lines += [
+            f"{len(checked)} fórmulas pasaron a LaTeX con pix2tex y se compararon con las letras del PDF. "
+            f"{doubtful} no coinciden y dicen «Revisar»; las demás coinciden, pero igual conviene mirarlas.",
+            "",
+        ]
+    low = sum(1 for record in formula_records if record.get("priority") == "baja")
+    if low:
+        lines += [f"{low} de {len(formula_records)} parecen texto o un resultado suelto, no ecuaciones; están marcadas como prioridad baja.", ""]
     for record in formula_records:
         where = " / ".join(part for part in [record.get("chapter"), record.get("section")] if part)
-        page = f"p. {record['page']}"
-        if record.get("printed_page"):
-            page += f" (impresa {record['printed_page']})"
-        lines.append(f"## {record['id']} · {page}")
+        title = f"## {record['id']}"
+        if record.get("equation_number"):
+            title += f" · ecuación ({record['equation_number']})"
+        title += f" · {page_label(record)}"
+        if record.get("latex_check"):
+            title += " · revisar"
+        if record.get("priority") == "baja":
+            title += " · prioridad baja"
+        lines.append(title)
         if where:
             lines.append(f"*{where}*")
         lines.append("")
+        if record.get("priority") == "baja" and record.get("priority_reason"):
+            lines += [f"Prioridad baja: {record['priority_reason']}.", ""]
+        if record.get("latex_check"):
+            lines += [f"Revisar: {record['latex_check']}.", ""]
+        if record.get("greek_letters"):
+            lines += [f"Letras griegas en esta página: {greek_legend(record['greek_letters'])}.", ""]
         if record.get("context_before"):
             lines.append(f"> …{record['context_before'][-200:]}")
             lines.append("")
@@ -207,6 +252,33 @@ def write_formula_review(path: Path, formula_records: list[dict], book_title: st
         else:
             lines += ["Sin LaTeX (texto tal cual salió del PDF):", "", "```", record.get("raw_text") or "", "```"]
         lines.append("")
+    path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def write_table_review(path: Path, table_records: list[dict], book_title: str) -> None:
+    """Every table with its page, and first the ones that look badly read."""
+    flagged = [record for record in table_records if record.get("review_notes")]
+    lines = [
+        f"# Tablas para revisar: {book_title}",
+        "",
+        f"{len(table_records)} tablas. {len(flagged)} tienen un aviso y conviene compararlas con el PDF primero.",
+        "Cada tabla está también en `tablas.xlsx` y en la carpeta `tables/` como .csv.",
+        "",
+    ]
+    for heading, records in (("Con aviso", flagged), ("Sin aviso", [r for r in table_records if not r.get("review_notes")])):
+        if not records:
+            continue
+        lines += [f"## {heading}", ""]
+        for record in records:
+            caption = f": {record['caption']}" if record.get("caption") else ""
+            lines.append(f"### {record['id']} · {page_label(record)}{caption}")
+            where = " / ".join(part for part in [record.get("chapter"), record.get("section")] if part)
+            if where:
+                lines.append(f"*{where}*")
+            lines.append(f"{record['rows']} filas x {record['columns']} columnas · `{record['csv_file']}`")
+            for note in record.get("review_notes") or []:
+                lines.append(f"- {note}")
+            lines.append("")
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -227,7 +299,7 @@ def write_book_index(book_dir: Path, metadata: dict, notes: list) -> None:
                 lines.append(f"- {link(book_id, note, note.title)}")
         else:
             lines.append(f"    - {link(book_id, note)}{pages}")
-    lines += ["", "## Para revisar", "", f"- [[{book_id}/formulas_revision|Fórmulas]]", "- Tablas: `tablas.xlsx` y carpeta `tables/`", ""]
+    lines += ["", "## Para revisar", "", f"- [[{book_id}/formulas_revision|Fórmulas]]", f"- [[{book_id}/tablas_revision|Tablas]] (también en `tablas.xlsx`)", ""]
     (book_dir / f"{safe_filename(metadata['title'])}.md").write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -326,6 +398,7 @@ def save_book(
     write_json(book_dir / "formulas.json", formulas)
     write_formula_review(book_dir / "formulas_revision.md", formulas, metadata["title"])
     write_tables(book_dir, blocks, tables)
+    write_table_review(book_dir / "tablas_revision.md", tables, metadata["title"])
     if figures:
         write_json(book_dir / "images" / "index.json", figures)
     write_jsonl(book_dir / "blocks.jsonl", [block.to_dict() for block in blocks])

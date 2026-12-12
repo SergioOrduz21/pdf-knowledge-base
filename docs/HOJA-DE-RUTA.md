@@ -1,0 +1,60 @@
+# Hoja de ruta
+
+Qué falta para la versión 1.0 y qué ideas quedan para después. Las ideas a futuro no se
+hacen hasta que la 1.0 esté lista.
+
+## Hacia la 1.0
+
+Propuesta de lo que debe cumplirse para llamarla 1.0. Cada punto se puede comprobar.
+
+### El libro real, de punta a punta
+
+1. El programa completo convierte el libro de Braja entero (no solo las páginas 1 a 100)
+   sin cerrarse ni quedarse sin memoria. Se anota cuánto tardó y en qué PC.
+2. En `book.md` no queda ninguna cifra al revés (como "0 5 7 . 4").
+3. Los capítulos que salen son los del índice del libro, ni más ni menos.
+4. La tabla AASHTO (Tabla 4.1) sale con sus filas bien, en las dos mitades.
+5. En dos capítulos revisados a mano contra el PDF, cada ecuación numerada del libro
+   aparece en `formulas.json` con su número, y ningún paso de un ejemplo sale numerado.
+6. Las tablas con nota en `tablas_revision.md` se revisan una por una y cada nota es cierta.
+
+### Un segundo libro
+
+7. Se prueba con otro libro de otra editorial, y con uno escaneado, para no ajustar el
+   programa solo a Braja. Lo que salga mal se arregla o se anota como límite conocido.
+
+### El programa
+
+8. Las dos versiones del .exe abren en un PC con Windows sin Python instalado.
+9. El menú de Motor ya no se congela al cambiarlo (confirmado en tu PC).
+10. Ante un problema común el programa da un mensaje claro en español y no se cierra: PDF
+    protegido con contraseña, PDF dañado, disco lleno, carpeta de salida sin permiso.
+11. La ventana muestra el número de versión (ya lo hace, en su título).
+
+### Documentación y publicación
+
+12. El manual (`README.md`) y `SALIDA.md` describen la 1.0 tal como es.
+13. `THIRD_PARTY_NOTICES.md` revisado contra lo que de verdad va en el .exe.
+14. La 1.0 se publica con la etiqueta `v1.0.0`, que arma y sube los dos zips.
+
+## Ideas a futuro (después de la 1.0)
+
+### Actualizador automático
+
+- Al abrir, el programa revisa si hay una versión más nueva y **pregunta antes de
+  bajarla**. Nunca actualiza solo.
+- Las versiones se publicarían en un repositorio público aparte, solo con los zips. Así
+  el programa no necesita ninguna clave para leerlas, y el código sigue privado.
+- Más adelante, bajar solo lo que cambió en vez del zip completo (el completo pesa unos
+  340 MB, casi todo librerías que no cambian entre versiones).
+- Antes de hacerlo: decidir cómo se comprueba que el archivo bajado es el original (por
+  ejemplo con su huella SHA-256 publicada junto a la versión) y qué pasa si la descarga se
+  corta a mitad.
+
+### Otras
+
+- Logo propio para el programa.
+- Versión en Google Colab: convertir en la nube gratis y bajar el `.md`.
+- Servidor propio solo si algún día se vende la herramienta.
+- Bajar más el peso del programa: ver la propuesta en [peso-de-la-app.md](peso-de-la-app.md),
+  sección 6.4 (F7 a F9).

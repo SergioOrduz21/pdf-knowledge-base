@@ -43,3 +43,12 @@ def test_docling_mapping():
     assert table.page == 2
     assert table.table_rows == [["phi", "Nc"], ["30", "30.14"]]
     assert table.caption == "Table 3.1 Bearing capacity factors"
+
+
+def test_a_value_left_alone_in_the_row_below_goes_back_up():
+    from pdfkb.engines.docling_engine import merge_orphan_rows
+
+    rows = [["Mineral", "Gs"], ["Biotita", "2.8–3.2"], ["Hornblenda", ""], ["", "3.0–3.47"], ["Limonita", "3.6–4.0"]]
+    assert merge_orphan_rows(rows) == [["Mineral", "Gs"], ["Biotita", "2.8–3.2"], ["Hornblenda", "3.0–3.47"], ["Limonita", "3.6–4.0"]]
+    # a row with no name under a full row is a real row (group labels, units)
+    assert merge_orphan_rows([["Grupo", "A-1", "A-2"], ["", "A-1-a", "A-2-4"]]) is None

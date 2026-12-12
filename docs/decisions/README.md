@@ -22,7 +22,13 @@ Cada decisión importante del proyecto está en un archivo corto: contexto, deci
 | [0016](0016-docs-para-desarrolladores.md) | Documentación para desarrolladores con un índice | 2026-12-11 | aceptada |
 | [0017](0017-idioma-codigo-y-textos.md) | Código en inglés, textos para el usuario en español | 2026-12-11 | aceptada |
 | [0018](0018-latex-opcional.md) | Fórmulas a LaTeX apagado por defecto | 2026-12-11 | aceptada |
+| [0019](0019-ventana-se-ajusta-a-la-pantalla.md) | La ventana se ajusta a la pantalla y el formulario se desplaza | 2026-12-12 | aceptada |
+| [0020](0020-arreglos-tras-la-primera-prueba-con-un-libro.md) | Arreglos tras la primera prueba con un libro real | 2026-12-12 | aceptada |
 | [0021](0021-abrir-bat.md) | Abrir el programa desde el código con abrir.bat | 2026-12-12 | aceptada |
+| [0022](0022-formulas-con-pix2tex.md) | Fórmulas a LaTeX con pix2tex, solo las numeradas por defecto | 2026-12-12 | aceptada |
+| [0023](0023-leer-texto-por-posicion.md) | Leer por posición el texto que el PDF dibuja al revés | 2026-12-12 | aceptada |
+| [0024](0024-programa-mas-liviano.md) | Programa más liviano: fuera lo que pdfkb nunca carga | 2026-12-12 | aceptada |
+| [0025](0025-ramas-por-lote-y-pr-a-main.md) | Una rama corta por lote y un PR a main | 2026-12-12 | aceptada |
 
 ## Cómo agregar una decisión
 

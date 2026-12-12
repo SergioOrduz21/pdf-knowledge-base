@@ -1,15 +1,21 @@
 # Builds the Windows program and publishes it in the "programa-windows" release.
+# Started from any other branch, it publishes to a separate test release named
+# "prueba-<branch>", so a test build never replaces the program on main.
 # Runs only when started by hand (Actions > Construir programa Windows > Run workflow)
-# or when a tag like v0.2.0 is pushed, to save the free Actions minutes.
+# or when a version tag ending in .0 is pushed (v0.3.0, v1.0.0), to save the free Actions
+# minutes. Patch tags (v0.2.1, v0.2.2) only mark a merged batch and build nothing.
 name: Construir programa Windows
 
 on:
   workflow_dispatch:
   push:
-    tags: ["v*"]
+    tags: ["v*.*.0"]
 
 permissions:
   contents: write
+
+env:
+  RELEASE_TAG: ${{ (github.ref_name == 'main' || startsWith(github.ref, 'refs/tags/')) && 'programa-windows' || format('prueba-{0}', github.ref_name) }}
 
 jobs:
   release:
@@ -19,9 +25,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view programa-windows --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
-          gh release create programa-windows --repo "$GITHUB_REPOSITORY" --title "Programa para Windows" \
-            --notes "Descarga el .zip, descomprímelo y abre pdfkb.exe. Instrucciones en el README." --prerelease
+          if [ "$RELEASE_TAG" = "programa-windows" ]; then
+            title="Programa para Windows"
+            notes="Descarga el .zip, descomprímelo y abre pdfkb.exe. Instrucciones en el README."
+          else
+            title="Prueba de la rama ${GITHUB_REF_NAME}"
+            notes="Versión de prueba de la rama ${GITHUB_REF_NAME}. No es la versión principal."
+          fi
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+          gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$title" \
+            --notes "$notes" --prerelease
 
   build:
     needs: release
@@ -44,7 +57,7 @@ jobs:
         shell: pwsh
         run: |
           python -m pip install --upgrade pip
-          if ("${{ matrix.flavor }}" -eq "completo") { pip install -e ".[docling,markitdown,build,dev]" } else { pip install -e ".[markitdown,build,dev]" }
+          if ("${{ matrix.flavor }}" -eq "completo") { pip install -e ".[docling,formulas,markitdown,build,dev]" } else { pip install -e ".[markitdown,build,dev]" }
 
       - name: Pruebas
         run: pytest -q
@@ -57,11 +70,14 @@ jobs:
           pdfkb -v --kb salida_ci convert examples/apuntes_cimentaciones.pdf --title "Apuntes de geotecnia (ejemplo)" --book-id apuntes-docling --author "Documento de prueba"
           pdfkb --kb salida_ci convert examples/apuntes_escaneado.pdf --title "Apuntes escaneados (OCR)" --book-id apuntes-ocr
           pdfkb --kb salida_ci convert examples/apuntes_cimentaciones.pdf --title "Apuntes (MarkItDown)" --book-id apuntes-markitdown --engine markitdown
+          pdfkb -v --kb salida_ci convert examples/apuntes_cimentaciones.pdf --title "Apuntes (pix2tex)" --book-id apuntes-pix2tex --latex --all-formulas
           pdfkb --kb salida_ci list
           Write-Output "===== book.md de Docling (para revisar en el registro) ====="
           Get-Content salida_ci/books/apuntes-docling/book.md
           Write-Output "===== fórmulas de Docling ====="
           Get-Content salida_ci/books/apuntes-docling/formulas_revision.md
+          Write-Output "===== fórmulas con pix2tex ====="
+          Get-Content salida_ci/books/apuntes-pix2tex/formulas_revision.md
           Write-Output "===== book.md de Docling con OCR ====="
           Get-Content salida_ci/books/apuntes-ocr/book.md
 
@@ -86,6 +102,41 @@ jobs:
           Get-Content "$HOME\Documents\pdfkb\registro.txt" -ErrorAction SilentlyContinue | Select-Object -Last 30
           if ($p.ExitCode -ne 0) { throw "El programa terminó con código $($p.ExitCode)" }
           if (-not (Test-Path "salida_exe\books\prueba-exe\chunks.jsonl")) { throw "El programa no generó la base" }
+          if ("${{ matrix.flavor }}" -eq "completo") {
+            # pix2tex loads its settings and tokenizer from its own folder: check they were packaged.
+            $p = Start-Process -FilePath $exe -ArgumentList @("--kb", "$PWD\salida_exe", "convert", "examples\apuntes_cimentaciones.pdf", "--book-id", "prueba-pix2tex", "--engine", "docling", "--latex", "--all-formulas") -Wait -PassThru
+            Get-Content "$HOME\Documents\pdfkb\registro.txt" -ErrorAction SilentlyContinue | Select-Object -Last 30
+            if ($p.ExitCode -ne 0) { throw "El programa con pix2tex terminó con código $($p.ExitCode)" }
+            $formulas = Get-Content "salida_exe\books\prueba-pix2tex\formulas.json" -Raw | ConvertFrom-Json
+            $read = @($formulas | Where-Object { $_.latex_reader -eq "pix2tex" }).Count
+            Write-Output "Fórmulas leídas con pix2tex: $read"
+            if ($read -eq 0) { throw "pix2tex no leyó ninguna fórmula en el programa construido" }
+            # A scanned PDF goes through EasyOCR inside the built program.
+            $p = Start-Process -FilePath $exe -ArgumentList @("--kb", "$PWD\salida_exe", "convert", "examples\apuntes_escaneado.pdf", "--book-id", "prueba-ocr", "--engine", "docling") -Wait -PassThru
+            Get-Content "$HOME\Documents\pdfkb\registro.txt" -ErrorAction SilentlyContinue | Select-Object -Last 30
+            if ($p.ExitCode -ne 0) { throw "El programa con el PDF escaneado terminó con código $($p.ExitCode)" }
+            $text = Get-Content "salida_exe\books\prueba-ocr\chunks.jsonl" -Raw
+            if ($text -notmatch "Terzaghi" -or $text -notmatch "cimentaciones") { throw "El OCR del programa construido no leyó el PDF escaneado" }
+            Write-Output "PDF escaneado leído con OCR dentro del programa"
+          }
+          if (Select-String -Path "$HOME\Documents\pdfkb\registro.txt" -Pattern "No pude revisar las letras" -Quiet -ErrorAction SilentlyContinue) {
+            throw "La lectura por posición falló dentro del programa construido"
+          }
+
+      - name: Medir qué pesa cada parte
+        shell: pwsh
+        run: |
+          $root = "dist/${{ matrix.flavor }}/pdfkb/_internal"
+          $sizes = Get-ChildItem $root | ForEach-Object {
+            $mb = (Get-ChildItem $_.FullName -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum / 1MB
+            [pscustomobject]@{ Parte = $_.Name; MB = [math]::Round($mb, 1) }
+          }
+          $sizes | Sort-Object MB -Descending | Select-Object -First 25 | Format-Table -AutoSize
+          $total = (Get-ChildItem "dist/${{ matrix.flavor }}/pdfkb" -Recurse -File | Measure-Object Length -Sum).Sum / 1MB
+          Write-Output ("Carpeta completa: {0:N0} MB" -f $total)
+          $formulas = @("pix2tex", "x_transformers", "entmax", "timm", "einops", "munch", "albumentations", "albucore")
+          $pix = ($sizes | Where-Object { $formulas -contains $_.Parte } | Measure-Object MB -Sum).Sum
+          Write-Output ("pix2tex y sus ayudantes: {0:N1} MB" -f $pix)
 
       - name: Comprimir
         shell: pwsh
@@ -94,16 +145,16 @@ jobs:
           7z a -tzip -mx=5 $zip ./dist/${{ matrix.flavor }}/pdfkb
           Get-Item $zip | Select-Object Name, @{n="MB";e={[math]::Round($_.Length/1MB)}}
 
-      - name: Publicar en la release "programa-windows"
+      - name: Publicar en la release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload programa-windows "pdfkb-${{ matrix.flavor }}-windows.zip" --clobber
+        run: gh release upload "$env:RELEASE_TAG" "pdfkb-${{ matrix.flavor }}-windows.zip" --clobber
 
       # Formulas to LaTeX take minutes per formula on CPU. Measured last, on one
       # page, and never blocks publishing the program.
       - name: Medir fórmulas a LaTeX (lento, no bloquea)
-        if: matrix.flavor == 'completo'
+        if: matrix.flavor == 'completo' && env.RELEASE_TAG == 'programa-windows'
         continue-on-error: true
         timeout-minutes: 25
         shell: pwsh

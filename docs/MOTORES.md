@@ -49,7 +49,7 @@ Un plugin externo también puede llamar `pdfkb.engines.register_engine(...)` ant
 
 ## Detalles de cada motor
 
-- **Docling**: convierte por tandas de páginas (`batch_size`) para no llenar la RAM. Con OCR usa EasyOCR en español e inglés; si EasyOCR no está, RapidOCR. Al final dice cuántos párrafos, títulos, fórmulas, tablas y figuras encontró.
+- **Docling**: convierte por tandas de páginas (`batch_size`) para no llenar la RAM. Con OCR usa EasyOCR en español e inglés; si EasyOCR no está (solo instalando desde el código sin él), RapidOCR. El programa armado no trae RapidOCR ([decisión 0024](decisions/0024-programa-mas-liviano.md)). Al final dice cuántos párrafos, títulos, fórmulas, tablas y figuras encontró.
 - **MarkItDown**: entrega todo el PDF como un solo texto sin páginas, por eso se convierte página por página (`page_markdown`). No marca títulos: `looks_like_heading` convierte en título las líneas cortas numeradas (`Capítulo 3 …`, `3.2 …`).
 - **Básico**: pdfplumber; títulos por tamaño de letra, tablas solo con bordes, recorta figuras a 150 dpi.
 - **Marker**: Markdown paginado (`{N}-----`), lo lee `markdown_parser`.

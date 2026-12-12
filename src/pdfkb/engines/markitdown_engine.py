@@ -12,7 +12,9 @@ Install with:  pip install -e ".[markitdown]"
 from __future__ import annotations
 
 import re
+import sys
 import tempfile
+import types
 from pathlib import Path
 from typing import Callable, Optional
 
@@ -80,16 +82,47 @@ def split_lines_into_paragraphs(markdown: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", "\n".join(out))
 
 
-def page_markdown(converter, pdf, page_index: int, work_dir: Path) -> str:
+def _without_file_type_guesser() -> None:
+    """Let ``import markitdown`` work when magika is not bundled.
+
+    MarkItDown imports magika (and with it onnxruntime, ~46 MB) to guess what kind
+    of file it gets. pdfkb always hands it a PDF and calls the PDF reader directly,
+    so the small program leaves magika out and this stand-in fills its place.
+    """
+    try:
+        import magika  # noqa: F401
+    except ImportError:
+        stand_in = types.ModuleType("magika")
+
+        class Magika:  # only built by MarkItDown(), which pdfkb never creates
+            def __init__(self, *args, **kwargs):
+                raise RuntimeError("magika no está incluido; pdfkb usa el lector de PDF de MarkItDown directamente")
+
+        stand_in.Magika = Magika
+        sys.modules["magika"] = stand_in
+
+
+def pdf_reader():
+    """MarkItDown's PDF reader and the description it needs for each file."""
+    _without_file_type_guesser()
+    from markitdown import StreamInfo
+    from markitdown.converters import PdfConverter
+
+    return PdfConverter(), StreamInfo(mimetype="application/pdf", extension=".pdf")
+
+
+def page_markdown(reader, pdf, page_index: int, work_dir: Path) -> str:
     import pypdfium2 as pdfium
 
+    converter, stream_info = reader
     single = pdfium.PdfDocument.new()
     single.import_pages(pdf, [page_index])
     page_path = work_dir / f"pagina_{page_index + 1:05d}.pdf"
     single.save(str(page_path))
     single.close()
     try:
-        return converter.convert(str(page_path)).text_content or ""
+        with page_path.open("rb") as stream:
+            return converter.convert(stream, stream_info).markdown or ""
     finally:
         page_path.unlink(missing_ok=True)
 
@@ -101,12 +134,11 @@ def convert_with_markitdown(
     **_unused,
 ) -> list[Block]:
     try:
-        from markitdown import MarkItDown
+        reader = pdf_reader()
     except ImportError as error:
         raise RuntimeError('MarkItDown no está instalado. Instálalo con:  pip install -e ".[markitdown]"') from error
     import pypdfium2 as pdfium
 
-    converter = MarkItDown(enable_plugins=False)
     pdf = pdfium.PdfDocument(str(pdf_path))
     try:
         total = len(pdf)
@@ -117,7 +149,7 @@ def convert_with_markitdown(
             for page_number in range(first, last + 1):
                 if on_progress and (page_number - first) % 25 == 0:
                     on_progress(f"MarkItDown: página {page_number} de {last}")
-                markdown = page_markdown(converter, pdf, page_number - 1, Path(work))
+                markdown = page_markdown(reader, pdf, page_number - 1, Path(work))
                 blocks += markdown_to_blocks(split_lines_into_paragraphs(markdown), first_page=page_number)
     finally:
         pdf.close()
