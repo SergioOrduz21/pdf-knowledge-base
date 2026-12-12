@@ -50,6 +50,20 @@ Sale en `dist/<versión>/pdfkb/pdfkb.exe`. Si el completo falla con "No such fil
 
 Si la lanzas desde otra rama, sube los zips a un release aparte llamado `prueba-<rama>`, así una prueba nunca reemplaza el programa de `main`.
 
+## Ramas, PRs y versiones
+
+Ver [decisión 0025](decisions/0025-ramas-por-lote-y-pr-a-main.md).
+
+- `main` es lo que funciona. Cada lote de arreglos va en una rama corta `lote-<tema>`.
+- Al terminar el lote se abre un PR a `main`. Se fusiona cuando el lote pasa la prueba
+  con el libro real.
+- Para probar un lote desde el código: `git switch lote-<tema>` y luego `abrir.bat`.
+  Después de fusionar: `git switch main`. `abrir.bat` trae los cambios de la rama en la
+  que esté la carpeta.
+- Una versión es la etiqueta `vX.Y.Z` sobre `main` (`git tag -a v0.3.0 -m "..."` y
+  `git push origin v0.3.0`), solo cuando se juntaron varios PR y vale la pena un .exe
+  nuevo. La etiqueta arma y publica el programa en la release `programa-windows`.
+
 ## Al terminar un cambio
 
 - `pytest -q` en verde.

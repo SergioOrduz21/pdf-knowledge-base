@@ -28,6 +28,7 @@ Cada decisión importante del proyecto está en un archivo corto: contexto, deci
 | [0022](0022-formulas-con-pix2tex.md) | Fórmulas a LaTeX con pix2tex, solo las numeradas por defecto | 2026-12-12 | aceptada |
 | [0023](0023-leer-texto-por-posicion.md) | Leer por posición el texto que el PDF dibuja al revés | 2026-12-12 | aceptada |
 | [0024](0024-programa-mas-liviano.md) | Programa más liviano: fuera lo que pdfkb nunca carga | 2026-12-12 | aceptada |
+| [0025](0025-ramas-por-lote-y-pr-a-main.md) | Una rama corta por lote y un PR a main | 2026-12-12 | aceptada |
 
 ## Cómo agregar una decisión
 
