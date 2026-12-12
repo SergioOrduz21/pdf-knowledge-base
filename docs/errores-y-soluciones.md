@@ -56,6 +56,7 @@ Cada entrada dice: fecha, lo que se vio, la causa, la solución y dónde quedó
 - **Causa:** el programa no le decía a Windows que sabe dibujarse a la resolución real de la pantalla. Con la pantalla al 125 % o 150 %, Windows dibuja la ventana pequeña y luego la estira como una imagen.
 - **Solución:** antes de abrir la ventana, el programa le avisa a Windows que se dibuja a la escala de la pantalla principal (`SetProcessDpiAwareness`). Tk ajusta solo el tamaño de las letras, y el ancho preferido de la ventana se multiplica por la escala.
 - **Dónde:** `src/pdfkb/ui/screen.py` (`make_sharp`), llamado en `main` de `src/pdfkb/ui/tk_app.py`.
+- **Confirmado:** 12 de diciembre de 2026, Sergio lo probó en su PC desde la rama lote-libro-completo: el selector de archivos ya se ve nítido.
 
 ### En la tabla AASHTO, A-4 y A-5 quedaban en la misma celda
 
