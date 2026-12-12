@@ -1,0 +1,28 @@
+# Cambios por versión
+
+La más nueva arriba. Las versiones que terminan en `.0` tienen programa para Windows; las
+demás son puntos de control en `main` (ver [decisión 0025](decisions/0025-ramas-por-lote-y-pr-a-main.md)).
+
+## 0.2.1 (12 de diciembre de 2026)
+
+Arreglos de las pruebas con las páginas 1 a 100 de Braja. Sin programa nuevo: se prueba
+desde el código con `abrir.bat`.
+
+- Las letras de la página se leen una por una con su caja; ya no quedan cifras ni rangos al
+  revés (0.9–1.4, 30–50, masas retenidas).
+- Solo cuentan como número de ecuación los que van sueltos entre paréntesis y son del
+  capítulo en que están.
+- pix2tex: si devuelve relleno, la fórmula queda sin LaTeX y marcada para revisar.
+- Las páginas cortas del índice ya no salen como capítulos.
+- Tabla 2.4: el valor de la Hornblenda vuelve a su fila.
+- Tabla AASHTO: las filas con palabras al revés repartidas entre celdas se arman de nuevo
+  desde la página (falta confirmarlo con el libro real).
+- Hoja de ruta hacia la 1.0 y flujo de ramas, PRs y versiones.
+
+## 0.2.0 (12 de diciembre de 2026)
+
+- Programa más liviano: completo 338 MB, básico 47 MB.
+- pix2tex dentro del programa: pasa a LaTeX solo las ecuaciones numeradas.
+- Texto dibujado al revés se lee por la posición de las letras; filas pegadas se parten.
+- La ventana abre dentro de la pantalla y el menú de Motor cambia sin trabarse.
+- El programa armado se prueba también con un PDF escaneado.

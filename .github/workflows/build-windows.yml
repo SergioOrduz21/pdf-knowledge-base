@@ -2,13 +2,14 @@
 # Started from any other branch, it publishes to a separate test release named
 # "prueba-<branch>", so a test build never replaces the program on main.
 # Runs only when started by hand (Actions > Construir programa Windows > Run workflow)
-# or when a tag like v0.2.0 is pushed, to save the free Actions minutes.
+# or when a version tag ending in .0 is pushed (v0.3.0, v1.0.0), to save the free Actions
+# minutes. Patch tags (v0.2.1, v0.2.2) only mark a merged batch and build nothing.
 name: Construir programa Windows
 
 on:
   workflow_dispatch:
   push:
-    tags: ["v*"]
+    tags: ["v*.*.0"]
 
 permissions:
   contents: write

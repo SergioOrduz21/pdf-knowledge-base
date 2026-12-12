@@ -151,3 +151,13 @@ def test_latex_formulas_are_off_unless_asked():
     parser = cli.build_parser()
     assert parser.parse_args(["convert", "x.pdf", "--title", "T"]).latex is False
     assert parser.parse_args(["convert", "x.pdf", "--title", "T", "--latex"]).latex is True
+
+
+def test_version_is_the_same_in_the_package_and_in_pyproject():
+    import re
+    from pathlib import Path
+
+    import pdfkb
+
+    pyproject = (Path(__file__).parent.parent / "pyproject.toml").read_text(encoding="utf-8")
+    assert re.search(r'^version = "([^"]+)"', pyproject, re.MULTILINE).group(1) == pdfkb.__version__

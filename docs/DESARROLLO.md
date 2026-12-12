@@ -41,7 +41,7 @@ Sale en `dist/<versión>/pdfkb/pdfkb.exe`. Si el completo falla con "No such fil
 
 ## GitHub Actions
 
-`.github/workflows/build-windows.yml` corre en Windows al lanzar la acción a mano o al crear una etiqueta `v*`:
+`.github/workflows/build-windows.yml` corre en Windows al lanzar la acción a mano o al subir una etiqueta que termina en `.0` (`v0.3.0`, `v1.0.0`); las etiquetas de parche (`v0.2.1`) no lo lanzan:
 
 1. Pruebas.
 2. Docling de verdad, sin LaTeX, con los dos PDFs de ejemplo (imprime los resultados en el registro y los guarda como artefacto). Máximo 30 minutos.
@@ -60,9 +60,18 @@ Ver [decisión 0025](decisions/0025-ramas-por-lote-y-pr-a-main.md).
 - Para probar un lote desde el código: `git switch lote-<tema>` y luego `abrir.bat`.
   Después de fusionar: `git switch main`. `abrir.bat` trae los cambios de la rama en la
   que esté la carpeta.
-- Una versión es la etiqueta `vX.Y.Z` sobre `main` (`git tag -a v0.3.0 -m "..."` y
-  `git push origin v0.3.0`), solo cuando se juntaron varios PR y vale la pena un .exe
-  nuevo. La etiqueta arma y publica el programa en la release `programa-windows`.
+- Cada PR sube el último número de la versión (`0.2.1`, `0.2.2`…) en `pyproject.toml` y
+  `src/pdfkb/__init__.py`, y anota lo que entra en [CAMBIOS.md](CAMBIOS.md).
+- Después de fusionar, se etiqueta ese punto en `main`:
+  ```powershell
+  git switch main
+  git pull
+  git tag -a v0.2.1 -m "Lote: lo que entró"
+  git push origin v0.2.1
+  ```
+- Para sacar un .exe nuevo, sube el número del medio (`0.3.0`) y etiqueta igual. Solo las
+  etiquetas que terminan en `.0` arman y publican el programa en la release
+  `programa-windows`; las demás solo marcan el punto.
 
 ## Al terminar un cambio
 
