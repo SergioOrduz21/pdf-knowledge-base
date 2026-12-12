@@ -328,6 +328,8 @@ Ver [`docs/RESULTADOS_PRUEBA.md`](docs/RESULTADOS_PRUEBA.md) para lo que se prob
 
 ## Para desarrolladores (o una IA) que quieran meterle mano
 
+Si estás aprendiendo y quieres leer el código por partes, empieza por [`docs/guia-de-lectura.md`](docs/guia-de-lectura.md): sigue el clic en «Convertir» hasta el `book.md`, explica qué hace cada archivo y trae ejercicios para practicar.
+
 Empieza por [`docs/INDEX.md`](docs/INDEX.md): es un índice que dice qué archivo hace qué, sin tener que leer todo. Ahí están la arquitectura, las convenciones de nombres, cómo agregar un motor y la frontera entre la ventana y la lógica.
 
 La ventana está hecha con **Tkinter** y solo llama a `pdfkb.api`. Si algún día quieres otra ventana (otra librería o una página web), se cambia solo la parte gráfica; la lógica queda igual.

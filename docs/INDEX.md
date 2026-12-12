@@ -9,6 +9,7 @@ Empieza aquí. Cada fila te manda al archivo exacto; no hace falta leer todo.
 | [ARQUITECTURA.md](ARQUITECTURA.md) | Capas, flujo PDF → bloques → notas, qué hace cada módulo | Vas a tocar código por primera vez |
 | [INTERFAZ_Y_API.md](INTERFAZ_Y_API.md) | La frontera entre la ventana y la lógica; funciones de `pdfkb.api` | Vas a cambiar la ventana o hacer otra interfaz |
 | [MOTORES.md](MOTORES.md) | Cómo funciona el registro de motores y cómo agregar uno | Quieres otro motor de conversión |
+| [guia-de-lectura.md](guia-de-lectura.md) | El camino de «Convertir» paso a paso, mapa de archivos, conceptos de Python y ejercicios | Estás aprendiendo y quieres entender el código por partes |
 | [CONVENCIONES.md](CONVENCIONES.md) | Nombres, prefijos, idiomas, estilo | Vas a crear un archivo, función o campo |
 | [SALIDA.md](SALIDA.md) | Archivos que se generan y sus campos | Una app va a leer la base de conocimiento |
 | [DESARROLLO.md](DESARROLLO.md) | Instalar, pruebas, construir el .exe, GitHub Actions | Vas a probar, compilar o publicar |
