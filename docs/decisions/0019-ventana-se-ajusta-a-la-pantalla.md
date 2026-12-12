@@ -20,3 +20,17 @@ El formulario no cabe en pantallas pequeñas, así que lo único que funciona en
 - Solo achicar el tamaño fijo: en 150 % seguiría sin caber.
 - Pestañas o dividir el formulario: más clics y más código para algo que cabe con desplazamiento.
 - Quitar el registro: es donde sale el detalle de los errores, y aun sin él el formulario no cabe.
+
+## Actualización (12 de diciembre de 2026)
+
+En la pantalla de Sergio (1920x1080, barra de tareas arriba) la ventana abría con la
+barra de título debajo de la barra de tareas y no se podía arrastrar. Ahora:
+
+- El área libre se pide a Windows (`GetMonitorInfoW`, `rcWork`) en vez de suponer la
+  barra de tareas abajo, y la ventana se centra en esa área con el marco completo dentro.
+- Cuando Windows ya dibujó la ventana se mide la barra de título real y, si algo queda
+  fuera, se vuelve a ubicar.
+- Al cerrar se guarda el tamaño y la posición en `Documents\pdfkb\ventana.txt`; se usan
+  la próxima vez solo si la ventana entera cabe en el área libre.
+- Revisar el PDF (páginas, si es escaneado) se hace una vez por archivo y en segundo
+  plano: antes se releía todo el libro en cada cambio de motor y la ventana se trababa.

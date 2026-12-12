@@ -23,7 +23,7 @@ from . import __version__
 from .chunker import DEFAULT_MAX_CHARS
 from .engines import ENGINES, get_engine_info
 from .notes import DEFAULT_MAX_LINES, MIN_MAX_LINES
-from .runtime import default_kb_dir, fix_missing_console, prepare_frozen_process
+from .runtime import APP_HOME, default_kb_dir, fix_missing_console, prepare_frozen_process
 
 ProgressCallback = Callable[[str], None]
 FormValue = Union[str, int, None]
@@ -32,6 +32,7 @@ OCR_MODES = {"auto": "Automático", "on": "Siempre", "off": "Nunca"}
 DEFAULT_ENGINE = "docling"
 
 __all__ = [
+    "APP_HOME",
     "DEFAULT_ENGINE",
     "DEFAULT_MAX_CHARS",
     "DEFAULT_MAX_LINES",

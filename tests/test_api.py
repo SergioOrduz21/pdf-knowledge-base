@@ -42,7 +42,8 @@ def pdfkb_imports(path: Path) -> set[str]:
 
 @pytest.mark.parametrize("path", INTERFACE_FILES, ids=lambda path: path.name)
 def test_interfaces_only_import_the_api(path):
-    assert pdfkb_imports(path) <= {"api"}, f"{path.name} must only import pdfkb.api"
+    # Helpers of the interface itself (pdfkb.ui.screen) are part of the interface.
+    assert pdfkb_imports(path) <= {"api", "ui"}, f"{path.name} must only import pdfkb.api"
 
 
 def test_engines_are_listed_from_the_registry():

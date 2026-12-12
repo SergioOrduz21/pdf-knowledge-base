@@ -24,6 +24,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from pdfkb import api
+from pdfkb.ui import screen
 
 APP_TITLE = f"pdfkb {api.__version__} · PDF a base de conocimiento"
 
@@ -33,8 +34,10 @@ APP_TITLE = f"pdfkb {api.__version__} · PDF a base de conocimiento"
 # form scrolls when it does not fit.
 PREFERRED_WIDTH = 760
 MIN_HEIGHT = 360
-SCREEN_MARGIN_X = 40
-SCREEN_MARGIN_Y = 100  # room for the taskbar and the title bar
+# Title bar and borders at 100 % scaling, used until Windows can measure them.
+FRAME_TOP = 40
+FRAME_SIDE = 8
+WINDOW_FILE = api.APP_HOME / "ventana.txt"  # where the window was the last time
 LOG_LINES = 6  # the log starts small and grows when the window is taller
 
 
@@ -61,6 +64,7 @@ class App:
     def __init__(self, root: tk.Tk):
         self.root = root
         self.messages: queue.Queue = queue.Queue()
+        self.pdf_summaries: dict = {}  # path -> summary, "reading" or the error
         self.worker: threading.Thread | None = None
         self.last_book_dir: Path | None = None
         self.book_id_touched = False
@@ -174,7 +178,7 @@ class App:
         self.convert_button.pack(side="left", padx=(0, 6))
         self.open_button = ttk.Button(buttons, text="Abrir resultado", command=self.open_result, state="disabled")
         self.open_button.pack(side="left", padx=6)
-        ttk.Button(buttons, text="Salir", command=self.root.destroy).pack(side="right")
+        ttk.Button(buttons, text="Salir", command=self.close).pack(side="right")
 
         log_frame = ttk.LabelFrame(main, text=" Registro ", padding=4)
         log_frame.grid(row=4, column=0, sticky="nsew", pady=(6, 0))
@@ -234,22 +238,78 @@ class App:
             self.canvas.yview_scroll(3, "units")
 
     def fit_to_screen(self) -> None:
-        """Open at the size of the form, but never bigger than the screen."""
+        """Open where the user left it, or centred at the size of the form.
+
+        Either way the whole window, title bar included, stays inside the part of
+        the screen the taskbar leaves free, wherever the taskbar is.
+        """
         self.root.update_idletasks()
-        screen_w, screen_h = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
+        scale = self.root.winfo_fpixels("1i") / 96
+        self.frame_top, self.frame_side = round(FRAME_TOP * scale), round(FRAME_SIDE * scale)
         # The canvas asks for a fixed size, so count the form inside it instead.
         around_h = self.root.winfo_reqheight() - self.canvas.winfo_reqheight()
-        wanted_w = max(PREFERRED_WIDTH, self.form.winfo_reqwidth() + self.form_scroll.winfo_reqwidth())
-        wanted_h = self.form.winfo_reqheight() + around_h
-        width = min(wanted_w, screen_w - SCREEN_MARGIN_X)
-        height = min(wanted_h, screen_h - SCREEN_MARGIN_Y)
-        x = max(0, (screen_w - width) // 2)
-        y = max(0, min(40, screen_h - SCREEN_MARGIN_Y - height))
+        form_w = self.form.winfo_reqwidth() + self.form_scroll.winfo_reqwidth()
+        self.wanted = (max(PREFERRED_WIDTH, form_w), self.form.winfo_reqheight() + around_h)
         # Narrower than the form would cut labels off, so that is the minimum width
         # (unless the screen itself is narrower). Height can shrink: the form scrolls.
-        min_w = min(self.form.winfo_reqwidth() + self.form_scroll.winfo_reqwidth(), width)
-        self.root.minsize(min_w, min(MIN_HEIGHT, height))
+        self.min_w = form_w
+        self.normal_geometry = ""
+
+        saved = screen.read_saved(WINDOW_FILE)
+        if saved:
+            state, (w, h, x, y) = saved
+            area = self.work_area(x + w // 2, y + h // 2)
+            if screen.fits((w, h, x, y), area, self.frame_top, self.frame_side, min(self.min_w, area.width), MIN_HEIGHT):
+                self.set_geometry(w, h, x, y, area)
+                if state == "zoomed":
+                    self.root.state("zoomed")
+                self.watch_window()
+                return
+        self.place_centred(*self.root.winfo_pointerxy())
+        self.watch_window()
+
+    def work_area(self, x: int, y: int) -> screen.Area:
+        return screen.work_area(x, y, self.root.winfo_screenwidth(), self.root.winfo_screenheight())
+
+    def place_centred(self, x: int, y: int) -> None:
+        area = self.work_area(x, y)
+        width, height, left, top = screen.place(*self.wanted, self.min_w, area, self.frame_top, self.frame_side)
+        self.set_geometry(width, height, left, top, area)
+
+    def set_geometry(self, width: int, height: int, x: int, y: int, area: screen.Area) -> None:
+        self.root.minsize(min(self.min_w, width), min(MIN_HEIGHT, height))
         self.root.geometry(f"{width}x{height}+{x}+{y}")
+
+    def watch_window(self) -> None:
+        self.root.protocol("WM_DELETE_WINDOW", self.close)
+        self.root.bind("<Configure>", self.remember_normal_size, add="+")
+        self.root.after(300, self.check_frame)
+
+    def check_frame(self) -> None:
+        """Once Windows has drawn the window, measure the real title bar and move it in if needed."""
+        if not self.root.winfo_ismapped() or self.root.state() != "normal":
+            return
+        top = self.root.winfo_rooty() - self.root.winfo_y()
+        side = self.root.winfo_rootx() - self.root.winfo_x()
+        if top <= 0 or side < 0:
+            return
+        self.frame_top, self.frame_side = top, side
+        w, h = self.root.winfo_width(), self.root.winfo_height()
+        x, y = self.root.winfo_x(), self.root.winfo_y()
+        area = self.work_area(x + w // 2, y + top + h // 2)
+        if not screen.fits((w, h, x, y), area, top, side, min(self.min_w, w), min(MIN_HEIGHT, h)):
+            self.place_centred(x + w // 2, y + top + h // 2)
+
+    def remember_normal_size(self, event) -> None:
+        if event.widget is self.root and self.root.state() == "normal":
+            self.normal_geometry = self.root.geometry()
+
+    def close(self) -> None:
+        state = "zoomed" if self.root.state() == "zoomed" else "normal"
+        geometry = self.normal_geometry or self.root.geometry()
+        if self.root.state() in ("normal", "zoomed"):
+            screen.save(WINDOW_FILE, state, geometry)
+        self.root.destroy()
 
     def add_field(self, parent, row, column, label, variable, span=1) -> ttk.Entry:
         ttk.Label(parent, text=label).grid(row=row, column=column, sticky="w", padx=6, pady=3)
@@ -272,19 +332,44 @@ class App:
         path = filedialog.askopenfilename(title="Elige el PDF", filetypes=[("PDF", "*.pdf"), ("Todos", "*.*")])
         if not path:
             return
+        if self.pdf_summaries.get(path) != "reading":
+            self.pdf_summaries.pop(path, None)  # picked again: it may have changed
         self.pdf_path.set(path)
         if not self.title_var.get().strip():
             self.title_var.set(Path(path).stem)
         self.describe_pdf()
 
     def describe_pdf(self, *_args) -> None:
+        """Say how many pages the PDF has and whether it is scanned.
+
+        Reading a long book takes seconds, so it runs once per file and away from
+        the window; changing the engine only rewrites the line.
+        """
         path = self.pdf_path.get().strip()
         if not path:
             return
+        known = self.pdf_summaries.get(path)
+        if known is None:
+            self.pdf_summaries[path] = "reading"
+            self.pdf_info.set("Revisando el PDF...")
+            threading.Thread(target=self.inspect_in_background, args=(path,), daemon=True).start()
+        elif known != "reading":
+            self.show_pdf_summary(path)
+
+    def inspect_in_background(self, path: str) -> None:
         try:
             summary = api.inspect_pdf_file(path)
         except ValueError as error:
-            self.pdf_info.set(str(error))
+            summary = error
+        self.messages.put(("pdf", (path, summary)))
+
+    def show_pdf_summary(self, path: str) -> None:
+        if path != self.pdf_path.get().strip():
+            return  # the user picked another file meanwhile
+        summary = self.pdf_summaries[path]
+        if isinstance(summary, ValueError):
+            del self.pdf_summaries[path]  # try again next time, the file may be fixed
+            self.pdf_info.set(str(summary))
             return
         warning = summary.warning_for_engine(self.engine_key())
         self.pdf_info.set(summary.message + (f" · {warning}" if warning else ""))
@@ -353,6 +438,10 @@ class App:
                 kind, payload = self.messages.get_nowait()
                 if kind == "log":
                     self.write_log(payload)
+                elif kind == "pdf":
+                    path, summary = payload
+                    self.pdf_summaries[path] = summary
+                    self.show_pdf_summary(path)
                 elif kind == "done":
                     self.finish(True)
                     self.last_book_dir = payload.book_dir
