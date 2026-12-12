@@ -15,6 +15,7 @@ Empieza aquí. Cada fila te manda al archivo exacto; no hace falta leer todo.
 | [decisions/README.md](decisions/README.md) | Registro de decisiones: qué se decidió, por qué y qué se descartó | Vas a cambiar algo de fondo o no entiendes por qué algo está así |
 | [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) | Licencia de cada dependencia y si permite vender cerrado | Vas a agregar una biblioteca o un motor |
 | [RESULTADOS_PRUEBA.md](RESULTADOS_PRUEBA.md) | Qué se probó y cómo salió | Quieres saber qué está verificado |
+| [peso-de-la-app.md](peso-de-la-app.md) | Qué se usa de cada librería, cuánto pesa y qué se podría quitar | Quieres bajar el tamaño del programa |
 | [errores-y-soluciones.md](errores-y-soluciones.md) | Errores que han salido usando pdfkb, su causa y cómo se resolvieron | Algo falla y quieres ver si ya pasó antes |
 | [../README.md](../README.md) | Manual de uso para el usuario final | Quieres saber cómo se usa |
 
