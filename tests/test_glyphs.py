@@ -110,7 +110,8 @@ def test_docling_table_cell_is_fixed_from_the_pdf(tmp_path):
         glyphs.close()
     table = docling_document_to_blocks(document, reordered_tables=reordered)[0]
     assert table.table_rows == [["Tamiz"], ["4.750"]]
-    assert NOTE_REORDERED in table.extra["review_notes"]
+    assert NOTE_REORDERED in table.extra["fixed_notes"]
+    assert "review_notes" not in table.extra  # the numbers are right now, nothing to review
 
 
 def test_glued_rows_are_split_by_line_height():

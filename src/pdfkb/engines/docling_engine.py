@@ -195,7 +195,9 @@ def ocr_backend() -> str:
 
 # ---------- text the PDF draws from right to left ----------
 
-NOTE_REORDERED = "Algunas cifras venían al revés en el PDF; las ordené por su posición en la página. Compáralas con el PDF."
+# Not a warning: the numbers were put back in order from the page. Comparing whole books with
+# their PDF showed them right, so it is kept as a fix made, not as a reason to review the table.
+NOTE_REORDERED = "Algunas cifras venían al revés en el PDF; las ordené por su posición en la página."
 REORDERED_LABELS = {"text", "section_header", "caption", "list_item", "formula", "footnote"}
 
 
@@ -637,7 +639,7 @@ def docling_document_to_blocks(
                     f"cuadrícula de {notice['rows']}x{notice['columns']}: puede faltar un valor o estar en otra celda."
                 ]
             if getattr(item, "self_ref", None) in (reordered_tables or set()):
-                table.extra.setdefault("review_notes", []).append(NOTE_REORDERED)
+                table.extra.setdefault("fixed_notes", []).append(NOTE_REORDERED)
             if getattr(item, "self_ref", None) in (rebuilt_tables or set()):
                 table.extra.setdefault("review_notes", []).append(NOTE_REBUILT_ROWS)
             elif getattr(item, "self_ref", None) in (split_rows or {}):

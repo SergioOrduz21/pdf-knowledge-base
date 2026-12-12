@@ -278,6 +278,8 @@ def write_table_review(path: Path, table_records: list[dict], book_title: str) -
             lines.append(f"{record['rows']} filas x {record['columns']} columnas · `{record['csv_file']}`")
             for note in record.get("review_notes") or []:
                 lines.append(f"- {note}")
+            for note in record.get("fixed_notes") or []:
+                lines.append(f"- Arreglado: {note}")
             lines.append("")
     path.write_text("\n".join(lines), encoding="utf-8")
 

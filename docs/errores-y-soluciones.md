@@ -9,6 +9,14 @@ Cada entrada dice: fecha, lo que se vio, la causa, la solución y dónde quedó
 
 ---
 
+### 42 tablas pedían revisión solo porque se habían arreglado cifras al revés
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la corrida completa de Braja, 111 de 186 tablas salían con aviso. En 42 el único aviso era «Algunas cifras venían al revés en el PDF».
+- **Causa:** el aviso se ponía cada vez que el programa volvía a ordenar cifras por su posición en la página, aunque el arreglo hubiera salido bien. La revisión contra el PDF original encontró todas esas cifras en su página.
+- **Solución:** ese aviso pasa a `fixed_notes` (arreglos hechos) y ya no marca la tabla para revisar. En `tablas_revision.md` aparece como «Arreglado: …». Sergio eligió sacarlas de la lista.
+- **Dónde:** `src/pdfkb/engines/docling_engine.py` (`NOTE_REORDERED`), `extract.py`, `store.py`.
+
 ### Con el libro completo, los capítulos empezaban unas páginas tarde
 
 - **Fecha:** 12 de diciembre de 2026
