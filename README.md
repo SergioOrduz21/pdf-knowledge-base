@@ -150,7 +150,7 @@ pdfkb convert "C:\Libros\das-cimentaciones.pdf" `
   --page-offset 18
 ```
 
-- `--page-offset`: cuántas páginas del PDF van antes de la página **impresa** 1 (portada, índice, prólogo). Si la página 1 del libro es la página 19 del PDF, el offset es 18. Así las citas dicen la página del libro y no la del PDF.
+- `--page-offset`: cuántas páginas del PDF van antes de la página **impresa** 1 (portada, índice, prólogo). Normalmente no hace falta: el programa lo lee de los números de página de encabezados y pies, y las citas dicen las dos páginas, "p. 57 del PDF (impresa 36)". Úsalo solo si lo detecta mal. Si la página 1 del libro es la página 19 del PDF, el offset es 18.
 - `--max-lines 700`: máximo de líneas por nota .md (por defecto 500). Ver [Tamaño de las notas](#tamaño-de-las-notas).
 - `--latex`: pasa las fórmulas a LaTeX. Es **muy lento** (ver [Velocidad](#velocidad)), así que úsalo con `--pages` solo en el capítulo que necesites, por ejemplo `--pages 120-160 --latex`.
 - `--batch-size 20`: procesa de a 20 páginas. Bájalo si tu PC se queda sin memoria.
@@ -199,6 +199,7 @@ knowledge_base/
     chunks.jsonl                        fragmentos citables (para buscar y para tus apps)
     formulas.json                       cada fórmula: LaTeX, página, capítulo, sección
     formulas_revision.md                las mismas fórmulas, fáciles de revisar a ojo
+    tablas_revision.md                  las tablas, primero las que tienen aviso (celdas perdidas, texto girado)
     tables/t0001_p0045.csv              cada tabla en CSV
     tables/index.json                   página, capítulo y título de cada tabla
     tablas.xlsx                         todas las tablas en un Excel (una hoja cada una)
@@ -207,6 +208,8 @@ knowledge_base/
     metadata.json                       datos del libro y de la conversión
     blocks.jsonl                        datos crudos (para `rebuild`)
 ```
+
+**Notas y fragmentos no son lo mismo.** Las notas son los .md de `chapters/`, para leer en Obsidian. Los fragmentos son pedazos más cortos en `chunks.jsonl`, para buscar y citar. Por eso al terminar el programa da dos números distintos.
 
 En el Markdown, `<!-- página 45 -->` marca dónde empieza cada página del PDF. Obsidian no lo muestra, pero queda en el archivo.
 

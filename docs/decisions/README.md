@@ -23,6 +23,7 @@ Cada decisión importante del proyecto está en un archivo corto: contexto, deci
 | [0017](0017-idioma-codigo-y-textos.md) | Código en inglés, textos para el usuario en español | 2026-12-11 | aceptada |
 | [0018](0018-latex-opcional.md) | Fórmulas a LaTeX apagado por defecto | 2026-12-11 | aceptada |
 | [0019](0019-ventana-se-ajusta-a-la-pantalla.md) | La ventana se ajusta a la pantalla y el formulario se desplaza | 2026-12-12 | aceptada |
+| [0020](0020-arreglos-tras-la-primera-prueba-con-un-libro.md) | Arreglos tras la primera prueba con un libro real | 2026-12-12 | aceptada |
 
 ## Cómo agregar una decisión
 

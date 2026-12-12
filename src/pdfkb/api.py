@@ -126,7 +126,7 @@ def inspect_pdf_file(path: Union[str, Path]) -> PdfSummary:
     if report.needs_ocr:
         kind = "ESCANEADO: se leerá con OCR (más lento; revisa las fórmulas)"
     elif report.is_mixed:
-        kind = f"con texto, pero {len(report.empty_pages)} páginas sin texto irán por OCR"
+        kind = f"con texto, pero {len(report.scanned_pages)} páginas escaneadas irán por OCR"
     else:
         kind = "con texto seleccionable (no necesita OCR)"
     return PdfSummary(
@@ -181,7 +181,7 @@ class ConversionRequest:
     ocr: str = "auto"  # auto | on | off
     page_from: FormValue = ""  # "" = first page
     page_to: FormValue = ""  # "" = last page
-    page_offset: FormValue = 0  # PDF pages before printed page 1
+    page_offset: FormValue = ""  # PDF pages before printed page 1; "" = read from the page headers
     max_note_lines: FormValue = DEFAULT_MAX_LINES
     max_chunk_chars: FormValue = DEFAULT_MAX_CHARS
     with_latex: bool = False  # very slow on CPU (minutes per formula); off by default
@@ -212,7 +212,7 @@ class ConversionRequest:
             if last < first:
                 raise ValueError("La página final debe ser mayor o igual a la inicial.")
             page_range = (first, last)
-        offset = _whole_number(self.page_offset, "El número de páginas antes de la página 1") or 0
+        offset = _whole_number(self.page_offset, "El número de páginas antes de la página 1")  # None = detect
         max_lines = _whole_number(self.max_note_lines, "El máximo de líneas por nota", required=True)
         if max_lines < MIN_MAX_LINES:
             raise ValueError(f"El máximo de líneas por nota debe ser al menos {MIN_MAX_LINES}.")

@@ -6,7 +6,10 @@ and keeps them in the user's cache, so later runs work offline.
 
 from __future__ import annotations
 
+import contextvars
 import logging
+import re
+import warnings
 from collections import Counter
 from pathlib import Path
 from typing import Callable, Optional
@@ -17,6 +20,130 @@ log = logging.getLogger(__name__)
 
 # Labels that are repeated on every page and add noise to the book.
 SKIPPED_LABELS = {"page_header", "page_footer", "document_index"}
+
+# ---------- table warnings with their page ----------
+#
+# Docling's table model says "1 of 27 pdf cells matched neither a row nor a column
+# band of the 5x2 grid and were dropped from the table" without saying where.
+# While Docling reads the tables of a page, we remember the page and which table it
+# is, rewrite that line in Spanish with the page, and keep it so the table can be
+# flagged in tablas_revision.md.
+
+DROPPED_CELLS = re.compile(r"(\d+) of (\d+) pdf cells matched neither a row nor a column band of the (\d+)x(\d+) grid")
+_current_table: contextvars.ContextVar = contextvars.ContextVar("pdfkb_docling_table", default=None)
+_table_notices: list[dict] = []
+
+
+class TablePageFilter(logging.Filter):
+    """Rewrites Docling's dropped-cells warning with the page and table, and records it."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        match = DROPPED_CELLS.search(record.getMessage())
+        if not match:
+            return True
+        dropped, total, rows, columns = (int(value) for value in match.groups())
+        place = _current_table.get()
+        notice = {"dropped": dropped, "total": total, "rows": rows, "columns": columns}
+        if place:
+            notice.update(page=place["page"], table=place["table"], bbox=place["bbox"])
+            where = f"página {place['page']} del PDF, tabla {place['table']} de esa página"
+        else:
+            where = "página desconocida"
+        _table_notices.append(notice)
+        record.msg = (
+            f"Tabla en {where}: {dropped} de {total} textos no cupieron en la cuadrícula de "
+            f"{rows}x{columns} y quedaron fuera o en otra celda. Revísala en el PDF (está en tablas_revision.md)."
+        )
+        record.args = ()
+        return True
+
+
+def track_table_pages() -> None:
+    """Teach Docling's table model to tell us which page and table it is reading. Safe to call twice."""
+    try:
+        from docling.models.stages.table_structure.table_structure_model import TableStructureModel
+    except Exception:  # another Docling version: warnings just keep Docling's wording
+        return
+    if getattr(TableStructureModel.predict_tables, "_pdfkb_tracks_pages", False):
+        return
+    original = TableStructureModel.predict_tables
+
+    def predict_tables(self, conv_res, pages):
+        predictor = getattr(self, "tf_predictor", None)
+        if predictor is not None and not getattr(predictor, "_pdfkb_counts_tables", False):
+            predict = predictor.multi_table_predict
+            scale = getattr(self, "scale", 1) or 1
+
+            def multi_table_predict(page_input, table_bboxes, *args, **kwargs):
+                place = _current_table.get()
+                if place is not None:
+                    place["table"] += 1
+                    place["bbox"] = [value / scale for value in table_bboxes[0]] if table_bboxes else None
+                return predict(page_input, table_bboxes, *args, **kwargs)
+
+            predictor.multi_table_predict = multi_table_predict
+            predictor._pdfkb_counts_tables = True
+        results = []
+        for page in list(pages):
+            token = _current_table.set({"page": page.page_no, "table": 0, "bbox": None})
+            try:
+                results += list(original(self, conv_res, [page]))
+            finally:
+                _current_table.reset(token)
+        return results
+
+    predict_tables._pdfkb_tracks_pages = True
+    TableStructureModel.predict_tables = predict_tables
+    table_filter = TablePageFilter()
+    for name in ("MatchingPostProcessor", "docling_ibm_models"):
+        logging.getLogger(name).addFilter(table_filter)
+
+
+def table_notice_for(item, document, notices: list[dict]) -> Optional[dict]:
+    """The dropped-cells notice that belongs to this table item, matched by page and position."""
+    page = item_page(item)
+    same_page = [notice for notice in notices if notice.get("page") == page]
+    if not same_page:
+        return None
+    try:
+        box = item.prov[0].bbox.to_top_left_origin(document.pages[page].size.height)
+        best, best_overlap = None, 0.0
+        for notice in same_page:
+            if not notice.get("bbox"):
+                continue
+            left, top, right, bottom = notice["bbox"]
+            width = min(box.r, right) - max(box.l, left)
+            height = min(box.b, bottom) - max(box.t, top)
+            overlap = max(0.0, width) * max(0.0, height)
+            if overlap > best_overlap:
+                best, best_overlap = notice, overlap
+        if best is not None:
+            return best
+    except Exception:
+        pass
+    return same_page[0] if len(same_page) == 1 else None
+
+
+# ---------- quieter first run ----------
+
+QUIET_MESSAGES = ("HF_TOKEN", "hf_xet", "Xet Storage", "unauthenticated requests", "huggingface_hub[hf_xet]")
+
+
+class QuietDownloadFilter(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        message = record.getMessage()
+        return not any(text in message for text in QUIET_MESSAGES)
+
+
+def quiet_model_downloads() -> None:
+    """Hide Hugging Face's English warnings about tokens and hf_xet; pdfkb already says models download once."""
+    for text in QUIET_MESSAGES:
+        warnings.filterwarnings("ignore", message=f".*{re.escape(text)}.*")
+    quiet = QuietDownloadFilter()
+    for name in ("huggingface_hub", "huggingface_hub.utils._http", "huggingface_hub.file_download", "huggingface_hub.utils._auth"):
+        logging.getLogger(name).addFilter(quiet)
+    for handler in logging.getLogger().handlers:
+        handler.addFilter(quiet)
 
 
 def build_converter(
@@ -81,7 +208,7 @@ def picture_of(item, document):
         return None
 
 
-def docling_document_to_blocks(document) -> list[Block]:
+def docling_document_to_blocks(document, table_notices: Optional[list[dict]] = None) -> list[Block]:
     """Map a DoclingDocument to our flat list of blocks, in reading order."""
     blocks: list[Block] = []
     # Captions belong to their table or figure; collect them first so they are not repeated.
@@ -111,7 +238,14 @@ def docling_document_to_blocks(document) -> list[Block]:
             blocks.append(Block(FORMULA, original or text, page, latex=latex))
         elif label == "table":
             rows = table_rows(item)
-            blocks.append(Block(TABLE, "", page, table_rows=rows, caption=caption_of(item, document)))
+            table = Block(TABLE, "", page, table_rows=rows, caption=caption_of(item, document))
+            notice = table_notice_for(item, document, table_notices or [])
+            if notice:
+                table.extra["review_notes"] = [
+                    f"Docling no pudo ubicar {notice['dropped']} de {notice['total']} textos de esta tabla en su "
+                    f"cuadrícula de {notice['rows']}x{notice['columns']}: puede faltar un valor o estar en otra celda."
+                ]
+            blocks.append(table)
         elif label in ("picture", "chart"):
             blocks.append(Block(FIGURE, "", page, caption=caption_of(item, document), image=picture_of(item, document)))
         elif label == "list_item":
@@ -145,6 +279,8 @@ def convert_with_docling(
     total_pages = len(count_page_chars(pdf_path))
     first, last = page_range or (1, total_pages)
     last = min(last, total_pages)
+    quiet_model_downloads()
+    track_table_pages()
     converter = build_converter(use_ocr, force_full_page_ocr, with_latex, languages or ["es", "en"], threads)
 
     blocks: list[Block] = []
@@ -154,12 +290,13 @@ def convert_with_docling(
         end = min(start + batch_size - 1, last)
         if on_progress:
             on_progress(f"Docling: páginas {start}-{end} de {last}")
+        _table_notices.clear()
         result = converter.convert(str(pdf_path), page_range=(start, end), raises_on_error=False)
         if result.document is None:
             log.warning("Docling no pudo convertir las páginas %s-%s", start, end)
         else:
             found.update(str(getattr(item.label, "value", item.label)) for item, _depth in result.document.iterate_items())
-            blocks += docling_document_to_blocks(result.document)
+            blocks += docling_document_to_blocks(result.document, list(_table_notices))
         for error in getattr(result, "errors", []) or []:
             log.warning("Docling: %s", getattr(error, "error_message", error))
         start = end + 1

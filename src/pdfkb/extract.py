@@ -2,12 +2,32 @@
 
 from __future__ import annotations
 
+import re
 from typing import Optional
 
 from .blocks import FIGURE, FORMULA, TABLE, TEXT, Block
 from .structure import iterate_with_paths
 
 CONTEXT_CHARS = 300
+
+MATH_SIGNS = re.compile(r"[=<>≤≥±×÷√∑∫∂∆Δ^/+*]|\b(log|ln|sen|sin|cos|tan|exp)\b")
+WORD = re.compile(r"[^\W\d_]{3,}")
+# "D60 0.41 mm" or "Cu = 4.56": a symbol with a number, i.e. a result, not an equation.
+RESULT = re.compile(r"^\s*[^\W\d_][\w]{0,4}\s*=?\s*[-+]?\d+(?:[.,]\d+)?\s*[^\W\d_%]{0,4}\.?\s*%?\s*$")
+
+
+def formula_priority(text: str, latex: Optional[str]) -> tuple[str, Optional[str]]:
+    """("baja", reason) for "formulas" that are really prose or a single result, else ("normal", None)."""
+    if latex:
+        return "normal", None
+    raw = (text or "").strip()
+    if RESULT.match(raw):
+        return "baja", "parece un resultado numérico, no una ecuación"
+    tokens = raw.split()
+    words = WORD.findall(raw)
+    if tokens and not MATH_SIGNS.search(raw) and len(words) >= max(2, 0.6 * len(tokens)):
+        return "baja", "parece texto, no una ecuación"
+    return "normal", None
 
 
 def printed_page(page: int, page_offset: int) -> Optional[int]:
@@ -35,8 +55,18 @@ def label_ids(blocks: list[Block]) -> None:
             block.extra["figure_id"] = f"fig{figure_count:04d}"
 
 
-def extract_records(blocks: list[Block], book_id: str, page_offset: int = 0) -> tuple[list[dict], list[dict]]:
-    """Return (formulas, tables) as lists of dicts with source references."""
+def extract_records(
+    blocks: list[Block],
+    book_id: str,
+    page_offset: int = 0,
+    greek_pages: Optional[dict] = None,
+) -> tuple[list[dict], list[dict]]:
+    """Return (formulas, tables) as lists of dicts with source references.
+
+    ``greek_pages`` maps a PDF page to the Greek letters that page stores as Latin
+    ({"r": "ρ"}), from :func:`pdfkb.inspect_pdf.inspect_pdf`.
+    """
+    greek_pages = {int(page): letters for page, letters in (greek_pages or {}).items()}
     formulas: list[dict] = []
     tables: list[dict] = []
     previous_text = ""
@@ -49,6 +79,7 @@ def extract_records(blocks: list[Block], book_id: str, page_offset: int = 0) -> 
             "section": path.section,
         }
         if block.kind == FORMULA:
+            priority, reason = formula_priority(block.text, block.latex)
             formulas.append(
                 {
                     "id": block.extra["formula_id"],
@@ -58,6 +89,9 @@ def extract_records(blocks: list[Block], book_id: str, page_offset: int = 0) -> 
                     "context_before": previous_text[-CONTEXT_CHARS:],
                     "equation_number": block.extra.get("equation_number"),
                     "review_status": "pendiente",
+                    "priority": priority,
+                    "priority_reason": reason,
+                    "greek_letters": {} if block.latex else greek_pages.get(block.page, {}),
                     **source,
                 }
             )
@@ -71,7 +105,8 @@ def extract_records(blocks: list[Block], book_id: str, page_offset: int = 0) -> 
                     "columns": max((len(row) for row in rows), default=0),
                     "csv_file": f"tables/{block.extra['table_id']}_p{block.page:04d}.csv",
                     "context_before": previous_text[-CONTEXT_CHARS:],
-                    "review_status": "pendiente",
+                    "review_notes": list(block.extra.get("review_notes", [])),
+                    "review_status": "revisar" if block.extra.get("review_notes") else "pendiente",
                     **source,
                 }
             )

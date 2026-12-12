@@ -85,7 +85,7 @@ class App:
         self.ocr_var = tk.StringVar(value=api.OCR_MODES["auto"])
         self.page_from = tk.StringVar()
         self.page_to = tk.StringVar()
-        self.page_offset = tk.StringVar(value="0")
+        self.page_offset = tk.StringVar(value="")
         self.max_lines = tk.StringVar(value=str(api.DEFAULT_MAX_LINES))
         self.latex_var = tk.BooleanVar(value=False)
         self.kb_dir = tk.StringVar(value=str(api.default_kb_dir()))
@@ -150,6 +150,7 @@ class App:
         ttk.Label(options, text="(vacío = todo el libro)", foreground="#666").grid(row=2, column=5, sticky="w", **padding)
         ttk.Label(options, text="Páginas antes de la página 1 impresa:").grid(row=3, column=0, columnspan=2, sticky="w", **padding)
         ttk.Entry(options, textvariable=self.page_offset, width=7).grid(row=3, column=2, sticky="w", **padding)
+        ttk.Label(options, text="(vacío = lo detecta solo)", foreground="#666").grid(row=3, column=3, columnspan=3, sticky="w", **padding)
         ttk.Label(options, text="Máximo de líneas por nota .md:").grid(row=4, column=0, columnspan=2, sticky="w", **padding)
         ttk.Entry(options, textvariable=self.max_lines, width=7).grid(row=4, column=2, sticky="w", **padding)
         ttk.Label(options, text="(una sección más larga se parte en partes)", foreground="#666").grid(

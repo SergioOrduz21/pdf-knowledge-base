@@ -17,7 +17,8 @@ from .extract import extract_records, label_ids
 from .inspect_pdf import PdfReport, inspect_pdf
 from .notes import DEFAULT_MAX_LINES, clamp_max_lines
 from .store import file_sha256, save_book, slugify
-from .structure import assign_heading_levels
+from .structure import assign_heading_levels, fix_contents_and_chapters
+from .textfix import clean_blocks
 
 
 @dataclass
@@ -26,7 +27,7 @@ class ConvertOptions:
     ocr: str = "auto"  # auto | on | off
     with_latex: bool = False
     page_range: Optional[tuple[int, int]] = None
-    page_offset: int = 0
+    page_offset: Optional[int] = None  # None = read it from the page headers and footers
     max_chunk_chars: int = DEFAULT_MAX_CHARS
     max_note_lines: int = DEFAULT_MAX_LINES
     batch_size: int = 40
@@ -92,8 +93,10 @@ def attach_captions(blocks: list[Block]) -> list[Block]:
 
 
 def structure_blocks(blocks: list[Block], book_id: str, title: str) -> list[Block]:
+    blocks = clean_blocks(blocks)
     blocks = attach_captions(blocks)
     blocks = assign_heading_levels(blocks, document_title=title)
+    blocks = fix_contents_and_chapters(blocks)
     label_ids(blocks)
     return blocks
 
@@ -131,6 +134,17 @@ def convert_pdf(
     else:
         say("OCR: no hace falta, el PDF tiene texto.")
 
+    if options.page_offset is not None:
+        page_offset = options.page_offset
+    elif report.page_offset:
+        page_offset = report.page_offset
+        say(
+            f"Páginas: la página 1 impresa del libro es la {page_offset + 1} del PDF (leído de los encabezados). "
+            "Las notas dirán las dos."
+        )
+    else:
+        page_offset = 0
+
     book_id = book.book_id or slugify(book.title)
     started = time.time()
     convert = engine.load()
@@ -156,8 +170,9 @@ def convert_pdf(
         on_progress=say,
     )
     blocks = structure_blocks(blocks, book_id, book.title)
-    chunks = build_chunks(blocks, book_id, book.title, options.max_chunk_chars, options.page_offset)
-    formulas, tables = extract_records(blocks, book_id, options.page_offset)
+    chunks = build_chunks(blocks, book_id, book.title, options.max_chunk_chars, page_offset)
+    greek_pages = {str(page): letters for page, letters in report.greek_pages.items()}
+    formulas, tables = extract_records(blocks, book_id, page_offset, greek_pages)
 
     metadata = {
         "book_id": book_id,
@@ -169,7 +184,9 @@ def convert_pdf(
         "source_sha256": file_sha256(pdf_path),
         "pages": report.page_count,
         "page_range": list(options.page_range) if options.page_range else None,
-        "page_offset": options.page_offset,
+        "page_offset": page_offset,
+        "page_offset_detected": options.page_offset is None and bool(page_offset),
+        "greek_pages": greek_pages,
         "max_note_lines": clamp_max_lines(options.max_note_lines),
         "scanned": report.needs_ocr,
         "ocr_used": use_ocr,
@@ -180,13 +197,16 @@ def convert_pdf(
         "converted_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
     book_dir = save_book(
-        kb_dir, metadata, blocks, chunks, formulas, tables, options.page_offset, options.overwrite,
+        kb_dir, metadata, blocks, chunks, formulas, tables, page_offset, options.overwrite,
         max_note_lines=metadata["max_note_lines"],
     )
+    notes = sum(1 for _ in (book_dir / "chapters").rglob("*.md"))
+    flagged = sum(1 for table in tables if table.get("review_notes"))
     say(
-        f"Listo en {metadata['seconds']} s: {len(chunks)} fragmentos, {len(formulas)} fórmulas, "
-        f"{len(tables)} tablas, {count_figures(blocks)} figuras -> {book_dir}"
+        f"Listo en {metadata['seconds']} s: {notes} notas, {len(formulas)} fórmulas, "
+        f"{len(tables)} tablas ({flagged} con aviso), {count_figures(blocks)} figuras -> {book_dir}"
     )
+    say(f"Además, {len(chunks)} fragmentos para buscar (chunks.jsonl). Las notas son para leer; los fragmentos, para buscar y citar.")
     return book_dir
 
 
@@ -210,7 +230,7 @@ def rebuild_book(
     note_lines = metadata.get("max_note_lines") or DEFAULT_MAX_LINES
     blocks = structure_blocks(load_blocks(book_dir), metadata["book_id"], metadata["title"])
     chunks = build_chunks(blocks, metadata["book_id"], metadata["title"], max_chunk_chars, offset)
-    formulas, tables = extract_records(blocks, metadata["book_id"], offset)
+    formulas, tables = extract_records(blocks, metadata["book_id"], offset, metadata.get("greek_pages"))
     metadata.pop("counts", None)
     metadata["rebuilt_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     return save_book(book_dir.parent.parent, metadata, blocks, chunks, formulas, tables, offset, overwrite=True, keep_images=True,

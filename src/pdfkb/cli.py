@@ -144,7 +144,8 @@ def build_parser() -> argparse.ArgumentParser:
     convert_cmd.add_argument("--no-latex", action="store_true", help=argparse.SUPPRESS)  # old flag; LaTeX is off by default now
     convert_cmd.add_argument("--pages", type=parse_page_range, help="solo estas páginas del PDF, p. ej. 120-160")
     convert_cmd.add_argument(
-        "--page-offset", type=int, default=0, help="páginas del PDF antes de la página impresa 1 (para citar bien)"
+        "--page-offset", type=int, default=None,
+        help="páginas del PDF antes de la página impresa 1 (si no lo pones, se lee de los encabezados)"
     )
     convert_cmd.add_argument("--chunk-chars", type=int, default=api.DEFAULT_MAX_CHARS, help="tamaño máximo de cada fragmento")
     convert_cmd.add_argument(
