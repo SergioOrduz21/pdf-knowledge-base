@@ -1,0 +1,255 @@
+{
+ "nombre": "2026-12-12-braja-lote-p287-336",
+ "paginas": [
+  287,
+  336
+ ],
+ "problemas": [
+  {
+   "kind": "tabla",
+   "page": 290,
+   "key": "tabla 1 de la página",
+   "detail": "t0002: Hay texto con letras separadas (probablemente girado) que no pude leer bien"
+  },
+  {
+   "kind": "tabla",
+   "page": 293,
+   "key": "tabla 1 de la página",
+   "detail": "t0005: Unas filas tenían palabras al revés repartidas entre celdas"
+  },
+  {
+   "kind": "tabla",
+   "page": 302,
+   "key": "tabla 1 de la página",
+   "detail": "t0007: Docling no pudo ubicar 2 de 181 textos de esta tabla en su cuadrícula de 29x6: puede faltar un valor o estar en otra celda; Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF"
+  },
+  {
+   "kind": "tabla",
+   "page": 304,
+   "key": "tabla 1 de la página",
+   "detail": "t0009: Hay texto con letras separadas (probablemente girado) que no pude leer bien"
+  },
+  {
+   "kind": "tabla",
+   "page": 317,
+   "key": "tabla 1 de la página",
+   "detail": "t0016: Una fila juntaba varias filas del libro"
+  },
+  {
+   "kind": "tabla",
+   "page": 319,
+   "key": "tabla 2 de la página",
+   "detail": "t0018: Una fila juntaba varias filas del libro"
+  },
+  {
+   "kind": "tabla",
+   "page": 324,
+   "key": "tabla 1 de la página",
+   "detail": "t0019: Una fila juntaba varias filas del libro"
+  },
+  {
+   "kind": "tabla",
+   "page": 334,
+   "key": "tabla 1 de la página",
+   "detail": "t0020: Una fila juntaba varias filas del libro"
+  },
+  {
+   "kind": "formula",
+   "page": 295,
+   "key": "ecuación 11.4",
+   "detail": "ecuación 11.4: no coincide con el texto del PDF (sobra F, F, I, b, b, j, r, t; falta e, f, f, g, i, i, n, n, s, u, u)"
+  },
+  {
+   "kind": "formula",
+   "page": 297,
+   "key": "ecuación 11.8",
+   "detail": "ecuación 11.8: no coincide con el texto del PDF (falta 1, 1, f, f, o, p, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega)"
+  },
+  {
+   "kind": "formula",
+   "page": 300,
+   "key": "ecuación 11.11",
+   "detail": "ecuación 11.11: no coincide con el texto del PDF (falta 1, f, p, v, una letra griega, una letra griega, una letra griega)"
+  },
+  {
+   "kind": "formula",
+   "page": 301,
+   "key": "ecuación 11.12",
+   "detail": "ecuación 11.12: no coincide con el texto del PDF (sobra O, b, b, c, c, e, e, e, j, j, o, p, t, t, x; falta 1)"
+  },
+  {
+   "kind": "formula",
+   "page": 302,
+   "key": "ecuación 11.13",
+   "detail": "ecuación 11.13: no coincide con el texto del PDF (falta d)"
+  },
+  {
+   "kind": "formula",
+   "page": 302,
+   "key": "ecuación 11.15",
+   "detail": "ecuación 11.15: no coincide con el texto del PDF (falta r)"
+  },
+  {
+   "kind": "formula",
+   "page": 302,
+   "key": "ecuación 11.16",
+   "detail": "ecuación 11.16: no coincide con el texto del PDF (falta 1, e, e, m, o, p, r)"
+  },
+  {
+   "kind": "formula",
+   "page": 304,
+   "key": "ecuación 11.17",
+   "detail": "ecuación 11.17: no coincide con el texto del PDF (sobra C, C, G, P; falta 1, 4, 6, T, U, a, p, v, v, v)"
+  },
+  {
+   "kind": "formula",
+   "page": 304,
+   "key": "ecuación 11.18",
+   "detail": "ecuación 11.18: no coincide con el texto del PDF (sobra 9, una letra griega, una letra griega)"
+  },
+  {
+   "kind": "formula",
+   "page": 305,
+   "key": "ecuación 11.19",
+   "detail": "ecuación 11.19: no coincide con el texto del PDF (sobra o, t; falta d, r)"
+  },
+  {
+   "kind": "formula",
+   "page": 305,
+   "key": "ecuación 11.17",
+   "detail": "ecuación 11.17: no coincide con el texto del PDF (sobra 0, e, e, e, e, e, n, n, p, p, p, x, x, x, una letra griega, una letra griega, una letra griega)"
+  },
+  {
+   "kind": "formula",
+   "page": 323,
+   "key": "ecuación 12.22",
+   "detail": "ecuación 12.22: no coincide con el texto del PDF (sobra una letra griega; falta a, b, d, e, o, r, z)"
+  },
+  {
+   "kind": "formula",
+   "page": 324,
+   "key": "ecuación 12.25",
+   "detail": "ecuación 12.25: no coincide con el texto del PDF (sobra 1, F, a, a, e, e, e, o, s, s, t, t, t, t, t, u, u, u, u, u, v, v, w, y, y)"
+  },
+  {
+   "kind": "formula",
+   "page": 325,
+   "key": "ecuación 12.29",
+   "detail": "ecuación 12.29: no coincide con el texto del PDF (falta V)"
+  },
+  {
+   "kind": "formula",
+   "page": 325,
+   "key": "ecuación 12.30",
+   "detail": "ecuación 12.30: no coincide con el texto del PDF (sobra C, C, i, l; falta c, c, n)"
+  },
+  {
+   "kind": "formula",
+   "page": 326,
+   "key": "ecuación 12.32b",
+   "detail": "ecuación 12.32b: no coincide con el texto del PDF (falta 0, 1)"
+  },
+  {
+   "kind": "formula",
+   "page": 328,
+   "key": "ecuación 12.33",
+   "detail": "ecuación 12.33: no coincide con el texto del PDF (sobra h, t; falta c, c, i)"
+  },
+  {
+   "kind": "formula",
+   "page": 329,
+   "key": "ecuación 12.34",
+   "detail": "ecuación 12.34: no coincide con el texto del PDF (sobra E; falta 1, 1, 5, e, e, g, l, t)"
+  },
+  {
+   "kind": "formula",
+   "page": 329,
+   "key": "ecuación 12.36",
+   "detail": "ecuación 12.36: no coincide con el texto del PDF (sobra c, p, q; falta una letra griega)"
+  },
+  {
+   "kind": "formula",
+   "page": 329,
+   "key": "ecuación 12.37a",
+   "detail": "ecuación 12.37a: no coincide con el texto del PDF (sobra 1, 9, 9, G, c, c, c, c, c, d, d, e, e, e, m, n, n, n, n, n, o, o, o, r, s, s, u, u, u, u, w, y, y, y; falta 8, a)"
+  },
+  {
+   "kind": "formula",
+   "page": 330,
+   "key": "ecuación 12.37b",
+   "detail": "ecuación 12.37b: no coincide con el texto del PDF (sobra a, a, a, a, p, p, p; falta o)"
+  },
+  {
+   "kind": "formula",
+   "page": 331,
+   "key": "ecuación 12.38",
+   "detail": "ecuación 12.38: no coincide con el texto del PDF (sobra x; falta g, o, o, q, una letra griega)"
+  },
+  {
+   "kind": "formula",
+   "page": 331,
+   "key": "ecuación 12.39",
+   "detail": "ecuación 12.39: no coincide con el texto del PDF (falta a, a, e, e, n, n, r)"
+  },
+  {
+   "kind": "formula",
+   "page": 331,
+   "key": "ecuación 12.40",
+   "detail": "ecuación 12.40: no coincide con el texto del PDF (sobra N, c, i, u; falta 0, 0, 2, 4, 4, 5, 5, 5, M, p)"
+  },
+  {
+   "kind": "formula",
+   "page": 331,
+   "key": "ecuación 12.41",
+   "detail": "ecuación 12.41: no coincide con el texto del PDF (sobra q; falta N)"
+  },
+  {
+   "kind": "formula",
+   "page": 332,
+   "key": "ecuación 12.43",
+   "detail": "ecuación 12.43: no coincide con el texto del PDF (sobra l, l; falta i, n)"
+  },
+  {
+   "kind": "formula",
+   "page": 334,
+   "key": "ecuación 12.47",
+   "detail": "ecuación 12.47: no coincide con el texto del PDF (sobra una letra griega; falta V, v)"
+  },
+  {
+   "kind": "formula",
+   "page": 335,
+   "key": "ecuación 12.50",
+   "detail": "ecuación 12.50: no coincide con el texto del PDF (sobra una letra griega, una letra griega)"
+  },
+  {
+   "kind": "formula",
+   "page": 335,
+   "key": "ecuación 12.51",
+   "detail": "ecuación 12.51: no coincide con el texto del PDF (sobra 1, G, l, una letra griega; falta n, o)"
+  },
+  {
+   "kind": "formula",
+   "page": 336,
+   "key": "ecuación 12.52",
+   "detail": "ecuación 12.52: no coincide con el texto del PDF (sobra R, R, una letra griega)"
+  },
+  {
+   "kind": "capitulo",
+   "page": 0,
+   "key": "capítulo de más: 2. Variación de H B",
+   "detail": "«2. Variación de H B» salió como capítulo"
+  },
+  {
+   "kind": "capitulo",
+   "page": 0,
+   "key": "capítulo de más: 3. Variación de H S",
+   "detail": "«3. Variación de H S» salió como capítulo"
+  },
+  {
+   "kind": "capitulo",
+   "page": 0,
+   "key": "capítulo de más: 4. Variación de R",
+   "detail": "«4. Variación de R» salió como capítulo"
+  }
+ ]
+}
