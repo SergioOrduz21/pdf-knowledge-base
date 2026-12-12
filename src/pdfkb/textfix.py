@@ -18,6 +18,8 @@ from typing import Optional
 LIGATURE_SPLIT = re.compile(r"(?<![^\W\d_])([^\W\d_]*?(?:fi|fl|Fi|Fl|FI|FL)) (?=[a-záéíóúñü])")
 # Line-break hyphenation marks some PDFs keep in the text layer.
 BREAK_MARKS = re.compile(r"[￾­]\s*")
+# Some fonts store the en dash of a range ("2.65–2.80") as the control code 5.
+BROKEN_DASH = re.compile(r"(?<=\d)\s*\x05\s*(?=\d)")
 # Three or more single characters separated by single spaces: "r e s o j D", "0 5 8 . 0".
 SPACED_LETTERS = re.compile(r"(?<!\S)(\S(?: \S){2,})(?!\S)")
 DIGIT_LETTER = re.compile(r"(?<=\d)(?=[^\W\d_])|(?<=[^\W\d_.])(?=\d)")
@@ -28,6 +30,7 @@ def clean_text(text: Optional[str]) -> Optional[str]:
     if not text:
         return text
     text = BREAK_MARKS.sub("", text)
+    text = BROKEN_DASH.sub("–", text)
     return LIGATURE_SPLIT.sub(r"\1", text)
 
 
@@ -78,6 +81,11 @@ MANY_NUMBERS_IN_CELL = 4
 
 NOTE_REVERSED = "Había texto girado que salía al revés; lo di vuelta. Compáralo con el PDF."
 NOTE_SPACED = "Hay texto con letras separadas (probablemente girado) que no pude leer bien."
+NOTE_NO_HEADER = (
+    "La tabla empieza con números y no tiene fila de títulos. En el PDF los títulos pueden estar "
+    "dibujados como figura y no como texto; agrégalos a mano si los necesitas."
+)
+NUMBER_CELL = re.compile(r"[\d.,\s–\-]+")
 NOTE_MERGED = "Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF."
 
 
@@ -87,8 +95,31 @@ def add_review_note(block, note: str) -> None:
         notes.append(note)
 
 
+# "Tabla 4.1" read into the first cell instead of the caption.
+TABLE_LABEL = re.compile(r"^\s*(?:Tabla|Table)\s+\d+(?:\.\d+)*[a-z]?\.?(?=\s|$)\s*", re.IGNORECASE)
+
+
+def move_label_to_caption(block) -> None:
+    """Take "Tabla 4.1" out of the first cell and make sure the caption starts with it."""
+    rows = block.table_rows or []
+    if not rows or not rows[0]:
+        return
+    first = rows[0][0] or ""
+    match = TABLE_LABEL.match(first)
+    if not match:
+        return
+    label = match.group(0).strip()
+    rows[0][0] = first[match.end():].strip()
+    caption = (block.caption or "").strip()
+    if not caption:
+        block.caption = label
+    elif not TABLE_LABEL.match(caption):
+        block.caption = f"{label} {caption}"
+
+
 def check_table(block) -> None:
     """Fix reversed cells and flag tables that look badly read."""
+    move_label_to_caption(block)
     rows = block.table_rows or []
     reversed_any = False
     spaced_any = False
@@ -104,6 +135,9 @@ def check_table(block) -> None:
     if spaced_any:
         add_review_note(block, NOTE_SPACED)
     columns = max((len(row) for row in rows), default=0)
+    first_row = [cell for cell in (rows[0] if rows else []) if (cell or "").strip()]
+    if len(rows) >= 2 and columns >= 2 and first_row and all(NUMBER_CELL.fullmatch(cell) for cell in first_row):
+        add_review_note(block, NOTE_NO_HEADER)
     if len(rows) >= 2 and columns >= 2:
         crowded = any(len(NUMBER.findall(cell or "")) >= MANY_NUMBERS_IN_CELL for row in rows[1:] for cell in row)
         lonely = any(

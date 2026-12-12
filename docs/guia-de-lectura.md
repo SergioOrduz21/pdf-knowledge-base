@@ -56,7 +56,7 @@ La idea central es esta: el PDF se convierte en una **lista de bloques** (`Block
 8. `decide_ocr`: con ese reporte y la opción OCR que elegiste, decide si hace falta OCR.
 9. `get_engine_info` (de `engines/__init__.py`): busca el motor elegido en el registro de motores y lo carga con `engine.load()`. Aquí también se escribe `engine.first_run_note`, el aviso de la primera vez.
 10. `choose_formula_reader`: si marcaste LaTeX, decide si se usa pix2tex o Docling para leer las fórmulas.
-11. `convert_with_docling` (de `engines/docling_engine.py`): el trabajo pesado. Convierte el PDF por lotes de páginas y devuelve una lista de `Block` (párrafos, títulos, tablas, fórmulas, figuras). Escribe «Docling: páginas X-Y de Z» en cada lote.
+11. `convert_with_docling` (de `engines/docling_engine.py`): el trabajo pesado. Convierte el PDF por lotes de páginas y devuelve una lista de `Block` (párrafos, títulos, tablas, fórmulas, figuras). Escribe «Docling: páginas X-Y de Z» en cada lote. Antes de pasar cada lote a bloques, `reorder_backwards_text` y `split_stacked_rows` arreglan con `glyphs.py` las cifras al revés y las filas pegadas.
 12. `add_equation_numbers` y, si aplica, `read_formulas_with_pix2tex` (de `formula_latex.py`): le ponen el número «(2.1)» a cada fórmula y, con pix2tex, su LaTeX.
 13. `structure_blocks`: ordena la lista. Por dentro llama a `textfix.clean_blocks` (arregla texto roto), `attach_captions` (pega cada pie de figura o tabla a su bloque), `structure.assign_heading_levels` (decide qué es capítulo y qué es sección), `structure.fix_contents_and_chapters` (separa el índice del libro) y `extract.label_ids` (le da un id a cada tabla y fórmula, como `t0003_p0055`).
 14. `chunker.build_chunks`: corta el libro en fragmentos pequeños para buscar y citar.
@@ -92,6 +92,7 @@ Todo está en `src/pdfkb/`. La columna «¿Cuándo?» dice en qué orden convien
 | `engines/__init__.py`, `engines/base.py` | el registro de motores y lo que todo motor debe cumplir | segundo |
 | `engines/docling_engine.py` | el motor Docling | tercero, es largo |
 | `textfix.py` | arreglos de texto (números al revés, letras griegas) | tercero, cuando arregles errores |
+| `glyphs.py` | lee las letras de la página con su posición, para arreglar texto que el PDF guarda al revés | tercero |
 | `extract.py` | ids y listas de tablas y fórmulas | tercero |
 | `chunker.py`, `notes.py`, `search.py` | fragmentos, notas por capítulo y búsqueda | cuando los necesites |
 | `formula_latex.py` | fórmulas con pix2tex | cuando trabajes con LaTeX |

@@ -16,17 +16,28 @@ WORD = re.compile(r"[^\W\d_]{3,}")
 RESULT = re.compile(r"^\s*[^\W\d_][\w]{0,4}\s*=?\s*[-+]?\d+(?:[.,]\d+)?\s*[^\W\d_%]{0,4}\.?\s*%?\s*$")
 
 
-def formula_priority(text: str, latex: Optional[str]) -> tuple[str, Optional[str]]:
-    """("baja", reason) for "formulas" that are really prose or a single result, else ("normal", None)."""
-    if latex:
-        return "normal", None
+
+def has_greek(text: str) -> bool:
+    """True once the Greek letters are already in the text, so no legend is needed."""
+    return any("\u0370" <= char <= "\u03ff" for char in text or "")
+
+
+def formula_priority(text: str, latex: Optional[str], equation_number: Optional[str] = None) -> tuple[str, Optional[str]]:
+    """("baja", reason) for "formulas" that are prose, a single result or an unnumbered step, else ("normal", None).
+
+    Numbered equations like (3.4) are the ones a later chapter or a calculation
+    refers to, so they are reviewed first.
+    """
     raw = (text or "").strip()
-    if RESULT.match(raw):
-        return "baja", "parece un resultado numérico, no una ecuación"
-    tokens = raw.split()
-    words = WORD.findall(raw)
-    if tokens and not MATH_SIGNS.search(raw) and len(words) >= max(2, 0.6 * len(tokens)):
-        return "baja", "parece texto, no una ecuación"
+    if not latex:
+        if RESULT.match(raw):
+            return "baja", "parece un resultado numérico, no una ecuación"
+        tokens = raw.split()
+        words = WORD.findall(raw)
+        if tokens and not MATH_SIGNS.search(raw) and len(words) >= max(2, 0.6 * len(tokens)):
+            return "baja", "parece texto, no una ecuación"
+    if equation_number is None and raw:
+        return "baja", "no tiene número de ecuación; suele ser un paso de un ejemplo"
     return "normal", None
 
 
@@ -79,7 +90,7 @@ def extract_records(
             "section": path.section,
         }
         if block.kind == FORMULA:
-            priority, reason = formula_priority(block.text, block.latex)
+            priority, reason = formula_priority(block.text, block.latex, block.extra.get("equation_number"))
             formulas.append(
                 {
                     "id": block.extra["formula_id"],
@@ -93,7 +104,7 @@ def extract_records(
                     "latex_check": block.extra.get("latex_check"),
                     "priority": priority,
                     "priority_reason": reason,
-                    "greek_letters": {} if block.latex else greek_pages.get(block.page, {}),
+                    "greek_letters": {} if block.latex or has_greek(block.text) else greek_pages.get(block.page, {}),
                     **source,
                 }
             )

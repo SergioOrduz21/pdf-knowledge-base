@@ -75,8 +75,10 @@ def test_printed_page_is_read_from_headers():
 def test_prose_and_results_are_low_priority_formulas():
     assert formula_priority("donde y distancia tiempo Lt", None)[0] == "baja"
     assert formula_priority("D60 0.41 mm", None)[0] == "baja"
-    assert formula_priority("v rs rw 18h D2", None)[0] == "normal"
-    assert formula_priority("donde y distancia", r"y = d")[0] == "normal"
+    assert formula_priority("v rs rw 18h D2", None, "2.1")[0] == "normal"
+    assert formula_priority("donde y distancia", r"y = d", "4.2")[0] == "normal"
+    # Without a printed number it is usually a step of a worked example.
+    assert formula_priority("e = Vv / Vs", r"e = \frac{V_v}{V_s}")[0] == "baja"
 
 
 def test_review_files_show_printed_page_greek_letters_and_table_notes(tmp_path):

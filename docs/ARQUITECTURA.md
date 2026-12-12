@@ -53,6 +53,7 @@ Todo pasa por `Block(kind, text, page, level, latex, table_rows, caption, extra,
 | `pipeline.py` | Orquestar una conversión o un rebuild | Leer PDF (eso es del motor) |
 | `engines/` | PDF → `list[Block]` | Escribir archivos |
 | `inspect_pdf.py` | ¿Texto o escaneado? | |
+| `glyphs.py` | Letras de la página con su posición: arregla texto dibujado al revés y filas pegadas | Decidir qué es tabla |
 | `structure.py` | Niveles de títulos, ruta capítulo/sección | |
 | `extract.py` | Ids y registros de fórmulas, tablas, figuras | |
 | `chunker.py` | Fragmentos para buscar | |

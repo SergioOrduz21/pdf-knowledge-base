@@ -193,6 +193,113 @@ def ocr_backend() -> str:
     return "easyocr" if find_spec("easyocr") is not None else "rapidocr"
 
 
+# ---------- text the PDF draws from right to left ----------
+
+NOTE_REORDERED = "Algunas cifras venían al revés en el PDF; las ordené por su posición en la página. Compáralas con el PDF."
+REORDERED_LABELS = {"text", "section_header", "caption", "list_item", "formula", "footnote"}
+
+
+def _top_left_box(bbox, page_height: float):
+    box = bbox.to_top_left_origin(page_height)
+    return (box.l, box.t, box.r, box.b)
+
+
+def reorder_backwards_text(document, page_glyphs) -> set[str]:
+    """Fix text that the PDF draws right to left ("0 5 7 . 4" -> "4.750"), reading it by position.
+
+    Changes the Docling items in place and returns the ``self_ref`` of each table
+    that had a cell fixed, so the table can say so in its review notes.
+    """
+    from ..glyphs import formula_text, reread
+
+    fixed_tables: set[str] = set()
+    for item, _depth in document.iterate_items():
+        label = str(getattr(item.label, "value", item.label))
+        provenance = getattr(item, "prov", None) or []
+        if not provenance:
+            continue
+        page_no = provenance[0].page_no
+        page = document.pages.get(page_no)
+        if page is None:
+            continue
+        glyphs = page_glyphs.page(page_no)
+        if not glyphs:
+            continue
+        height = page.size.height
+        if label == "table":
+            for cell in getattr(getattr(item, "data", None), "table_cells", None) or []:
+                if cell.bbox is None or not (cell.text or "").strip():
+                    continue
+                text = reread(glyphs, _top_left_box(cell.bbox, height), cell.text)
+                if text:
+                    cell.text = text
+                    fixed_tables.add(item.self_ref)
+        elif label in REORDERED_LABELS:
+            box = _top_left_box(provenance[0].bbox, height)
+            original = getattr(item, "orig", None)
+            current = original if label == "formula" and original else item.text
+            if label == "formula":
+                text = formula_text(glyphs, box, current or "")
+            else:
+                text = reread(glyphs, box, current or "")
+            if not text:
+                continue
+            if original == current:
+                item.orig = text
+            if item.text == current:
+                item.text = text
+    return fixed_tables
+
+
+NOTE_SPLIT_ROWS = "Una fila juntaba varias filas del libro; la separé según la altura de cada línea. Compárala con el PDF."
+
+
+def split_stacked_rows(document, page_glyphs) -> dict[str, list[list[str]]]:
+    """Rows to use instead of Docling's for tables where one row holds several rows of the book.
+
+    Returns the new rows by table ``self_ref``; tables that need nothing are left out.
+    """
+    from ..glyphs import glyphs_in, lines_by_position, same_letters, stack_rows
+
+    fixed: dict[str, list[list[str]]] = {}
+    for item, _depth in document.iterate_items():
+        if str(getattr(item.label, "value", item.label)) != "table" or not getattr(item, "prov", None):
+            continue
+        page_no = item.prov[0].page_no
+        page = document.pages.get(page_no)
+        glyphs = page_glyphs.page(page_no) if page is not None else []
+        grid = getattr(getattr(item, "data", None), "grid", None) or []
+        if not glyphs or not grid:
+            continue
+        new_rows: list[list[str]] = []
+        changed = False
+        for row_index, row in enumerate(grid):
+            texts = [(cell.text or "").strip() for cell in row]
+            cells_lines = []
+            usable = True
+            for cell in row:
+                if not (cell.text or "").strip():
+                    cells_lines.append([])
+                    continue
+                if cell.bbox is None or cell.start_row_offset_idx != row_index or cell.end_row_offset_idx != row_index + 1:
+                    usable = False
+                    break
+                lines = lines_by_position(glyphs_in(glyphs, _top_left_box(cell.bbox, page.size.height)))
+                if not same_letters(" ".join(line.text for line in lines), cell.text):
+                    usable = False
+                    break
+                cells_lines.append(lines)
+            stacked = stack_rows(cells_lines) if usable else None
+            if stacked:
+                new_rows.extend(stacked)
+                changed = True
+            else:
+                new_rows.append(texts)
+        if changed:
+            fixed[item.self_ref] = new_rows
+    return fixed
+
+
 def item_page(item) -> int:
     provenance = getattr(item, "prov", None) or []
     return provenance[0].page_no if provenance else 0
@@ -218,7 +325,12 @@ def picture_of(item, document):
         return None
 
 
-def docling_document_to_blocks(document, table_notices: Optional[list[dict]] = None) -> list[Block]:
+def docling_document_to_blocks(
+    document,
+    table_notices: Optional[list[dict]] = None,
+    reordered_tables: Optional[set[str]] = None,
+    split_rows: Optional[dict[str, list[list[str]]]] = None,
+) -> list[Block]:
     """Map a DoclingDocument to our flat list of blocks, in reading order."""
     blocks: list[Block] = []
     # Captions belong to their table or figure; collect them first so they are not repeated.
@@ -251,7 +363,7 @@ def docling_document_to_blocks(document, table_notices: Optional[list[dict]] = N
                 formula.extra["bbox"] = box  # where it is on the page, to read it with pix2tex
             blocks.append(formula)
         elif label == "table":
-            rows = table_rows(item)
+            rows = (split_rows or {}).get(getattr(item, "self_ref", None)) or table_rows(item)
             table = Block(TABLE, "", page, table_rows=rows, caption=caption_of(item, document))
             notice = table_notice_for(item, document, table_notices or [])
             if notice:
@@ -259,6 +371,10 @@ def docling_document_to_blocks(document, table_notices: Optional[list[dict]] = N
                     f"Docling no pudo ubicar {notice['dropped']} de {notice['total']} textos de esta tabla en su "
                     f"cuadrícula de {notice['rows']}x{notice['columns']}: puede faltar un valor o estar en otra celda."
                 ]
+            if getattr(item, "self_ref", None) in (reordered_tables or set()):
+                table.extra.setdefault("review_notes", []).append(NOTE_REORDERED)
+            if getattr(item, "self_ref", None) in (split_rows or {}):
+                table.extra.setdefault("review_notes", []).append(NOTE_SPLIT_ROWS)
             blocks.append(table)
         elif label in ("picture", "chart"):
             blocks.append(Block(FIGURE, "", page, caption=caption_of(item, document), image=picture_of(item, document)))
@@ -297,6 +413,9 @@ def convert_with_docling(
     track_table_pages()
     converter = build_converter(use_ocr, force_full_page_ocr, with_latex, languages or ["es", "en"], threads)
 
+    from ..glyphs import PageGlyphs
+
+    page_glyphs = PageGlyphs(pdf_path)
     blocks: list[Block] = []
     found: Counter = Counter()
     start = first
@@ -310,10 +429,18 @@ def convert_with_docling(
             log.warning("Docling no pudo convertir las páginas %s-%s", start, end)
         else:
             found.update(str(getattr(item.label, "value", item.label)) for item, _depth in result.document.iterate_items())
-            blocks += docling_document_to_blocks(result.document, list(_table_notices))
+            reordered: set[str] = set()
+            split_rows: dict[str, list[list[str]]] = {}
+            try:
+                reordered = reorder_backwards_text(result.document, page_glyphs)
+                split_rows = split_stacked_rows(result.document, page_glyphs)
+            except Exception as error:  # a fix-up must never cost the whole book
+                log.warning("No pude revisar las letras por posición en las páginas %s-%s: %s", start, end, error)
+            blocks += docling_document_to_blocks(result.document, list(_table_notices), reordered, split_rows)
         for error in getattr(result, "errors", []) or []:
             log.warning("Docling: %s", getattr(error, "error_message", error))
         start = end + 1
+    page_glyphs.close()
     if on_progress:
         names = {"text": "párrafos", "section_header": "títulos", "formula": "fórmulas", "table": "tablas", "picture": "figuras"}
         detail = ", ".join(f"{found.get(label, 0)} {name}" for label, name in names.items())

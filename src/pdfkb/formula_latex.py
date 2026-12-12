@@ -34,7 +34,8 @@ DOCLING = "docling"
 FORMULA_READERS = (PIX2TEX, DOCLING)
 
 # "(3.4)", "(2.10a)". Kept to chapter.number so page numbers and years don't match.
-EQUATION_NUMBER = re.compile(r"\(\s*(\d{1,2}\.\d{1,3}[a-z]?)\s*\)")
+# "(3.4)", also with the spaces some PDFs put between every character: "( 3 . 4 )".
+EQUATION_NUMBER = re.compile(r"\(\s*(\d{1,2}\s?\.\s?\d{1,3}\s?[a-z]?)\s*\)")
 
 # pix2tex weights: fixed release and hashes, so the program never runs a file that changed.
 WEIGHTS_RELEASE = "https://github.com/lukas-blecher/LaTeX-OCR/releases/download/v0.0.1/"
@@ -69,9 +70,15 @@ UNICODE_GREEK = {
 
 
 def equation_number_in(text: str) -> Optional[str]:
-    """The last "(N.M)" in a piece of text, without the parentheses."""
-    found = EQUATION_NUMBER.findall(text or "")
-    return found[-1] if found else None
+    """The last "(N.M)" in a piece of text, without the parentheses or spaces.
+
+    Some PDFs draw the number right to left, so ") 6 . 2 (" is read too, as "2.6".
+    """
+    text = text or ""
+    found = EQUATION_NUMBER.findall(text)
+    if not found and re.search(r"\)\s*\d", text):
+        found = EQUATION_NUMBER.findall(text[::-1])
+    return found[-1].replace(" ", "") if found else None
 
 
 def add_equation_numbers(pdf_path: Path, blocks: list[Block]) -> int:
