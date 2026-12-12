@@ -139,6 +139,20 @@ def _squeeze(text: str) -> str:
     return "".join(c for c in text if not c.isspace() and c not in ADDED_SEPARATORS)
 
 
+def backwards_letters(current: str, from_page: str) -> tuple[int, int]:
+    """How many letters of ``from_page``'s words appear backwards in ``current``, and how many were checked."""
+    squeezed = _squeeze(current)
+    backwards = checked = 0
+    for word in from_page.split():
+        word = _squeeze(word)
+        if len(word) < 2 or word == word[::-1]:
+            continue
+        checked += len(word)
+        if word[::-1] in squeezed and word not in squeezed:
+            backwards += len(word)
+    return backwards, checked
+
+
 def read_backwards(current: str, from_page: str) -> bool:
     """True if ``current`` spells most words of ``from_page`` backwards ("057.4" for "4.750").
 
@@ -147,16 +161,8 @@ def read_backwards(current: str, from_page: str) -> bool:
     order. Most of the words must be backwards, so one odd glyph box (a bracket,
     a raised letter) never turns a good text around.
     """
-    squeezed = _squeeze(current)
-    backwards_letters = checked_letters = 0
-    for word in from_page.split():
-        word = _squeeze(word)
-        if len(word) < 2 or word == word[::-1]:
-            continue
-        checked_letters += len(word)
-        if word[::-1] in squeezed and word not in squeezed:
-            backwards_letters += len(word)
-    return checked_letters > 0 and backwards_letters > checked_letters / 2
+    backwards, checked = backwards_letters(current, from_page)
+    return checked > 0 and backwards > checked / 2
 
 
 @dataclass(frozen=True)
@@ -172,6 +178,11 @@ class Line:
 
 def lines_by_position(glyphs: list[Glyph]) -> list[Line]:
     """Group letters into lines (top to bottom) and read each line left to right."""
+    return [_line_of(group) for group in _line_groups(glyphs)]
+
+
+def _line_groups(glyphs: list[Glyph]) -> list[list[Glyph]]:
+    """The letters of each line, top to bottom, each line sorted left to right."""
     groups: list[list[Glyph]] = []
     for glyph in sorted(glyphs, key=lambda g: g.middle_y):
         if groups:
@@ -181,17 +192,46 @@ def lines_by_position(glyphs: list[Glyph]) -> list[Line]:
                 last.append(glyph)
                 continue
         groups.append([glyph])
-    lines = []
     for group in groups:
         group.sort(key=lambda g: g.left)
-        letter_height = statistics.median(g.height for g in group)
-        text = group[0].char
-        for before, after in zip(group, group[1:]):
-            if after.left - before.right > SPACE_GAP * letter_height:
-                text += " "
-            text += after.char
-        lines.append(Line(text, min(g.top for g in group), max(g.bottom for g in group)))
-    return lines
+    return groups
+
+
+def _line_of(group: list[Glyph]) -> Line:
+    letter_height = statistics.median(g.height for g in group)
+    text = group[0].char
+    for before, after in zip(group, group[1:]):
+        if after.left - before.right > SPACE_GAP * letter_height:
+            text += " "
+        text += after.char
+    return Line(text, min(g.top for g in group), max(g.bottom for g in group))
+
+
+# A gap this many letter heights wide separates two cells of a table line.
+CELL_GAP = 0.6
+
+
+@dataclass(frozen=True)
+class Piece:
+    text: str
+    left: float
+    right: float
+
+
+def pieces_by_position(glyphs: list[Glyph]) -> list[tuple[Line, list[Piece]]]:
+    """Each line (top to bottom) with its pieces of text, split where a wide gap separates two cells."""
+    out = []
+    for letters in _line_groups(glyphs):
+        line = _line_of(letters)
+        height = statistics.median(g.height for g in letters)
+        pieces: list[list[Glyph]] = [[letters[0]]]
+        for before, after in zip(letters, letters[1:]):
+            if after.left - before.right > CELL_GAP * height:
+                pieces.append([after])
+            else:
+                pieces[-1].append(after)
+        out.append((line, [Piece(_line_of(p).text, p[0].left, max(g.right for g in p)) for p in pieces]))
+    return out
 
 
 def text_by_position(glyphs: list[Glyph]) -> str:

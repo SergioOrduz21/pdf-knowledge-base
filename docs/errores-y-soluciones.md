@@ -9,6 +9,14 @@ Cada entrada dice: fecha, lo que se vio, la causa, la solución y dónde quedó
 
 ---
 
+### La tabla AASHTO seguía revuelta después de releer la fila entera
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la prueba siguiente (Braja3), la mitad de abajo de la tabla AASHTO salió igual: "0 0 2 úm. N", "0 4 0 1", "á m x á m" y celdas partidas como "36 mín" y ".".
+- **Causa:** en esa parte de la tabla, cada fila de Docling toma dos líneas del libro (por ejemplo "Núm. 200" con "Características de", o "Límite líquido" con "Índice de plasticidad"), y sus columnas cortan las palabras. Las letras de una fila de Docling no coinciden con las de una fila del libro, así que releer la fila entera nunca se aplicaba.
+- **Solución:** cuando unas filas tienen palabras al revés, esas filas se vuelven a armar desde la página: una fila por línea del libro, y cada trozo de la línea va a la columna que más lo cubre. Las filas vecinas que también quedaron revueltas entran en el mismo arreglo. Solo se aplica si ese tramo tiene exactamente las mismas letras que Docling puso en esas filas. Si no cuadran, el registro lo dice. Probado con una simulación de la página 100 que reparte las letras como lo hace Docling, porque el modelo de tablas no corre aquí.
+- **Dónde:** `src/pdfkb/engines/docling_engine.py` (`rebuild_backwards_rows`), `src/pdfkb/glyphs.py` (`pieces_by_position`).
+
 ### pix2tex guardaba relleno como si fuera LaTeX
 
 - **Fecha:** 12 de diciembre de 2026

@@ -51,3 +51,16 @@ celdas en la página.
 - Las letras de la página se piden a pdfium una por una, por su número. Antes se tomaban
   del texto de la página y se emparejaban con sus cajas por su lugar en ese texto, pero ese
   texto puede tener letras de más o de menos, y desde ahí todo quedaba corrido.
+
+## Segunda ampliación (12 de diciembre de 2026, tras la prueba con Braja3)
+Por qué: en la mitad de abajo de la tabla AASHTO las filas de Docling no siguen las líneas
+del libro (cada una toma dos), así que ni la celda ni la fila tienen las letras de una sola
+fila del libro. La página sí tiene cada línea bien, así que ahí la posición es la mejor
+fuente para todo el tramo, no solo para el orden de las letras.
+
+- Si una fila tiene al menos tres letras de palabras al revés, ella y sus vecinas revueltas
+  se arman de nuevo desde la página: una fila por línea, y cada trozo de texto separado por
+  un espacio ancho va a la columna cuyas celdas más lo cubren.
+- Se aplica solo si el tramo tiene exactamente las letras que Docling puso en esas filas
+  (se prueba también con hasta dos filas más a cada lado). Si no, se deja como venía y el
+  registro lo dice. La tabla lleva una nota propia en `tablas_revision.md`.

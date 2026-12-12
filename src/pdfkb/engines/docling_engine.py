@@ -287,13 +287,175 @@ def reread_table_rows(item, glyphs, height: float) -> bool:
     return changed
 
 
+NOTE_REBUILT_ROWS = (
+    "Unas filas tenían palabras al revés repartidas entre celdas; las armé de nuevo leyendo la página por posición, "
+    "una fila por línea del libro. Compáralas con el PDF."
+)
+# A row needs rebuilding when at least this many letters of its words came out backwards.
+MIN_BACKWARDS_LETTERS = 3
+# How many rows to add on each side of a bad stretch when its letters don't add up yet.
+MAX_BAND_GROWTH = 2
+
+
+def _cell_key(cell) -> tuple[int, int]:
+    return (cell.start_row_offset_idx, cell.start_col_offset_idx)
+
+
+def _unique_cells(rows) -> list:
+    seen, cells = set(), []
+    for row in rows:
+        for cell in row:
+            if _cell_key(cell) not in seen:
+                seen.add(_cell_key(cell))
+                cells.append(cell)
+    return cells
+
+
+def rebuild_backwards_rows(grid, glyphs, height: float, page_no: int = 0) -> list[tuple[int, int, list[list[str]]]]:
+    """Rows to read again from the page where Docling left words backwards across cells.
+
+    Some tables come out of Docling with rows that don't follow the book's lines (one
+    Docling row takes two lines of the book) and with the letters of backwards words
+    spread over several cells, like "0 0 2 úm. N" for "Núm. 200". Cell by cell or row by
+    row the letters never add up, so the earlier fixes can't touch them.
+
+    Here a stretch of such rows is read from the page as it is printed: one row per
+    line, and each piece of a line (text set apart by a wide gap) goes to the column
+    whose cells cover it most. It is used only if the stretch has exactly the letters
+    Docling put in those rows, so nothing comes from outside the table. Returns
+    ``(first_row, last_row, new_rows)`` for each stretch.
+    """
+    from ..glyphs import _squeeze, backwards_letters, glyphs_in, pieces_by_position, same_letters
+
+    if not grid or not glyphs:
+        return []
+    columns = len(grid[0])
+    tops: dict[int, float] = {}
+    bottoms: dict[int, float] = {}
+    lefts: dict[int, float] = {}
+    rights: dict[int, float] = {}
+    boxes = []
+    for cell in _unique_cells(grid):
+        if cell.bbox is None:
+            continue
+        left, top, right, bottom = _top_left_box(cell.bbox, height)
+        boxes.append((left, top, right, bottom))
+        row, end_row = cell.start_row_offset_idx, cell.end_row_offset_idx - 1
+        tops[row] = min(tops.get(row, top), top)
+        bottoms[end_row] = max(bottoms.get(end_row, bottom), bottom)
+        if cell.end_col_offset_idx - cell.start_col_offset_idx == 1:
+            column = cell.start_col_offset_idx
+            lefts[column] = min(lefts.get(column, left), left)
+            rights[column] = max(rights.get(column, right), right)
+    if not boxes:
+        return []
+    table_box = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
+    lines = pieces_by_position(glyphs_in(glyphs, table_box))
+
+    def lines_between(first: int, last: int):
+        if first not in tops or last not in bottoms:
+            return None
+        return [(line, pieces) for line, pieces in lines if tops[first] <= line.middle_y <= bottoms[last]]
+
+    def text_of(first: int, last: int) -> str:
+        cells = [c for c in _unique_cells(grid[first:last + 1]) if (c.text or "").strip()]
+        return " ".join(c.text for c in cells)
+
+    def spills(first: int, last: int) -> bool:
+        return any(
+            c.start_row_offset_idx < first or c.end_row_offset_idx - 1 > last
+            for c in _unique_cells(grid[first:last + 1])
+        )
+
+    bad = []
+    for index in range(len(grid)):
+        band = lines_between(index, index)
+        if not band:
+            continue
+        page_text = " ".join(line.text for line, _pieces in band)
+        backwards, _checked = backwards_letters(text_of(index, index), page_text)
+        if backwards >= MIN_BACKWARDS_LETTERS:
+            bad.append(index)
+    def scrambled(index: int) -> bool:
+        """A piece of the printed line that Docling's row doesn't have in one go (split or turned around)."""
+        band = lines_between(index, index)
+        if not band:
+            return False
+        row_text = _squeeze(text_of(index, index))
+        return any(
+            len(_squeeze(piece.text)) >= MIN_BACKWARDS_LETTERS and _squeeze(piece.text) not in row_text
+            for _line, pieces in band
+            for piece in pieces
+        )
+
+    stretches: list[list[int]] = []
+    for index in bad:
+        if stretches and index <= stretches[-1][1] + 1:
+            stretches[-1][1] = max(stretches[-1][1], index)
+        else:
+            stretches.append([index, index])
+    # Rows next to a backwards one that are also jumbled belong to the same stretch.
+    for stretch in stretches:
+        while stretch[1] + 1 < len(grid) and scrambled(stretch[1] + 1):
+            stretch[1] += 1
+        while stretch[0] - 1 >= 0 and scrambled(stretch[0] - 1):
+            stretch[0] -= 1
+
+    def column_of(piece) -> int:
+        best, best_overlap = 0, 0.0
+        for column in range(columns):
+            if column not in lefts:
+                continue
+            overlap = min(piece.right, rights[column]) - max(piece.left, lefts[column])
+            if overlap > best_overlap:
+                best, best_overlap = column, overlap
+        if best_overlap > 0:
+            return best
+        middle = (piece.left + piece.right) / 2
+        known = [c for c in range(columns) if c in lefts]
+        return min(known, key=lambda c: abs((lefts[c] + rights[c]) / 2 - middle)) if known else 0
+
+    found = []
+    taken = -1
+    for first, last in stretches:
+        if last <= taken:
+            continue
+        for growth in range(MAX_BAND_GROWTH + 1):
+            start, end = max(first - growth, taken + 1), min(last + growth, len(grid) - 1)
+            band = lines_between(start, end)
+            if not band or spills(start, end):
+                continue
+            page_text = " ".join(line.text for line, _pieces in band)
+            current = text_of(start, end)
+            if not (same_letters(page_text, current) and same_letters(current, page_text)):
+                continue
+            rows = []
+            for _line, pieces in band:
+                row = [""] * columns
+                for piece in pieces:
+                    column = column_of(piece)
+                    row[column] = f"{row[column]} {piece.text}".strip()
+                rows.append(row)
+            found.append((start, end, rows))
+            taken = end
+            break
+        else:
+            log.info(
+                "Tabla de la página %s: las filas %s a %s siguen con texto al revés, pero sus letras no cuadran con "
+                "la página y las dejé como venían.", page_no, first + 1, last + 1,
+            )
+    return found
+
+
 NOTE_SPLIT_ROWS = "Una fila juntaba varias filas del libro; la separé según la altura de cada línea. Compárala con el PDF."
 
 
-def split_stacked_rows(document, page_glyphs) -> dict[str, list[list[str]]]:
+def split_stacked_rows(document, page_glyphs, rebuilt: Optional[set] = None) -> dict[str, list[list[str]]]:
     """Rows to use instead of Docling's for tables where one row holds several rows of the book.
 
     Returns the new rows by table ``self_ref``; tables that need nothing are left out.
+    Tables with rows read again from the page (``rebuild_backwards_rows``) also go in
+    ``rebuilt``, so they get their own note.
     """
     from ..glyphs import glyphs_in, lines_by_position, same_letters, stack_rows
 
@@ -309,7 +471,18 @@ def split_stacked_rows(document, page_glyphs) -> dict[str, list[list[str]]]:
             continue
         new_rows: list[list[str]] = []
         changed = False
+        replaced = {first: (last, rows) for first, last, rows in rebuild_backwards_rows(grid, glyphs, page.size.height, page_no)}
+        if replaced and rebuilt is not None:
+            rebuilt.add(item.self_ref)
+        skip_to = -1
         for row_index, row in enumerate(grid):
+            if row_index <= skip_to:
+                continue
+            if row_index in replaced:
+                skip_to, rows = replaced[row_index]
+                new_rows.extend(rows)
+                changed = True
+                continue
             texts = [(cell.text or "").strip() for cell in row]
             cells_lines = []
             usable = True
@@ -396,6 +569,7 @@ def docling_document_to_blocks(
     table_notices: Optional[list[dict]] = None,
     reordered_tables: Optional[set[str]] = None,
     split_rows: Optional[dict[str, list[list[str]]]] = None,
+    rebuilt_tables: Optional[set[str]] = None,
 ) -> list[Block]:
     """Map a DoclingDocument to our flat list of blocks, in reading order."""
     blocks: list[Block] = []
@@ -442,7 +616,9 @@ def docling_document_to_blocks(
                 ]
             if getattr(item, "self_ref", None) in (reordered_tables or set()):
                 table.extra.setdefault("review_notes", []).append(NOTE_REORDERED)
-            if getattr(item, "self_ref", None) in (split_rows or {}):
+            if getattr(item, "self_ref", None) in (rebuilt_tables or set()):
+                table.extra.setdefault("review_notes", []).append(NOTE_REBUILT_ROWS)
+            elif getattr(item, "self_ref", None) in (split_rows or {}):
                 table.extra.setdefault("review_notes", []).append(NOTE_SPLIT_ROWS)
             if orphans_merged:
                 table.extra.setdefault("review_notes", []).append(NOTE_MERGED_ROWS)
@@ -502,12 +678,13 @@ def convert_with_docling(
             found.update(str(getattr(item.label, "value", item.label)) for item, _depth in result.document.iterate_items())
             reordered: set[str] = set()
             split_rows: dict[str, list[list[str]]] = {}
+            rebuilt: set[str] = set()
             try:
                 reordered = reorder_backwards_text(result.document, page_glyphs)
-                split_rows = split_stacked_rows(result.document, page_glyphs)
+                split_rows = split_stacked_rows(result.document, page_glyphs, rebuilt)
             except Exception as error:  # a fix-up must never cost the whole book
                 log.warning("No pude revisar las letras por posición en las páginas %s-%s: %s", start, end, error)
-            blocks += docling_document_to_blocks(result.document, list(_table_notices), reordered, split_rows)
+            blocks += docling_document_to_blocks(result.document, list(_table_notices), reordered, split_rows, rebuilt)
         for error in getattr(result, "errors", []) or []:
             log.warning("Docling: %s", getattr(error, "error_message", error))
         start = end + 1

@@ -208,3 +208,34 @@ def test_letters_line_up_with_their_boxes_on_every_line(tmp_path):
         document.close()
     expected = {(char, round(x)) for run in runs for char, x, _y in run}
     assert {(glyph.char, round(glyph.left)) for glyph in glyphs} == expected
+
+
+def test_rows_with_backwards_words_spread_over_cells_are_read_again_from_the_page():
+    pytest.importorskip("docling_core")
+    from docling_core.types.doc import BoundingBox, CoordOrigin, TableCell
+
+    from pdfkb.engines.docling_engine import rebuild_backwards_rows
+
+    # Two printed lines, "Tamiz 4.750" and "Tamiz 10", with the numbers drawn backwards.
+    # Docling made one row of both lines and cut its columns through the numbers.
+    glyphs = as_glyphs(
+        placed("Tamiz", 100, 500) + list(reversed(placed("4.750", 170, 500)))
+        + placed("Tamiz", 100, 485) + list(reversed(placed("10", 205, 485)))
+    )
+    height = PAGE_HEIGHT
+
+    def cell(column, left, right, text, row=0):
+        return TableCell(
+            text=text, bbox=BoundingBox(l=left, t=285, r=right, b=320, coord_origin=CoordOrigin.TOPLEFT),
+            start_row_offset_idx=row, end_row_offset_idx=row + 1, start_col_offset_idx=column, end_col_offset_idx=column + 1,
+        )
+
+    def text_in(left, right):
+        return " ".join(g.char for g in glyphs if left <= (g.left + g.right) / 2 <= right)
+
+    grid = [[cell(0, 95, 160, text_in(95, 160)), cell(1, 160, 212, text_in(160, 212)), cell(2, 212, 240, text_in(212, 240))]]
+    assert rebuild_backwards_rows(grid, glyphs, height) == [(0, 0, [["Tamiz", "4.750", ""], ["Tamiz", "10", ""]])]
+
+    # The same row in the right order is left alone.
+    fine = [[cell(0, 95, 160, "Tamiz Tamiz"), cell(1, 160, 240, "4.750 10")]]
+    assert rebuild_backwards_rows(fine, glyphs, height) == []
