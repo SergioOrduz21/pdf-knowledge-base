@@ -125,3 +125,57 @@ def save(path: Path, state: str, geometry: str) -> None:
         path.write_text(f"{state}\n{geometry}\n", encoding="utf-8")
     except OSError:
         pass  # not remembering the position is no reason to fail closing the window
+
+
+def make_sharp() -> None:
+    """Tell Windows that the window draws itself at the screen's real resolution.
+
+    Without this, at 125 % or 150 % scaling Windows draws the window small and then
+    stretches it like a picture, so text and the file dialog look blurry. Tk then
+    sizes its fonts from the real dots per inch. Call it before creating the window.
+    """
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+
+        try:
+            ctypes.windll.shcore.SetProcessDpiAwareness(1)  # 1: the scaling of the main screen
+        except (AttributeError, OSError):
+            ctypes.windll.user32.SetProcessDPIAware()  # Windows 7 and 8
+    except Exception:  # noqa: BLE001 - a blurry window is no reason not to open
+        pass
+
+
+def desktop() -> Path:
+    """The user's Desktop folder, also when Windows moved it into OneDrive."""
+    if sys.platform == "win32":
+        try:
+            import ctypes
+
+            buffer = ctypes.create_unicode_buffer(260)
+            if ctypes.windll.shell32.SHGetFolderPathW(None, 0x10, None, 0, buffer) == 0:  # 0x10: desktop folder
+                return Path(buffer.value)
+        except Exception:  # noqa: BLE001 - fall back to the usual place
+            pass
+    for name in ("Desktop", "Escritorio"):
+        if (Path.home() / name).is_dir():
+            return Path.home() / name
+    return Path.home()
+
+
+def read_folder(path: Path, fallback: Path) -> Path:
+    """The folder saved in the file, if it still exists; otherwise the fallback."""
+    try:
+        folder = Path(path.read_text(encoding="utf-8").strip())
+    except OSError:
+        return fallback
+    return folder if str(folder) not in ("", ".") and folder.is_dir() else fallback
+
+
+def save_folder(path: Path, folder: Path) -> None:
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"{folder}\n", encoding="utf-8")
+    except OSError:
+        pass  # not remembering the folder is no reason to fail choosing the file

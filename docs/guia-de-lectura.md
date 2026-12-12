@@ -98,7 +98,7 @@ Todo está en `src/pdfkb/`. La columna «¿Cuándo?» dice en qué orden convien
 | `formula_latex.py` | fórmulas con pix2tex | cuando trabajes con LaTeX |
 | `inspect_pdf.py` | mira el PDF antes de convertir | cuando trabajes con OCR o páginas |
 | `cli.py` | la versión de consola (`pdfkb convert ...`) | cuando uses la consola |
-| `ui/screen.py` | dónde y de qué tamaño abre la ventana | cuando toques la ventana |
+| `ui/screen.py` | dónde y de qué tamaño abre la ventana, que se vea nítida, y la última carpeta donde elegiste un PDF | cuando toques la ventana |
 | `runtime.py` | rutas de la app (`APP_HOME`) y ajustes del .exe | puedes ignorarlo al principio |
 | `gui.py`, `__main__.py` | solo arrancan la ventana o la consola | puedes ignorarlos |
 | `engines/basic_engine.py`, `markitdown_engine.py`, `marker_engine.py`, `markdown_parser.py` | los otros motores | puedes ignorarlos al principio |
@@ -169,7 +169,7 @@ Van de fácil a difícil. Cada uno dice qué cambiar, en qué archivo, una pista
 
 - **Qué cambiar:** al abrir la app, el campo de la carpeta de la base de conocimiento trae la que usaste la última vez.
 - **Dónde:** `ui/tk_app.py`. Mira cómo `ui/screen.py` guarda la posición de la ventana en `ventana.txt` con `save` y la lee con `read_saved`.
-- **Pista:** guarda la carpeta en otro archivo dentro de `api.APP_HOME` cuando termines una conversión (o en `App.close`), y léela al crear la ventana. Si el archivo no existe o la carpeta ya no existe, deja el valor de siempre.
+- **Pista:** `ui/screen.py` ya tiene `save_folder` y `read_folder`, que el botón del PDF usa para recordar su carpeta. Guarda la carpeta en otro archivo dentro de `api.APP_HOME` cuando termines una conversión (o en `App.close`), y léela al crear la ventana. Si el archivo no existe o la carpeta ya no existe, deja el valor de siempre.
 - **Cómo comprobar:** cambia la carpeta, convierte, cierra y abre la app.
 
 ### Ejercicio 6. Contar fórmulas por capítulo en la hoja de revisión

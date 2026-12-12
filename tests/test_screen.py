@@ -29,3 +29,19 @@ def test_saved_file_round_trip(tmp_path):
     path.write_text("basura", encoding="utf-8")
     assert screen.read_saved(path) is None
     assert screen.parse_geometry("800x600+-1900+40") == (800, 600, -1900, 40)
+
+
+def test_the_file_picker_opens_where_the_last_pdf_was_chosen(tmp_path):
+    from pdfkb.ui.screen import read_folder, save_folder
+
+    saved = tmp_path / "ultima_carpeta.txt"
+    desktop = tmp_path / "Escritorio"
+    books = tmp_path / "Unitropico" / "Fundaciones"
+    books.mkdir(parents=True)
+    desktop.mkdir()
+
+    assert read_folder(saved, desktop) == desktop  # the first time: the Desktop
+    save_folder(saved, books)
+    assert read_folder(saved, desktop) == books
+    books.rmdir()  # moved or deleted since then
+    assert read_folder(saved, desktop) == desktop

@@ -9,6 +9,14 @@ Cada entrada dice: fecha, lo que se vio, la causa, la solución y dónde quedó
 
 ---
 
+### La ventana y el selector de archivo se veían borrosos
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en Windows, la ventana de pdfkb y el cuadro para elegir el PDF se veían menos nítidos que otros programas.
+- **Causa:** el programa no le decía a Windows que sabe dibujarse a la resolución real de la pantalla. Con la pantalla al 125 % o 150 %, Windows dibuja la ventana pequeña y luego la estira como una imagen.
+- **Solución:** antes de abrir la ventana, el programa le avisa a Windows que se dibuja a la escala de la pantalla principal (`SetProcessDpiAwareness`). Tk ajusta solo el tamaño de las letras, y el ancho preferido de la ventana se multiplica por la escala.
+- **Dónde:** `src/pdfkb/ui/screen.py` (`make_sharp`), llamado en `main` de `src/pdfkb/ui/tk_app.py`.
+
 ### En la tabla AASHTO, A-4 y A-5 quedaban en la misma celda
 
 - **Fecha:** 12 de diciembre de 2026
