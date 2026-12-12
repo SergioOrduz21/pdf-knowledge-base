@@ -318,7 +318,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-Ver [`docs/RESULTADOS_PRUEBA.md`](docs/RESULTADOS_PRUEBA.md) para lo que se probó y cómo salió.
+Ver [`docs/RESULTADOS_PRUEBA.md`](docs/RESULTADOS_PRUEBA.md) para lo que se probó y cómo salió, y [`docs/errores-y-soluciones.md`](docs/errores-y-soluciones.md) para los errores que han salido y cómo se resolvieron.
 
 ## Para desarrolladores (o una IA) que quieran meterle mano
 

@@ -15,6 +15,7 @@ Empieza aquí. Cada fila te manda al archivo exacto; no hace falta leer todo.
 | [decisions/README.md](decisions/README.md) | Registro de decisiones: qué se decidió, por qué y qué se descartó | Vas a cambiar algo de fondo o no entiendes por qué algo está así |
 | [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) | Licencia de cada dependencia y si permite vender cerrado | Vas a agregar una biblioteca o un motor |
 | [RESULTADOS_PRUEBA.md](RESULTADOS_PRUEBA.md) | Qué se probó y cómo salió | Quieres saber qué está verificado |
+| [errores-y-soluciones.md](errores-y-soluciones.md) | Errores que han salido usando pdfkb, su causa y cómo se resolvieron | Algo falla y quieres ver si ya pasó antes |
 | [../README.md](../README.md) | Manual de uso para el usuario final | Quieres saber cómo se usa |
 
 ## "Quiero cambiar…" → ve a
@@ -48,4 +49,5 @@ Empieza aquí. Cada fila te manda al archivo exacto; no hace falta leer todo.
 4. Todo lo que ve el usuario va en español; los nombres en el código, en inglés.
 5. Si cambias el código, actualiza el documento de la fila correspondiente.
 6. Una decisión de fondo nueva (motor, licencia, formato, tecnología) va como registro en [decisions/](decisions/README.md).
+7. Cada error arreglado se anota en [errores-y-soluciones.md](errores-y-soluciones.md), en el mismo commit.
 7. Nada con licencia GPL, AGPL o no comercial entra al `.exe`. Revisa [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) antes de agregar una biblioteca.
