@@ -22,6 +22,7 @@ Cada decisión importante del proyecto está en un archivo corto: contexto, deci
 | [0016](0016-docs-para-desarrolladores.md) | Documentación para desarrolladores con un índice | 2026-12-11 | aceptada |
 | [0017](0017-idioma-codigo-y-textos.md) | Código en inglés, textos para el usuario en español | 2026-12-11 | aceptada |
 | [0018](0018-latex-opcional.md) | Fórmulas a LaTeX apagado por defecto | 2026-12-11 | aceptada |
+| [0021](0021-abrir-bat.md) | Abrir el programa desde el código con abrir.bat | 2026-12-12 | aceptada |
 
 ## Cómo agregar una decisión
 
