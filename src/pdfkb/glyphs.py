@@ -187,14 +187,56 @@ def _line_groups(glyphs: list[Glyph]) -> list[list[Glyph]]:
     for glyph in sorted(glyphs, key=lambda g: g.middle_y):
         if groups:
             last = groups[-1]
-            line_height = max(g.height for g in last)
-            if abs(glyph.middle_y - statistics.median(g.middle_y for g in last)) < SAME_LINE * max(glyph.height, line_height):
+            line_height = statistics.median(g.height for g in last)
+            # A brace or bracket that spans several lines is much taller than a letter;
+            # its height would pull the next line into this one.
+            own_height = glyph.height if glyph.height <= TALL_GLYPH * line_height else line_height
+            if abs(glyph.middle_y - statistics.median(g.middle_y for g in last)) < SAME_LINE * max(own_height, line_height):
                 last.append(glyph)
                 continue
         groups.append([glyph])
+    groups = [line for group in groups for line in _unstack(group)]
     for group in groups:
         group.sort(key=lambda g: g.left)
     return groups
+
+
+# A glyph this many times taller than the letters of its line spans several lines.
+TALL_GLYPH = 1.6
+# Two letters that share this much of their width sit one above the other.
+STACKED_OVERLAP = 0.5
+# Inside a stacked group, a jump in height this many letter heights starts a new line.
+STACKED_GAP = 0.3
+
+
+def _stacked(group: list[Glyph]) -> bool:
+    """True when some letters of the group sit one above the other, as two lines do."""
+    height = statistics.median(g.height for g in group)
+    by_left = sorted(group, key=lambda g: g.left)
+    for i, glyph in enumerate(by_left):
+        for other in by_left[i + 1:]:
+            if other.left >= glyph.right:
+                break
+            shared = min(glyph.right, other.right) - max(glyph.left, other.left)
+            narrower = min(glyph.right - glyph.left, other.right - other.left)
+            if narrower > 0 and shared >= STACKED_OVERLAP * narrower and abs(glyph.middle_y - other.middle_y) > STACKED_GAP * height:
+                return True
+    return False
+
+
+def _unstack(group: list[Glyph]) -> list[list[Glyph]]:
+    """Split a group that holds several lines, as when a tall brace or a label centered
+    between two lines chains them together, at each jump in height."""
+    if len(group) < 2 or not _stacked(group):
+        return [group]
+    height = statistics.median(g.height for g in group)
+    ordered = sorted(group, key=lambda g: g.middle_y)
+    lines = [[ordered[0]]]
+    for before, after in zip(ordered, ordered[1:]):
+        if after.middle_y - before.middle_y > STACKED_GAP * height:
+            lines.append([])
+        lines[-1].append(after)
+    return lines
 
 
 def _line_of(group: list[Glyph]) -> Line:

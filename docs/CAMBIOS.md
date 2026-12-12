@@ -16,7 +16,8 @@ desde el código con `abrir.bat`.
 - Las páginas cortas del índice ya no salen como capítulos.
 - Tabla 2.4: el valor de la Hornblenda vuelve a su fila.
 - Tabla AASHTO: las filas con palabras al revés repartidas entre celdas se arman de nuevo
-  desde la página (falta confirmarlo con el libro real).
+  desde la página. Confirmado con el libro: ya no salen al revés; A-4 y A-5 todavía quedan juntos en una celda.
+- Tabla 2.1: la fila de la plagioclasa ya no sale con letras repetidas (las dos líneas que abraza la llave se leen por separado).
 - Hoja de ruta hacia la 1.0 y flujo de ramas, PRs y versiones.
 
 ## 0.2.0 (12 de diciembre de 2026)

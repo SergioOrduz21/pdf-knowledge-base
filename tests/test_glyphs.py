@@ -239,3 +239,15 @@ def test_rows_with_backwards_words_spread_over_cells_are_read_again_from_the_pag
     # The same row in the right order is left alone.
     fine = [[cell(0, 95, 160, "Tamiz Tamiz"), cell(1, 160, 240, "4.750 10")]]
     assert rebuild_backwards_rows(fine, glyphs, height) == []
+
+
+def test_a_label_between_two_lines_does_not_merge_them():
+    from pdfkb.glyphs import pieces_by_position
+
+    # "Tamiz" printed on two lines 11 points apart, a label centered between them
+    # (like "Plagioclasa" before a brace that spans "feldespato de calcio" and
+    # "feldespato de sodio"), and the tall brace itself.
+    glyphs = as_glyphs(placed("Tamiz", 100, 500) + placed("Tamiz", 100, 489) + placed("ma", 40, 494.5))
+    glyphs.append(Glyph("{", 90, PAGE_HEIGHT - 494.5 - 15, 95, PAGE_HEIGHT - 494.5 + 6))
+    lines = [[piece.text for piece in pieces] for _, pieces in pieces_by_position(glyphs)]
+    assert lines == [["Tamiz"], ["ma", "{"], ["Tamiz"]]

@@ -9,6 +9,14 @@ Cada entrada dice: fecha, lo que se vio, la causa, la solución y dónde quedó
 
 ---
 
+### La fila de la plagioclasa salía con las letras repetidas
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la prueba con la 0.2.1 (Braja4), la tabla 2.1 traía "effeellddeessppaattoo ddee scoaldciioo" y "CNaa((AAll2SSi3i2OO88))" en la fila de la plagioclasa.
+- **Causa:** en el libro, "Plagioclasa" va centrada entre dos líneas ("feldespato de calcio" y "feldespato de sodio") con una llave alta. La llave mide dos líneas, y al agrupar las letras por línea su altura hacía que las tres líneas contaran como una. Al ordenar esa línea de izquierda a derecha, las letras de las dos líneas se intercalaban. Lo destapó el arreglo nuevo de la tabla AASHTO, que arma filas desde la página.
+- **Solución:** una letra mucho más alta que las de su línea (como una llave) ya no ensancha el margen para juntar líneas, y si un grupo tiene letras una encima de otra, se parte en sus líneas. La AASHTO queda igual en la simulación y las cifras al revés de las 100 páginas también.
+- **Dónde:** `src/pdfkb/glyphs.py` (`_line_groups`, `_unstack`).
+
 ### La tabla AASHTO seguía revuelta después de releer la fila entera
 
 - **Fecha:** 12 de diciembre de 2026
