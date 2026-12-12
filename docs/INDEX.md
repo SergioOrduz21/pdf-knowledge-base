@@ -17,6 +17,7 @@ Empieza aquí. Cada fila te manda al archivo exacto; no hace falta leer todo.
 | [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) | Licencia de cada dependencia y si permite vender cerrado | Vas a agregar una biblioteca o un motor |
 | [RESULTADOS_PRUEBA.md](RESULTADOS_PRUEBA.md) | Qué se probó y cómo salió | Quieres saber qué está verificado |
 | [peso-de-la-app.md](peso-de-la-app.md) | Qué se usa de cada librería, cuánto pesa y qué se podría quitar | Quieres bajar el tamaño del programa |
+| [HOJA-DE-RUTA.md](HOJA-DE-RUTA.md) | Qué falta para la 1.0 e ideas para después (actualizador, Colab, logo) | Vas a planear la siguiente versión |
 | [errores-y-soluciones.md](errores-y-soluciones.md) | Errores que han salido usando pdfkb, su causa y cómo se resolvieron | Algo falla y quieres ver si ya pasó antes |
 | [../README.md](../README.md) | Manual de uso para el usuario final | Quieres saber cómo se usa |
 
@@ -53,4 +54,4 @@ Empieza aquí. Cada fila te manda al archivo exacto; no hace falta leer todo.
 5. Si cambias el código, actualiza el documento de la fila correspondiente.
 6. Una decisión de fondo nueva (motor, licencia, formato, tecnología) va como registro en [decisions/](decisions/README.md).
 7. Cada error arreglado se anota en [errores-y-soluciones.md](errores-y-soluciones.md), en el mismo commit.
-7. Nada con licencia GPL, AGPL o no comercial entra al `.exe`. Revisa [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) antes de agregar una biblioteca.
+8. Nada con licencia GPL, AGPL o no comercial entra al `.exe`. Revisa [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) antes de agregar una biblioteca.
