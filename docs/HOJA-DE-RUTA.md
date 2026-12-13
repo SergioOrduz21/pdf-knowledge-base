@@ -9,7 +9,13 @@ Lo que quedó pendiente de la corrida completa de Braja con la 0.3.0
 ([registro](pruebas/2026-12-13-braja-lote-completo.md)):
 
 - Tabla AASHTO (Tabla 4.1), mitad de arriba: la celda de A-2-6 sale partida («35» y «máx.», «4» y «0 máx.»).
-- Las 68 tablas que siguen con aviso en `tablas_revision.md`: revisar cuáles se pueden arreglar y cuáles quedan como límite conocido.
+- Las 68 tablas que siguen con aviso en `tablas_revision.md`: revisar cuáles se pueden arreglar y cuáles quedan como límite conocido. En la prueba a ciegas con 6 de ellas las cifras salieron bien; lo que se pierde son símbolos de los rótulos (δ′, φ′, Σ, «× 10⁻⁵»).
+- Candidato: unos 9 pasos de ejemplo que van después de «De la ecuación (N),» salen con el número N, y 35 números de ecuación salen repetidos (ver el punto 5 de abajo).
+
+**Propuesta, sin decidir:** antes de arreglar estas tablas, probar si de verdad estorban al
+buscar. La idea es vectorizar los fragmentos de `chunks.jsonl` en el PC (bge-m3 con LanceDB) y
+hacer 20 a 30 preguntas cuya página se conoce. Si las respuestas salen bien con las tablas
+como están, la 0.3.1 puede esperar. Sergio decide si se hace así.
 
 ## Hacia la 1.0
 
@@ -27,6 +33,8 @@ Propuesta de lo que debe cumplirse para llamarla 1.0. Cada punto se puede compro
    *Con la 0.3.0 la mitad de abajo sale bien; falta la celda de A-2-6 arriba (lote 0.3.1).*
 5. En dos capítulos revisados a mano contra el PDF, cada ecuación numerada del libro
    aparece en `formulas.json` con su número, y ningún paso de un ejemplo sale numerado.
+   *Con la 0.3.0, unos 9 pasos de ejemplo del libro completo heredan el número de la
+   ecuación que citan ([registro](pruebas/2026-12-13-braja-lote-completo.md)).*
 6. Las tablas con nota en `tablas_revision.md` se revisan una por una y cada nota es cierta.
 
 ### Un segundo libro
@@ -62,7 +70,7 @@ Propuesta de lo que debe cumplirse para llamarla 1.0. Cada punto se puede compro
 - Las versiones se publicarían en un repositorio público aparte, solo con los zips. Así
   el programa no necesita ninguna clave para leerlas, y el código sigue privado.
 - Más adelante, bajar solo lo que cambió en vez del zip completo (el completo pesa unos
-  340 MB, casi todo librerías que no cambian entre versiones).
+  355 MB, casi todo librerías que no cambian entre versiones).
 - Antes de hacerlo: decidir cómo se comprueba que el archivo bajado es el original (por
   ejemplo con su huella SHA-256 publicada junto a la versión) y qué pasa si la descarga se
   corta a mitad.

@@ -9,6 +9,14 @@ Cada entrada dice: fecha, lo que se vio, la causa, la solución y dónde quedó
 
 ---
 
+### Las fórmulas «Revisar» solo con su LaTeX no se entendían
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en las franjas 99 a 148 y 287 a 336 de Braja, de 106 ecuaciones numeradas, 30 tenían errores pequeños de pix2tex y 12 salían inservibles. Una IA o una persona que leyera solo ese LaTeX no podía saber cuál era la fórmula.
+- **Causa:** pix2tex adivina la forma desde la imagen y a veces cambia letras, subíndices o números. El texto del PDF trae bien las letras y los números, pero no se guardaba junto a la fórmula dudosa.
+- **Solución:** cada fórmula marcada «Revisar» lleva debajo, en los capítulos y en `formulas_revision.md`, el texto tal cual del PDF. No se sigue puliendo pix2tex ([decisión 0027](decisions/0027-formulas-se-quedan-con-texto-del-pdf.md)). En las pruebas a ciegas, LaTeX más ese texto bastaron para entender 14 de 15 fórmulas (primera prueba), 21 de 22 (páginas 287 a 336) y 20 de 20 (libro completo con la 0.3.0).
+- **Dónde:** commit d7af1db, `src/pdfkb/render.py` (`formula_to_markdown`), `src/pdfkb/store.py`, prueba `test_a_doubtful_formula_keeps_the_pdf_text_next_to_its_latex`.
+
 ### Con un rango de páginas, «1. Tamaño de grano» salía como capítulo
 
 - **Fecha:** 12 de diciembre de 2026

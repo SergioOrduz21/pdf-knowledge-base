@@ -54,6 +54,8 @@ Todo pasa por `Block(kind, text, page, level, latex, table_rows, caption, extra,
 | `engines/` | PDF → `list[Block]` | Escribir archivos |
 | `inspect_pdf.py` | ¿Texto o escaneado? | |
 | `glyphs.py` | Letras de la página con su posición: arregla texto dibujado al revés y filas pegadas | Decidir qué es tabla |
+| `textfix.py` | Arreglos de texto roto en los bloques (`clean_blocks`) | |
+| `formula_latex.py` | Números de ecuación, LaTeX con pix2tex y su comparación con las letras del PDF | Decidir qué es fórmula (eso es del motor) |
 | `structure.py` | Niveles de títulos, ruta capítulo/sección | |
 | `extract.py` | Ids y registros de fórmulas, tablas, figuras | |
 | `chunker.py` | Fragmentos para buscar | |
@@ -61,6 +63,8 @@ Todo pasa por `Block(kind, text, page, level, latex, table_rows, caption, extra,
 | `notes.py` | Partir en notas por sección y partes, enlaces | |
 | `store.py` | Escribir la carpeta del libro y `library.json` | |
 | `search.py` | Búsqueda BM25 y formato de la cita | |
+| `revision.py` | Revisar un libro ya convertido contra el PDF original y dejar el registro de la corrida en `docs/pruebas/` | Cambiar la salida: solo la lee |
 | `ui/tk_app.py` | La ventana Tkinter | Ninguna lógica: todo va a `api` |
+| `ui/screen.py` | Tamaño y posición de la ventana, nitidez en Windows con escala de pantalla | |
 | `cli.py` | Comandos de terminal | Ninguna lógica: todo va a `api` |
 | `gui.py` | Atajo viejo que abre `ui/tk_app.py` | |

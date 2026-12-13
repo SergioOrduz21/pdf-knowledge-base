@@ -17,9 +17,9 @@ Empieza aquí. Cada fila te manda al archivo exacto; no hace falta leer todo.
 | [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) | Licencia de cada dependencia y si permite vender cerrado | Vas a agregar una biblioteca o un motor |
 | [RESULTADOS_PRUEBA.md](RESULTADOS_PRUEBA.md) | Qué se probó y cómo salió | Quieres saber qué está verificado |
 | [peso-de-la-app.md](peso-de-la-app.md) | Qué se usa de cada librería, cuánto pesa y qué se podría quitar | Quieres bajar el tamaño del programa |
-| [CAMBIOS.md](CAMBIOS.md) | Qué entró en cada versión (0.2.0, 0.2.1…) | Quieres saber con qué versión probaste algo |
+| [CAMBIOS.md](CAMBIOS.md) | Qué entró en cada versión (0.2.0, 0.2.1, 0.3.0…) | Quieres saber con qué versión probaste algo |
 | [HOJA-DE-RUTA.md](HOJA-DE-RUTA.md) | Qué falta para la 1.0 e ideas para después (actualizador, Colab, logo) | Vas a planear la siguiente versión |
-| [pruebas/README.md](pruebas/README.md) | Errores de cada corrida por tipo y página: nuevos, siguen, arreglados | Quieres ver si un lote mejoró o dañó algo |
+| [pruebas/README.md](pruebas/README.md) | Errores de cada corrida por tipo y página (nuevos, siguen, arreglados) y las pruebas a ciegas | Quieres ver si un lote mejoró o dañó algo |
 | [errores-y-soluciones.md](errores-y-soluciones.md) | Errores que han salido usando pdfkb, su causa y cómo se resolvieron | Algo falla y quieres ver si ya pasó antes |
 | [../README.md](../README.md) | Manual de uso para el usuario final | Quieres saber cómo se usa |
 
@@ -40,9 +40,14 @@ Empieza aquí. Cada fila te manda al archivo exacto; no hace falta leer todo.
 | Nombres de archivos y propiedades YAML | `src/pdfkb/notes.py`, `src/pdfkb/store.py` → `frontmatter`, `note_fields` | |
 | Cómo se ve cada bloque en Markdown | `src/pdfkb/render.py` → `block_to_markdown` | |
 | Fragmentos para buscar (chunks) | `src/pdfkb/chunker.py` | `DEFAULT_MAX_CHARS` |
+| Fórmulas a LaTeX con pix2tex y su comparación con el PDF | `src/pdfkb/formula_latex.py` | `read_formulas_with_pix2tex`, `repair_with_pdf`; ver [decisión 0027](decisions/0027-formulas-se-quedan-con-texto-del-pdf.md) |
+| El texto del PDF bajo las fórmulas «Revisar» | `src/pdfkb/render.py` → `formula_to_markdown` | |
+| Otros arreglos de texto roto en los bloques | `src/pdfkb/textfix.py` → `clean_blocks` | |
+| El registro de errores de cada corrida | `src/pdfkb/revision.py` | Ver [pruebas/README.md](pruebas/README.md) y [decisión 0026](decisions/0026-registro-de-errores-por-corrida.md) |
 | Fórmulas, tablas y figuras aparte | `src/pdfkb/extract.py`, `src/pdfkb/store.py` → `write_tables`, `write_formula_review` | |
 | La búsqueda | `src/pdfkb/search.py` | BM25 sin internet |
 | Carpeta por defecto, comportamiento del .exe | `src/pdfkb/runtime.py` | |
+| Tamaño y posición de la ventana, nitidez con la pantalla al 125 % o 150 % | `src/pdfkb/ui/screen.py` | |
 | Empaquetado del .exe | `packaging/build.py`, `packaging/launcher_*.py` | |
 | Compilación automática en GitHub | `.github/workflows/build-windows.yml` | |
 | Licencias que van junto al .exe | `packaging/build.py` → `copy_license_files`, `BLOCKED_MODULES` | |
