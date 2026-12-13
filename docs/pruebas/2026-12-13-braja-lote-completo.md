@@ -1,0 +1,577 @@
+# Corrida 2026-12-13-braja-lote-completo
+
+Libro: Fundamentos de Ingeniería Geotécnica Braja 4a Edición. Páginas del PDF revisadas: 1 a 658.
+Comparada con: 2026-12-12-braja-0.2.1-completo.
+
+| Tipo | Ahora | Nuevos | Siguen | Arreglados |
+|---|---|---|---|---|
+| Números que no están en la página | 0 | 0 | 0 | 0 |
+| Palabras que no están en la página | 0 | 0 | 0 | 0 |
+| Tablas con aviso | 68 | 0 | 68 | 43 |
+| Fórmulas para revisar | 312 | 0 | 312 | 74 |
+| Capítulos y secciones | 0 | 0 | 0 | 40 |
+
+## Arreglados
+
+### Tablas con aviso (43)
+
+- p. 23: t0001: Algunas cifras venían al revés en el PDF
+- p. 62: t0015: Algunas cifras venían al revés en el PDF
+- p. 64: t0017: Algunas cifras venían al revés en el PDF
+- p. 67: t0018: Algunas cifras venían al revés en el PDF
+- p. 68: t0019: Algunas cifras venían al revés en el PDF
+- p. 68: t0020: Algunas cifras venían al revés en el PDF
+- p. 68: t0021: Algunas cifras venían al revés en el PDF
+- p. 97: t0027: Algunas cifras venían al revés en el PDF
+- p. 111: t0032: Algunas cifras venían al revés en el PDF; Hay texto con letras separadas (probablemente girado) que no pude leer bien
+- p. 118: t0033: Algunas cifras venían al revés en el PDF
+- p. 136: t0040: Algunas cifras venían al revés en el PDF
+- p. 136: t0041: Algunas cifras venían al revés en el PDF
+- p. 143: t0042: Algunas cifras venían al revés en el PDF
+- p. 153: t0045: Algunas cifras venían al revés en el PDF
+- p. 153: t0046: Algunas cifras venían al revés en el PDF
+- p. 188: t0050: Algunas cifras venían al revés en el PDF
+- p. 199: t0057: Algunas cifras venían al revés en el PDF
+- p. 244: t0066: Algunas cifras venían al revés en el PDF
+- p. 245: t0067: Algunas cifras venían al revés en el PDF
+- p. 251: t0068: Algunas cifras venían al revés en el PDF
+- p. 278: t0071: Algunas cifras venían al revés en el PDF
+- p. 290: t0075: Algunas cifras venían al revés en el PDF
+- p. 292: t0076: Algunas cifras venían al revés en el PDF
+- p. 310: t0082: Algunas cifras venían al revés en el PDF
+- p. 311: t0083: Algunas cifras venían al revés en el PDF
+- p. 316: t0086: Algunas cifras venían al revés en el PDF
+- p. 342: t0095: Algunas cifras venían al revés en el PDF
+- p. 350: t0098: Algunas cifras venían al revés en el PDF
+- p. 350: t0099: Algunas cifras venían al revés en el PDF
+- p. 350: t0100: Algunas cifras venían al revés en el PDF
+- p. 351: t0102: Algunas cifras venían al revés en el PDF
+- p. 376: t0106: Algunas cifras venían al revés en el PDF
+- p. 411: t0110: Algunas cifras venían al revés en el PDF
+- p. 535: t0128: Algunas cifras venían al revés en el PDF
+- p. 552: t0144: Algunas cifras venían al revés en el PDF
+- p. 566: t0149: Algunas cifras venían al revés en el PDF
+- p. 579: t0152: Algunas cifras venían al revés en el PDF
+- p. 581: t0153: Algunas cifras venían al revés en el PDF
+- p. 582: t0154: Algunas cifras venían al revés en el PDF
+- p. 594: t0159: Algunas cifras venían al revés en el PDF
+- p. 594: t0160: Algunas cifras venían al revés en el PDF
+- p. 631: t0165: Algunas cifras venían al revés en el PDF
+- p. 642: t0170: Algunas cifras venían al revés en el PDF
+
+### Fórmulas para revisar (74)
+
+- p. 71: ecuación 3.3: no coincide con el texto del PDF (sobra una letra griega; falta v)
+- p. 71: ecuación 3.4: no coincide con el texto del PDF (sobra una letra griega; falta v)
+- p. 75: ecuación 3.21: no coincide con el texto del PDF (falta s, w)
+- p. 75: ecuación 3.23: no coincide con el texto del PDF (sobra una letra griega; falta w)
+- p. 77: ecuación 3.24: no coincide con el texto del PDF (sobra una letra griega, una letra griega; falta n)
+- p. 84: ecuación 3.37: no coincide con el texto del PDF (sobra o, s; falta 0, 5)
+- p. 92: ecuación 3.40: no coincide con el texto del PDF (sobra C, Q)
+- p. 92: ecuación 3.41: no coincide con el texto del PDF (sobra A, v)
+- p. 114: ecuación 5.2: no coincide con el texto del PDF (sobra 0)
+- p. 116: ecuación 5.3: no coincide con el texto del PDF (sobra w; falta v)
+- p. 117: ecuación 5.5: no coincide con el texto del PDF (sobra o, una letra griega)
+- p. 124: ecuación 5.15: no coincide con el texto del PDF (sobra C, I)
+- p. 124: ecuación 5.16: no coincide con el texto del PDF (sobra O, una letra griega)
+- p. 130: ecuación 5.25: no coincide con el texto del PDF (sobra 0, una letra griega)
+- p. 139: ecuación 6.3: no coincide con el texto del PDF (sobra una letra griega)
+- p. 140: ecuación 6.4: no coincide con el texto del PDF (sobra una letra griega)
+- p. 140: ecuación 6.5: pix2tex no pudo leer esta fórmula (salió vacía o solo con espacios y puntos), así que no guardé su LaTeX. Pásala a mano mirando el PDF
+- p. 141: ecuación 6.6: no coincide con el texto del PDF (sobra una letra griega; falta v)
+- p. 141: ecuación 6.7: no coincide con el texto del PDF (sobra una letra griega, una letra griega, una letra griega; falta v, v, v)
+- p. 142: ecuación 6.8: no coincide con el texto del PDF (falta A, v)
+- p. 142: ecuación 6.9: no coincide con el texto del PDF (sobra una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega; falta v, v, v, v, v, v, v, v, v, v)
+- p. 144: ecuación 6.14: no coincide con el texto del PDF (sobra una letra griega; falta v)
+- p. 150: ecuación 6.23: no coincide con el texto del PDF (sobra una letra griega, una letra griega)
+- p. 155: ecuación 6.33: no coincide con el texto del PDF (sobra una letra griega, una letra griega, una letra griega, una letra griega, una letra griega; falta v, v, v, v, v)
+- p. 165: ecuación 7.3: no coincide con el texto del PDF (sobra una letra griega; falta v)
+- p. 167: ecuación 7.6: no coincide con el texto del PDF (sobra una letra griega, una letra griega, una letra griega, una letra griega)
+- p. 168: ecuación 7.9: no coincide con el texto del PDF (sobra una letra griega)
+- p. 178: ecuación 8.2: no coincide con el texto del PDF (sobra O, O, una letra griega, una letra griega, una letra griega; falta A, v, v, v, v)
+- p. 189: ecuación 8.18: no coincide con el texto del PDF (sobra una letra griega)
+- p. 190: ecuación 8.19: no coincide con el texto del PDF (sobra una letra griega)
+- p. 191: ecuación 8.21: no coincide con el texto del PDF (sobra una letra griega)
+- p. 191: ecuación 8.22: no coincide con el texto del PDF (sobra una letra griega)
+- p. 193: ecuación 8.24: no coincide con el texto del PDF (sobra una letra griega)
+- p. 197: ecuación 8.33: no coincide con el texto del PDF (sobra 2, 2, 3, una letra griega, una letra griega, una letra griega; falta I, q)
+- p. 205: ecuación 9.1: no coincide con el texto del PDF (sobra una letra griega)
+- p. 210: ecuación 9.5: no coincide con el texto del PDF (sobra una letra griega; falta v)
+- p. 210: ecuación 9.6: no coincide con el texto del PDF (sobra una letra griega, una letra griega, una letra griega; falta A, v, v, v)
+- p. 211: ecuación 9.7: no coincide con el texto del PDF (sobra una letra griega, una letra griega; falta s)
+- p. 211: ecuación 9.9: no coincide con el texto del PDF (sobra una letra griega)
+- p. 216: ecuación 9.14: no coincide con el texto del PDF (sobra una letra griega)
+- p. 216: ecuación 9.15: no coincide con el texto del PDF (sobra una letra griega, una letra griega)
+- p. 216: ecuación 9.16: no coincide con el texto del PDF (sobra una letra griega)
+- p. 217: ecuación 9.17: no coincide con el texto del PDF (sobra una letra griega, una letra griega)
+- p. 217: ecuación 9.18: no coincide con el texto del PDF (sobra una letra griega)
+- p. 217: ecuación 9.19: no coincide con el texto del PDF (sobra una letra griega)
+- p. 218: ecuación 9.24: no coincide con el texto del PDF (sobra 0, 9)
+- p. 223: ecuación 9.27: no coincide con el texto del PDF (sobra una letra griega, una letra griega)
+- p. 226: ecuación 9.31: no coincide con el texto del PDF (sobra una letra griega; falta v)
+- p. 227: ecuación 9.36: no coincide con el texto del PDF (sobra o, o, o, o, una letra griega, una letra griega; falta v, v)
+- p. 228: ecuación 9.37: no coincide con el texto del PDF (sobra una letra griega; falta v)
+- p. 232: ecuación 9.45: no coincide con el texto del PDF (sobra una letra griega; falta v)
+- p. 236: ecuación 9.46: no coincide con el texto del PDF (sobra una letra griega, una letra griega, una letra griega, una letra griega)
+- p. 237: ecuación 9.47: no coincide con el texto del PDF (sobra una letra griega)
+- p. 239: ecuación 9.50: no coincide con el texto del PDF (sobra una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega; falta v, v)
+- p. 270: ecuación 10.19: no coincide con el texto del PDF (sobra 0; falta u)
+- p. 275: ecuación 10.24: no coincide con el texto del PDF (sobra una letra griega)
+- p. 296: ecuación 11.5: no coincide con el texto del PDF (sobra o, una letra griega; falta 0)
+- p. 296: ecuación 11.6: no coincide con el texto del PDF (sobra una letra griega, una letra griega)
+- p. 298: ecuación 11.10: no coincide con el texto del PDF (sobra una letra griega, una letra griega; falta v, v)
+- p. 314: ecuación 12.3: no coincide con el texto del PDF (sobra G, O)
+- p. 329: ecuación 12.35: no coincide con el texto del PDF (sobra C, I)
+- p. 383: ecuación 13.43: no coincide con el texto del PDF (sobra una letra griega, una letra griega, una letra griega)
+- p. 387: ecuación 13.46: no coincide con el texto del PDF (sobra una letra griega, una letra griega)
+- p. 388: ecuación 13.49: no coincide con el texto del PDF (sobra una letra griega, una letra griega)
+- p. 446: ecuación 15.7: no coincide con el texto del PDF (sobra e, una letra griega; falta c, v)
+- p. 447: ecuación 15.8: no coincide con el texto del PDF (sobra una letra griega; falta v)
+- p. 503: ecuación 16.4: no coincide con el texto del PDF (sobra Q, Q, S; falta 0, 3, q, q)
+- p. 503: ecuación 16.5: no coincide con el texto del PDF (sobra 9, Q, Q, S; falta 0, 3, q, q)
+- p. 517: ecuación 16.37: no coincide con el texto del PDF (falta o)
+- p. 517: ecuación 16.38: no coincide con el texto del PDF (falta o)
+- p. 527: ecuación 16.48: no coincide con el texto del PDF (sobra c; falta e)
+- p. 545: ecuación 17.15: no coincide con el texto del PDF (sobra S; falta 5)
+- p. 604: ecuación 18.67: no coincide con el texto del PDF (sobra una letra griega)
+- p. 622: ecuación 19.13: no coincide con el texto del PDF (sobra una letra griega)
+
+### Capítulos y secciones (40)
+
+- no salió la sección 1.1 como título
+- no salió la sección 1.2 como título
+- no salió la sección 1.6 como título
+- no salió la sección 1.7 como título
+- no salió la sección 10.1 como título
+- no salió la sección 10.2 como título
+- no salió la sección 11.1 como título
+- no salió la sección 12.1 como título
+- no salió la sección 12.6 como título
+- no salió la sección 13.1 como título
+- no salió la sección 14.1 como título
+- no salió la sección 14.2 como título
+- no salió la sección 15.1 como título
+- no salió la sección 15.2 como título
+- no salió la sección 16.1 como título
+- no salió la sección 16.5 como título
+- no salió la sección 17.1 como título
+- no salió la sección 17.2 como título
+- no salió la sección 18.1 como título
+- no salió la sección 18.2 como título
+- no salió la sección 19.1 como título
+- no salió la sección 2.2 como título
+- no salió la sección 3.1 como título
+- no salió la sección 3.2 como título
+- no salió la sección 4.1 como título
+- no salió la sección 4.2 como título
+- no salió la sección 5.1 como título
+- no salió la sección 5.2 como título
+- no salió la sección 5.4 como título
+- no salió la sección 5.6 como título
+- no salió la sección 6.1 como título
+- no salió la sección 6.2 como título
+- no salió la sección 7.1 como título
+- no salió la sección 7.2 como título
+- no salió la sección 8.1 como título
+- no salió la sección 8.2 como título
+- no salió la sección 8.3 como título
+- no salió la sección 8.5 como título
+- no salió la sección 9.1 como título
+- no salió la sección 9.2 como título
+
+## Siguen
+
+### Tablas con aviso (68)
+
+- p. 26: t0002: Hay texto con letras separadas (probablemente girado) que no pude leer bien
+- p. 32: t0003: Unas filas tenían palabras al revés repartidas entre celdas
+- p. 39: t0005: Unas filas tenían palabras al revés repartidas entre celdas; Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF
+- p. 40: t0006: Una fila juntaba varias filas del libro; Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF
+- p. 42: t0007: Una fila juntaba varias filas del libro
+- p. 49: t0009: Una fila juntaba varias filas del libro
+- p. 54: t0011: Una fila juntaba varias filas del libro; Un valor había quedado solo en la fila de abajo
+- p. 55: t0012: La tabla empieza con números y no tiene fila de títulos. En el PDF los títulos pueden estar dibujados como figura y no como texto
+- p. 59: t0014: La tabla empieza con números y no tiene fila de títulos. En el PDF los títulos pueden estar dibujados como figura y no como texto
+- p. 63: t0016: Una fila juntaba varias filas del libro
+- p. 76: t0023: Una fila juntaba varias filas del libro
+- p. 100: t0028: Unas filas tenían palabras al revés repartidas entre celdas; Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF
+- p. 104: t0029: Docling no pudo ubicar 7 de 277 textos de esta tabla en su cuadrícula de 15x5: puede faltar un valor o estar en otra celda; Hay texto con letras separadas (probablemente girado) que no pude leer bien; Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF
+- p. 110: t0030: Una fila juntaba varias filas del libro; Hay texto con letras separadas (probablemente girado) que no pude leer bien; Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF
+- p. 121: t0034: Una fila juntaba varias filas del libro; Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF
+- p. 122: t0036: Una fila juntaba varias filas del libro
+- p. 123: t0037: Una fila juntaba varias filas del libro; Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF
+- p. 135: t0038: Una fila juntaba varias filas del libro
+- p. 135: t0039: Una fila juntaba varias filas del libro
+- p. 194: t0054: Docling no pudo ubicar 1 de 127 textos de esta tabla en su cuadrícula de 19x7: puede faltar un valor o estar en otra celda
+- p. 197: t0055: Docling no pudo ubicar 1 de 145 textos de esta tabla en su cuadrícula de 14x11: puede faltar un valor o estar en otra celda
+- p. 200: t0058: Una fila juntaba varias filas del libro; Hay texto con letras separadas (probablemente girado) que no pude leer bien; Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF
+- p. 218: t0059: Unas filas tenían palabras al revés repartidas entre celdas
+- p. 244: t0065: Una fila juntaba varias filas del libro
+- p. 260: t0069: Hay texto con letras separadas (probablemente girado) que no pude leer bien; Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF
+- p. 284: t0072: Una fila juntaba varias filas del libro
+- p. 290: t0074: Hay texto con letras separadas (probablemente girado) que no pude leer bien
+- p. 293: t0077: Unas filas tenían palabras al revés repartidas entre celdas
+- p. 302: t0079: Docling no pudo ubicar 2 de 181 textos de esta tabla en su cuadrícula de 29x6: puede faltar un valor o estar en otra celda; Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF
+- p. 304: t0081: Hay texto con letras separadas (probablemente girado) que no pude leer bien
+- p. 317: t0088: Una fila juntaba varias filas del libro
+- p. 319: t0090: Una fila juntaba varias filas del libro
+- p. 324: t0091: Una fila juntaba varias filas del libro
+- p. 334: t0092: Una fila juntaba varias filas del libro
+- p. 338: t0093: Una fila juntaba varias filas del libro
+- p. 343: t0096: Una fila juntaba varias filas del libro
+- p. 346: t0097: Unas filas tenían palabras al revés repartidas entre celdas
+- p. 350: t0101: Una fila juntaba varias filas del libro
+- p. 352: t0103: Una fila juntaba varias filas del libro
+- p. 386: t0108: Una fila juntaba varias filas del libro
+- p. 393: t0109: Una fila juntaba varias filas del libro
+- p. 428: t0112: Docling no pudo ubicar 2 de 235 textos de esta tabla en su cuadrícula de 31x8: puede faltar un valor o estar en otra celda
+- p. 428: t0113: Docling no pudo ubicar 2 de 235 textos de esta tabla en su cuadrícula de 31x8: puede faltar un valor o estar en otra celda
+- p. 446: t0118: Unas filas tenían palabras al revés repartidas entre celdas
+- p. 452: t0119: Una fila juntaba varias filas del libro; Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF
+- p. 456: t0120: Una fila juntaba varias filas del libro; Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF
+- p. 465: t0121: Unas filas tenían palabras al revés repartidas entre celdas; Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF
+- p. 479: t0123: Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF
+- p. 544: t0139: Una fila juntaba varias filas del libro
+- p. 547: t0140: Una fila juntaba varias filas del libro; Un valor había quedado solo en la fila de abajo; Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF
+- p. 548: t0143: Hay texto con letras separadas (probablemente girado) que no pude leer bien; Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF
+- p. 557: t0146: Hay texto con letras separadas (probablemente girado) que no pude leer bien
+- p. 558: t0147: Una fila juntaba varias filas del libro
+- p. 573: t0150: Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF
+- p. 583: t0155: Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF
+- p. 586: t0156: Una fila juntaba varias filas del libro
+- p. 621: t0162: Una fila juntaba varias filas del libro
+- p. 624: t0163: Hay texto con letras separadas (probablemente girado) que no pude leer bien
+- p. 631: t0164: Unas filas tenían palabras al revés repartidas entre celdas
+- p. 632: t0166: Una fila juntaba varias filas del libro
+- p. 632: t0167: Una fila juntaba varias filas del libro
+- p. 640: t0168: Unas filas tenían palabras al revés repartidas entre celdas
+- p. 641: t0169: Hay texto con letras separadas (probablemente girado) que no pude leer bien
+- p. 644: t0171: Unas filas tenían palabras al revés repartidas entre celdas
+- p. 646: t0174: Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF
+- p. 646: t0175: Hay texto con letras separadas (probablemente girado) que no pude leer bien; Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF
+- p. 648: t0182: Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF
+- p. 648: t0185: Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF
+
+### Fórmulas para revisar (312)
+
+- p. 57: ecuación 2.2: no coincide con el texto del PDF (sobra v; falta una letra griega)
+- p. 57: ecuación 2.4: pix2tex no pudo leer esta fórmula (salió vacía o solo con espacios y puntos), así que no guardé su LaTeX. Pásala a mano mirando el PDF
+- p. 58: ecuación 2.5: no coincide con el texto del PDF (sobra I, J; falta D, K, L, c, i, m, m, m, m, n, t, t)
+- p. 58: ecuación 2.6: no coincide con el texto del PDF (falta K, m, n)
+- p. 71: ecuación 3.5: no coincide con el texto del PDF (sobra n)
+- p. 72: ecuación 3.10: no coincide con el texto del PDF (sobra c, c, c, o, o, o, s, una letra griega, una letra griega; falta 1, V, V, W, W, W, w)
+- p. 77: ecuación 3.28: no coincide con el texto del PDF (sobra u; falta a, w)
+- p. 83: ecuación 3.31: no coincide con el texto del PDF (falta 1, d, d, i, i, m, m, n, n, una letra griega, una letra griega)
+- p. 92: ecuación 3.39: no coincide con el texto del PDF (sobra una letra griega)
+- p. 92: ecuación 3.42: no coincide con el texto del PDF (sobra j; falta 2, f, m)
+- p. 93: ecuación 3.43: no coincide con el texto del PDF (sobra i)
+- p. 116: ecuación 5.4: no coincide con el texto del PDF (sobra 1, G, G, o, o, una letra griega; falta g, g, m)
+- p. 118: ecuación 5.7: no coincide con el texto del PDF (sobra i, l, l, l, o; falta a, a, a, c, d, e, p, p, r, t, u, u)
+- p. 123: ecuación 5.9: no coincide con el texto del PDF (sobra n; falta 0)
+- p. 124: ecuación 5.10: no coincide con el texto del PDF (sobra v)
+- p. 124: ecuación 5.13: no coincide con el texto del PDF (sobra 1, i; falta l)
+- p. 124: ecuación 5.14: no coincide con el texto del PDF (sobra G, o, p, v; falta 2, 6, 8, N, m, t)
+- p. 125: ecuación 5.16: no coincide con el texto del PDF (sobra 4, L; falta 0, 0, 0, 0, 1, 1, 1, 1, 2, 3, 3, 6, 7, 7, 7, 8, 8, 9, 9, 9, 9, 9, E, I, M, P, a, c, c, i, n, n, o, o, o, p, u, w)
+- p. 125: ecuación 5.19: no coincide con el texto del PDF (sobra 2, E, F, K, N, O, P, T, U, d, d, d, f, m, o, t; falta p, p)
+- p. 128: ecuación 5.21: no coincide con el texto del PDF (sobra 0, 0, 9)
+- p. 138: ecuación 6.1: no coincide con el texto del PDF (falta P, V, a, c, d, d, d, e, e, e, i, i, l, l, n, o, o, r)
+- p. 142: ecuación 6.10: no coincide con el texto del PDF (falta V, v)
+- p. 143: ecuación 6.12: no coincide con el texto del PDF (falta 1, 1, T, T, T, u, una letra griega, una letra griega)
+- p. 143: ecuación 6.13: no coincide con el texto del PDF (sobra 1, una letra griega)
+- p. 150: ecuación 6.25: no coincide con el texto del PDF (sobra 0, una letra griega, una letra griega; falta i)
+- p. 150: ecuación 6.26: no coincide con el texto del PDF (sobra i; falta F, S, a, a, c, d, e, f, f, l, m, o, o, r, r, t)
+- p. 150: ecuación 6.27: no coincide con el texto del PDF (sobra Z, j, o, una letra griega; falta 1, F, S, l)
+- p. 150: ecuación 6.28: no coincide con el texto del PDF (sobra 0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 9, 9, D, I, I, N, Z, Z, e, e, e, i, una letra griega, una letra griega; falta F, S, f, l)
+- p. 154: ecuación 6.28: no coincide con el texto del PDF (sobra 8, x, una letra griega; falta s)
+- p. 154: ecuación 6.31: no coincide con el texto del PDF (sobra l; falta 2, 3, H, v)
+- p. 156: ecuación 6.37: no coincide con el texto del PDF (sobra s; falta 3, 3, H, V, k, n)
+- p. 157: ecuación 6.38: no coincide con el texto del PDF (falta k)
+- p. 158: ecuación 6.41: no coincide con el texto del PDF (sobra b, b, c, c, e, e, j, j, t, t, una letra griega, una letra griega; falta 1, 2, 2, 2, 7, 7, H, g, h, h, l, q)
+- p. 165: ecuación 7.2: no coincide con el texto del PDF (sobra A; falta h, i, k, v, x, x, x)
+- p. 168: ecuación 7.11: no coincide con el texto del PDF (sobra T, a; falta c, d, f, i, t)
+- p. 168: ecuación 7.7: no coincide con el texto del PDF (sobra 0; falta 2, 2, 3, 3, h, h, k, l, l)
+- p. 169: ecuación 7.12: no coincide con el texto del PDF (sobra A, A, H, k, l, l, n, n, q, una letra griega; falta 0, 8, N, d)
+- p. 171: ecuación 7.14: no coincide con el texto del PDF (sobra 6; falta 0, 2, 2, 2, 2, h, h, k, k, o, x, x, z, z)
+- p. 178: ecuación 8.1: no coincide con el texto del PDF (sobra una letra griega, una letra griega)
+- p. 182: ecuación 8.6: no coincide con el texto del PDF (sobra una letra griega, una letra griega)
+- p. 182: ecuación 8.7: no coincide con el texto del PDF (sobra O, una letra griega)
+- p. 182: ecuación 8.9: no coincide con el texto del PDF (sobra u, u; falta a, a, t)
+- p. 185: ecuación 8.10: no coincide con el texto del PDF (sobra una letra griega; falta z)
+- p. 188: ecuación 8.14: no coincide con el texto del PDF (falta w)
+- p. 189: ecuación 8.16: no coincide con el texto del PDF (sobra una letra griega; falta z)
+- p. 189: ecuación 8.17: no coincide con el texto del PDF (sobra una letra griega, una letra griega; falta 3, L, r, r, z, z, z)
+- p. 193: ecuación 8.25: no coincide con el texto del PDF (falta 2, I)
+- p. 194: ecuación 8.28: no coincide con el texto del PDF (sobra una letra griega; falta y)
+- p. 195: ecuación 8.29: no coincide con el texto del PDF (sobra R; falta 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, a, m, m, m, m, m, n, n, n, n, n, t)
+- p. 197: ecuación 8.36: no coincide con el texto del PDF (falta 2)
+- p. 206: ecuación 9.3: pix2tex no pudo leer esta fórmula (salió vacía o solo con espacios y puntos), así que no guardé su LaTeX. Pásala a mano mirando el PDF
+- p. 211: ecuación 9.8: no coincide con el texto del PDF (sobra una letra griega)
+- p. 215: ecuación 9.11: no coincide con el texto del PDF (sobra una letra griega)
+- p. 215: ecuación 9.12: no coincide con el texto del PDF (sobra una letra griega, una letra griega, una letra griega; falta V, V, e)
+- p. 224: ecuación 9.15: no coincide con el texto del PDF (sobra 1, 9, M, Q, u, y, y; falta 0, 0, 3, 3, 4, 5, O, O, e, g, q, una letra griega)
+- p. 225: ecuación 9.28: no coincide con el texto del PDF (sobra 1, e, una letra griega; falta 2, 8)
+- p. 228: ecuación 9.38: no coincide con el texto del PDF (sobra 7, G, I, M, M, S, una letra griega; falta H, a, e, n, s, u, z)
+- p. 228: ecuación 9.40: no coincide con el texto del PDF (sobra a, t; falta d, r)
+- p. 229: ecuación 9.41: no coincide con el texto del PDF (sobra 1, m, m, una letra griega, una letra griega; falta 0, a, v)
+- p. 229: ecuación 9.42: no coincide con el texto del PDF (sobra 3, 7, 7, C, C, I, I, O, O, R, d, o, una letra griega; falta 8, 9, U, U)
+- p. 229: ecuación 9.43: no coincide con el texto del PDF (sobra C, C, una letra griega, una letra griega; falta 1)
+- p. 231: ecuación 9.44: no coincide con el texto del PDF (sobra 0, 1, 4, 8, C, C, I; falta 5, c, c, d, d, o, r, t, v)
+- p. 237: ecuación 9.16: no coincide con el texto del PDF (sobra a, a, d, e, e, n, n, o, s, s, s, s, x, x)
+- p. 239: ecuación 9.48: no coincide con el texto del PDF (sobra O; falta m, v, una letra griega)
+- p. 239: ecuación 9.49: no coincide con el texto del PDF (sobra O, O, O; falta una letra griega, una letra griega, una letra griega)
+- p. 239: ecuación 9.51: no coincide con el texto del PDF (sobra t; falta H, o, v, v)
+- p. 240: ecuación 9.52: no coincide con el texto del PDF (sobra v; falta e, n, t)
+- p. 241: ecuación 9.55: no coincide con el texto del PDF (sobra 6, c)
+- p. 253: ecuación 10.6: no coincide con el texto del PDF (sobra una letra griega, una letra griega; falta 1, O, a, a, c, c, o, t)
+- p. 253: ecuación 10.8: no coincide con el texto del PDF (sobra D, k, k, k, k, k, k, una letra griega; falta 2, e, n, s)
+- p. 256: ecuación 10.10: no coincide con el texto del PDF (sobra t; falta c)
+- p. 256: ecuación 10.11: no coincide con el texto del PDF (sobra f, i; falta a, a, c, d, e, e, l, r, t, t)
+- p. 257: ecuación 10.14: no coincide con el texto del PDF (sobra i, i, i, una letra griega, una letra griega; falta l, l, u, u)
+- p. 258: ecuación 10.15: no coincide con el texto del PDF (sobra h; falta l, u)
+- p. 266: ecuación 10.18: no coincide con el texto del PDF (sobra O, f, g, r, una letra griega, una letra griega; falta 1, n, t)
+- p. 274: ecuación 10.22: no coincide con el texto del PDF (sobra O; falta una letra griega)
+- p. 275: ecuación 10.23: no coincide con el texto del PDF (sobra una letra griega)
+- p. 275: ecuación 10.25: no coincide con el texto del PDF (sobra f)
+- p. 280: ecuación 10.27: no coincide con el texto del PDF (sobra Q; falta q)
+- p. 282: ecuación 10.29: no coincide con el texto del PDF (sobra S; falta s)
+- p. 283: ecuación 10.30: no coincide con el texto del PDF (sobra C, C; falta c, c)
+- p. 283: ecuación 10.9: no coincide con el texto del PDF (sobra 1, A, G, O, v, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega; falta a, a, a, a, a, b, d, e, e, i, i, i, i, i, l, l, l, l, n, n, o, o, o, o, r, r, r, s, s, s, s, t, t, u, x)
+- p. 295: ecuación 11.4: no coincide con el texto del PDF (sobra F, F, I, b, b, j, r, t; falta e, f, f, g, i, i, n, n, s, u, u)
+- p. 297: ecuación 11.8: no coincide con el texto del PDF (falta 1, 1, f, f, o, p, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega)
+- p. 300: ecuación 11.11: no coincide con el texto del PDF (falta 1, f, p, v, una letra griega, una letra griega, una letra griega)
+- p. 301: ecuación 11.12: no coincide con el texto del PDF (sobra O, b, b, c, c, e, e, e, j, j, o, p, t, t, x; falta 1)
+- p. 302: ecuación 11.13: no coincide con el texto del PDF (falta d)
+- p. 302: ecuación 11.15: no coincide con el texto del PDF (falta r)
+- p. 302: ecuación 11.16: no coincide con el texto del PDF (falta 1, e, e, m, o, p, r)
+- p. 304: ecuación 11.17: no coincide con el texto del PDF (sobra C, C, G, P; falta 1, 4, 6, T, U, a, p, v, v, v)
+- p. 304: ecuación 11.18: no coincide con el texto del PDF (sobra 9, una letra griega, una letra griega)
+- p. 305: ecuación 11.17: no coincide con el texto del PDF (sobra 0, e, e, e, e, e, n, n, p, p, p, x, x, x, una letra griega, una letra griega, una letra griega)
+- p. 305: ecuación 11.19: no coincide con el texto del PDF (sobra o, t; falta d, r)
+- p. 323: ecuación 12.22: no coincide con el texto del PDF (sobra una letra griega; falta a, b, d, e, o, r, z)
+- p. 324: ecuación 12.25: no coincide con el texto del PDF (sobra 1, F, a, a, e, e, e, o, s, s, t, t, t, t, t, u, u, u, u, u, v, v, w, y, y)
+- p. 325: ecuación 12.29: no coincide con el texto del PDF (falta V)
+- p. 325: ecuación 12.30: no coincide con el texto del PDF (sobra C, C, i, l; falta c, c, n)
+- p. 326: ecuación 12.32b: no coincide con el texto del PDF (falta 0, 1)
+- p. 328: ecuación 12.33: no coincide con el texto del PDF (sobra h, t; falta c, c, i)
+- p. 329: ecuación 12.34: no coincide con el texto del PDF (sobra E; falta 1, 1, 5, e, e, g, l, t)
+- p. 329: ecuación 12.36: no coincide con el texto del PDF (sobra c, p, q; falta una letra griega)
+- p. 329: ecuación 12.37a: no coincide con el texto del PDF (sobra 1, 9, 9, G, c, c, c, c, c, d, d, e, e, e, m, n, n, n, n, n, o, o, o, r, s, s, u, u, u, u, w, y, y, y; falta 8, a)
+- p. 330: ecuación 12.37b: no coincide con el texto del PDF (sobra a, a, a, a, p, p, p; falta o)
+- p. 331: ecuación 12.38: no coincide con el texto del PDF (sobra x; falta g, o, o, q, una letra griega)
+- p. 331: ecuación 12.39: no coincide con el texto del PDF (falta a, a, e, e, n, n, r)
+- p. 331: ecuación 12.40: no coincide con el texto del PDF (sobra N, c, i, u; falta 0, 0, 2, 4, 4, 5, 5, 5, M, p)
+- p. 331: ecuación 12.41: no coincide con el texto del PDF (sobra q; falta N)
+- p. 332: ecuación 12.43: no coincide con el texto del PDF (sobra l, l; falta i, n)
+- p. 334: ecuación 12.47: no coincide con el texto del PDF (sobra una letra griega; falta V, v)
+- p. 335: ecuación 12.50: no coincide con el texto del PDF (sobra una letra griega, una letra griega)
+- p. 335: ecuación 12.51: no coincide con el texto del PDF (sobra 1, G, l, una letra griega; falta n, o)
+- p. 336: ecuación 12.52: no coincide con el texto del PDF (sobra R, R, una letra griega)
+- p. 337: ecuación 12.55: no coincide con el texto del PDF (falta 2)
+- p. 338: ecuación 12.57: no coincide con el texto del PDF (sobra 6, i, i, t, t; falta c, e, e, l, l, o, o, r, u, u)
+- p. 338: ecuación 12.58: no coincide con el texto del PDF (sobra f, t, t, x; falta 1, a, c, c, d, e, g, i, l, l, l, n, o, o, o, o, s, z)
+- p. 342: ecuación 12.60: no coincide con el texto del PDF (sobra 4, j, j, j, o, o, r, w; falta 2, Z, a, a, a, a, c, c, e, l, p, p, s, u, x)
+- p. 342: ecuación 12.61: no coincide con el texto del PDF (sobra 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, c, v, v, v, v, v, v, v, v, v, v, v, v, v, v, v, v, v; falta l, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega)
+- p. 344: ecuación 12.61: no coincide con el texto del PDF (sobra 6, 6, 6, v; falta 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, T, Z, n, o, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega)
+- p. 345: ecuación 12.62: no coincide con el texto del PDF (sobra v; falta una letra griega)
+- p. 345: ecuación 12.63: no coincide con el texto del PDF (sobra v; falta una letra griega)
+- p. 356: ecuación 13.2: no coincide con el texto del PDF (sobra f, una letra griega, una letra griega)
+- p. 357: ecuación 13.7: no coincide con el texto del PDF (sobra F, S, c, s, una letra griega, una letra griega)
+- p. 358: ecuación 13.10: no coincide con el texto del PDF (sobra d, i; falta L, a, e)
+- p. 358: ecuación 13.11: no coincide con el texto del PDF (sobra una letra griega)
+- p. 358: ecuación 13.12: no coincide con el texto del PDF (sobra B, j; falta una letra griega)
+- p. 358: ecuación 13.14: no coincide con el texto del PDF (sobra H, una letra griega)
+- p. 358: ecuación 13.15: no coincide con el texto del PDF (sobra l, l, l, l; falta S, S, n, n)
+- p. 359: ecuación 13.18: no coincide con el texto del PDF (falta t)
+- p. 362: ecuación 13.20: no coincide con el texto del PDF (sobra N, S, o; falta 1, 2, 2, H, s, s, una letra griega)
+- p. 362: ecuación 13.21: no coincide con el texto del PDF (sobra B, B, D, D, D, D, D, D, G, H, O, S, S; falta e, n, s, s, una letra griega, una letra griega, una letra griega)
+- p. 363: ecuación 13.22: no coincide con el texto del PDF (falta 1, 2, H, c, e, e, e, e, n, n, n, n, o, s, s, s, s, s, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega)
+- p. 363: ecuación 13.23: no coincide con el texto del PDF (sobra T, a; falta 1, 2, una letra griega)
+- p. 363: ecuación 13.25: no coincide con el texto del PDF (sobra a, c, c, c, c, c, c, r; falta n, n, n, n, n, n, n, s, una letra griega)
+- p. 366: ecuación 13.32: no coincide con el texto del PDF (sobra una letra griega, una letra griega; falta W, W)
+- p. 367: ecuación 13.33: no coincide con el texto del PDF (falta ˆ)
+- p. 368: ecuación 13.38: no coincide con el texto del PDF (falta d, r, u)
+- p. 373: ecuación 13.40: no coincide con el texto del PDF (falta ˆ, ˆ)
+- p. 383: ecuación 13.44: no coincide con el texto del PDF (falta 1, W, a, a, e, n, n, n, n, s, una letra griega)
+- p. 385: ecuación 13.45: no coincide con el texto del PDF (falta W, a, a, e, n, n, n, n, p, s, una letra griega)
+- p. 387: ecuación 13.47: no coincide con el texto del PDF (sobra M; falta F, L, N, S, T, W, W, e, n, n, n, n, n, o, r, s, s, una letra griega, una letra griega)
+- p. 388: ecuación 13.48: no coincide con el texto del PDF (sobra J, Y; falta a, a, r, r)
+- p. 388: ecuación 13.50: no coincide con el texto del PDF (sobra S; falta a, a, s)
+- p. 388: ecuación 13.52: no coincide con el texto del PDF (sobra Q, S; falta 1, W, a, a, a, b, c, n, n, n, s, t, una letra griega, una letra griega)
+- p. 388: ecuación 13.53: no coincide con el texto del PDF (sobra S; falta a, a, s, t)
+- p. 389: ecuación 13.54: no coincide con el texto del PDF (sobra una letra griega, una letra griega, una letra griega; falta e, l)
+- p. 389: ecuación 13.55: no coincide con el texto del PDF (sobra una letra griega, una letra griega; falta z, z)
+- p. 389: ecuación 13.56: no coincide con el texto del PDF (sobra una letra griega; falta 1, H, H, a, a, m, z, z)
+- p. 389: ecuación 13.57: no coincide con el texto del PDF (falta H, H, a, a, b, m, n, una letra griega)
+- p. 401: ecuación 14.1: no coincide con el texto del PDF (sobra O, O; falta una letra griega, una letra griega)
+- p. 401: ecuación 14.2: no coincide con el texto del PDF (sobra N; falta una letra griega)
+- p. 402: ecuación 14.5: no coincide con el texto del PDF (sobra 6, 6, a, d; falta n, o, o, o, t)
+- p. 402: ecuación 14.6: no coincide con el texto del PDF (sobra m, n, o, o, s, s, t; falta a, d, r, u)
+- p. 402: ecuación 14.7: no coincide con el texto del PDF (sobra l; falta a, d, d, e)
+- p. 404: ecuación 14.11: no coincide con el texto del PDF (sobra una letra griega)
+- p. 404: ecuación 14.12: no coincide con el texto del PDF (sobra una letra griega, una letra griega, una letra griega, una letra griega)
+- p. 404: ecuación 14.13: no coincide con el texto del PDF (sobra 4, 4, 4, 4, F, G, a, x; falta 1, 2, 2, 2, A, A, A, A, C, H, I, J, K, K, e, o, w, una letra griega, una letra griega)
+- p. 404: ecuación 14.9: no coincide con el texto del PDF (sobra 6, una letra griega; falta t)
+- p. 408: ecuación 14.18: no coincide con el texto del PDF (falta o)
+- p. 409: ecuación 14.20: no coincide con el texto del PDF (sobra O, O; falta una letra griega, una letra griega)
+- p. 414: ecuación 14.32: no coincide con el texto del PDF (falta H)
+- p. 417: ecuación 14.16: no coincide con el texto del PDF (sobra a; falta o)
+- p. 417: ecuación 14.35: no coincide con el texto del PDF (sobra c; falta z)
+- p. 418: ecuación 14.42: no coincide con el texto del PDF (sobra 6, V, f, h, t, u, una letra griega; falta 1, 1, 1, 4, L, a, a, b, d, i, m, n, o, r, r, r, s)
+- p. 419: ecuación 14.2: no coincide con el texto del PDF (sobra C, V; falta o, z, una letra griega)
+- p. 424: ecuación 14.44: no coincide con el texto del PDF (falta 2, a, c, c, n, o, o, s, t)
+- p. 427: ecuación 14.46: no coincide con el texto del PDF (sobra i; falta e)
+- p. 427: ecuación 14.47: no coincide con el texto del PDF (sobra s; falta W)
+- p. 427: ecuación 14.48: no coincide con el texto del PDF (sobra C, e, e, n, n, r, v, una letra griega; falta 0, 2, 2, 2, 9, H, o)
+- p. 427: ecuación 14.51: no coincide con el texto del PDF (falta e, n, s, una letra griega, una letra griega, una letra griega)
+- p. 431: ecuación 14.53: no coincide con el texto del PDF (sobra C, S, S; falta c, s, s)
+- p. 435: ecuación 14.18: no coincide con el texto del PDF (sobra una letra griega)
+- p. 435: ecuación 14.20: no coincide con el texto del PDF (sobra a, n, t)
+- p. 443: ecuación 15.1: no coincide con el texto del PDF (sobra 4, 5, C, l, t, u, una letra griega, una letra griega; falta c)
+- p. 444: ecuación 15.2: no coincide con el texto del PDF (sobra 6, H, V, V, d, d, d, e, i, i, i, i, r; falta K, P, a, l, l, n, o, o, o, p, y)
+- p. 446: ecuación 15.3: no coincide con el texto del PDF (falta g, g)
+- p. 446: ecuación 15.4: no coincide con el texto del PDF (falta a)
+- p. 446: ecuación 15.5: no coincide con el texto del PDF (sobra una letra griega)
+- p. 446: ecuación 15.6: no coincide con el texto del PDF (sobra una letra griega)
+- p. 447: ecuación 15.9: no coincide con el texto del PDF (sobra f; falta g, g, l)
+- p. 448: ecuación 15.10: no coincide con el texto del PDF (sobra C; falta a, a, c)
+- p. 448: ecuación 15.11: no coincide con el texto del PDF (falta a)
+- p. 448: ecuación 15.12: no coincide con el texto del PDF (sobra C, i; falta c, g, l)
+- p. 448: ecuación 15.13: no coincide con el texto del PDF (sobra r; falta g, z)
+- p. 449: ecuación 15.14: no coincide con el texto del PDF (falta g)
+- p. 449: ecuación 15.15: no coincide con el texto del PDF (sobra una letra griega, una letra griega; falta g, g)
+- p. 450: ecuación 15.16: no coincide con el texto del PDF (falta g)
+- p. 450: ecuación 15.18: no coincide con el texto del PDF (falta g)
+- p. 450: ecuación 15.19: no coincide con el texto del PDF (sobra r; falta g, g, g, n)
+- p. 450: ecuación 15.20: no coincide con el texto del PDF (falta g)
+- p. 453: ecuación 15.20: pix2tex no pudo leer esta fórmula (salió vacía o solo con espacios y puntos), así que no guardé su LaTeX. Pásala a mano mirando el PDF
+- p. 459: ecuación 15.24: no coincide con el texto del PDF (sobra una letra griega; falta e, s)
+- p. 460: ecuación 15.25: no coincide con el texto del PDF (falta V, a, e, l, l, l, n, t, y)
+- p. 460: ecuación 15.26: no coincide con el texto del PDF (sobra o, una letra griega, una letra griega)
+- p. 461: ecuación 15.30: no coincide con el texto del PDF (sobra una letra griega; falta V)
+- p. 461: ecuación 15.32: no coincide con el texto del PDF (sobra o; falta a)
+- p. 462: ecuación 15.33: no coincide con el texto del PDF (sobra una letra griega, una letra griega; falta V, y)
+- p. 462: ecuación 15.34: no coincide con el texto del PDF (sobra una letra griega; falta z)
+- p. 463: ecuación 15.36: no coincide con el texto del PDF (sobra M, k, o, o, t; falta 1, 1, 2, 2, W, W, c, e, l, v, x, x)
+- p. 463: ecuación 15.37: no coincide con el texto del PDF (sobra f; falta l)
+- p. 463: ecuación 15.40: no coincide con el texto del PDF (falta g)
+- p. 463: ecuación 15.41: no coincide con el texto del PDF (sobra P, una letra griega; falta o)
+- p. 464: ecuación 15.42: no coincide con el texto del PDF (sobra i, i; falta l, u)
+- p. 467: ecuación 15.43: no coincide con el texto del PDF (sobra O, una letra griega)
+- p. 468: ecuación 15.48: no coincide con el texto del PDF (sobra una letra griega, una letra griega; falta 4, n, t)
+- p. 471: ecuación 15.36: no coincide con el texto del PDF (sobra 6, Y, r; falta a, a, c, e, e, i, l, o, u)
+- p. 471: ecuación 15.7: no coincide con el texto del PDF (falta 1, 5, 7)
+- p. 472: ecuación 15.49: no coincide con el texto del PDF (sobra h, o, r, r, v; falta una letra griega)
+- p. 472: ecuación 15.50: no coincide con el texto del PDF (sobra d, i; falta b, u)
+- p. 472: ecuación 15.7: no coincide con el texto del PDF (sobra D, Q, Q, S, S; falta 1, 3, 3, 6, H, q, una letra griega, una letra griega)
+- p. 475: ecuación 15.53: no coincide con el texto del PDF (sobra p, q; falta 0, 1, 1, 2, 2, C, C, C, C, K, P, S, S, V, V, a, a, a, a, a, d, e, e, e, e, e, e, f, i, i, i, i, l, n, n, n, o, r, r, r, r, r, s, t, t, t, t, u, u, z, una letra griega, una letra griega, una letra griega, una letra griega)
+- p. 475: ecuación 15.55: no coincide con el texto del PDF (falta 1, 2, V, a, n, t, z)
+- p. 482: ecuación 15.58: no coincide con el texto del PDF (falta 1, 5, 5, 8, H, una letra griega)
+- p. 490: ecuación 15.65: no coincide con el texto del PDF (sobra una letra griega)
+- p. 491: ecuación 15.69: no coincide con el texto del PDF (sobra i; falta a)
+- p. 492: ecuación 15.70: no coincide con el texto del PDF (sobra e)
+- p. 501: ecuación 16.1: no coincide con el texto del PDF (sobra a, a, a, d, f, g, i, i, i, i, i, i, p, p, p, t, t; falta B, L, c, n, s, x)
+- p. 506: ecuación 16.8: no coincide con el texto del PDF (sobra 8, C, C, C, C, F, Q, Q, Q, S, S, i, i, i; falta N, c, c, c, c, d, d, q, q, q, s, s, s)
+- p. 508: ecuación 16.12: no coincide con el texto del PDF (sobra una letra griega)
+- p. 508: ecuación 16.14: no coincide con el texto del PDF (sobra Q, una letra griega; falta F, q, u)
+- p. 508: ecuación 16.15: no coincide con el texto del PDF (sobra d, t; falta i, u)
+- p. 512: ecuación 16.18: no coincide con el texto del PDF (sobra C, N; falta y)
+- p. 513: ecuación 16.24: no coincide con el texto del PDF (sobra d, i; falta l, u)
+- p. 513: ecuación 16.25: no coincide con el texto del PDF (sobra b, o; falta l, t, u)
+- p. 514: ecuación 16.26: no coincide con el texto del PDF (sobra Q, i; falta e, q, r)
+- p. 514: ecuación 16.27: no coincide con el texto del PDF (sobra n)
+- p. 515: ecuación 16.28: no coincide con el texto del PDF (sobra 0, 0, 0, 1, 2, 2, 7, S, d, i, i, x; falta B, a, a, c, c, c, c, e, e, e, e, e, n, n, n, r, s, s, t)
+- p. 515: ecuación 16.29: no coincide con el texto del PDF (sobra M, Q, i, y; falta e, q, q, r, una letra griega)
+- p. 516: ecuación 16.30: no coincide con el texto del PDF (sobra d, i; falta l, u)
+- p. 516: ecuación 16.31: no coincide con el texto del PDF (sobra i, i, n; falta l, t, u)
+- p. 526: ecuación 16.45: no coincide con el texto del PDF (sobra Q; falta F, c, q, s)
+- p. 536: ecuación 17.5: no coincide con el texto del PDF (sobra J, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega; falta 0, 1, 1, 2, 2, 2, 2, A, F, l, m, m, m)
+- p. 536: ecuación 17.7: no coincide con el texto del PDF (falta 1, 1, 2, 2, A, l, m, m, m, n)
+- p. 536: ecuación 17.9: no coincide con el texto del PDF (falta I, a, a, a, a, a, b, c, c, c, c, c, d, d, d, d, e, e, e, e, e, e, e, f, i, i, i, i, l, m, n, n, n, n, o, o, o, p, q, r, t, t, u, u)
+- p. 542: ecuación 17.10: no coincide con el texto del PDF (sobra t; falta r)
+- p. 542: ecuación 17.11: no coincide con el texto del PDF (falta g)
+- p. 544: ecuación 17.12: no coincide con el texto del PDF (falta a)
+- p. 544: ecuación 17.13: no coincide con el texto del PDF (sobra a, a, a, c, c, c, c, c, n, n, n, t, x; falta 0, 0, 1, 1, 1, I, I, d, d, d, l, p, q, q, q, u, u, z, z, z, z, z)
+- p. 545: ecuación 17.16: no coincide con el texto del PDF (sobra a, s, una letra griega; falta 1, z)
+- p. 545: ecuación 17.17: no coincide con el texto del PDF (falta c)
+- p. 545: ecuación 17.19: no coincide con el texto del PDF (sobra 1, i, una letra griega; falta a)
+- p. 547: ecuación 17.14: no coincide con el texto del PDF (sobra 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0; falta 2, 4)
+- p. 549: ecuación 17.20: no coincide con el texto del PDF (sobra una letra griega)
+- p. 549: ecuación 17.21: no coincide con el texto del PDF (sobra 0; falta 6)
+- p. 549: ecuación 17.22: no coincide con el texto del PDF (falta 6)
+- p. 549: ecuación 17.23: no coincide con el texto del PDF (sobra h; falta a, a, b, e, e, l, l, l, m, m)
+- p. 550: ecuación 17.24: pix2tex no pudo leer esta fórmula (salió vacía o solo con espacios y puntos), así que no guardé su LaTeX. Pásala a mano mirando el PDF
+- p. 568: ecuación 18.6: no coincide con el texto del PDF (sobra f)
+- p. 568: ecuación 18.7: no coincide con el texto del PDF (sobra una letra griega, una letra griega; falta Q, Q)
+- p. 569: ecuación 18.10: no coincide con el texto del PDF (sobra Q, z; falta q)
+- p. 569: ecuación 18.9: no coincide con el texto del PDF (sobra una letra griega; falta q)
+- p. 570: ecuación 18.12: no coincide con el texto del PDF (sobra s)
+- p. 570: ecuación 18.13: no coincide con el texto del PDF (sobra Q, una letra griega, una letra griega; falta N, q)
+- p. 570: ecuación 18.14: no coincide con el texto del PDF (sobra Q, una letra griega; falta m, q)
+- p. 572: ecuación 18.17: no coincide con el texto del PDF (falta a)
+- p. 572: ecuación 18.18: no coincide con el texto del PDF (sobra f)
+- p. 573: ecuación 18.20: no coincide con el texto del PDF (sobra M, f, u; falta N, N, m)
+- p. 573: ecuación 18.21: no coincide con el texto del PDF (sobra f, l, l)
+- p. 573: ecuación 18.23: no coincide con el texto del PDF (sobra f)
+- p. 573: ecuación 18.24: no coincide con el texto del PDF (sobra una letra griega, una letra griega, una letra griega, una letra griega, una letra griega)
+- p. 575: ecuación 18.25: no coincide con el texto del PDF (sobra f)
+- p. 576: ecuación 18.27: no coincide con el texto del PDF (sobra f)
+- p. 576: ecuación 18.28: no coincide con el texto del PDF (falta a, a)
+- p. 577: ecuación 18.29: no coincide con el texto del PDF (sobra f)
+- p. 577: ecuación 18.31: no coincide con el texto del PDF (sobra a, f, o, r; falta 1, 1, C, K, K, O, R, R, e, e, n, n, s, s, una letra griega)
+- p. 577: ecuación 18.34: no coincide con el texto del PDF (falta 1, C, O, R, R, R, a, e, n, n, o, s, t, una letra griega, una letra griega, una letra griega)
+- p. 577: ecuación 18.35: no coincide con el texto del PDF (sobra f, una letra griega)
+- p. 577: ecuación 18.36: no coincide con el texto del PDF (falta a, a)
+- p. 577: ecuación 18.37: no coincide con el texto del PDF (sobra u)
+- p. 579: ecuación 18.39: no coincide con el texto del PDF (sobra Q, Q, c, c, i; falta q, q)
+- p. 585: ecuación 18.34: no coincide con el texto del PDF (sobra 1, 6, b, b, d, i, i, t; falta 2, a, o, p, r)
+- p. 588: ecuación 18.46: no coincide con el texto del PDF (sobra f, n, o, una letra griega; falta I, s, t, w, w)
+- p. 591: ecuación 18.49: no coincide con el texto del PDF (falta 0)
+- p. 597: ecuación 18.54: no coincide con el texto del PDF (sobra f, una letra griega, una letra griega)
+- p. 598: ecuación 18.55: no coincide con el texto del PDF (falta 0)
+- p. 598: ecuación 18.57: no coincide con el texto del PDF (sobra f, una letra griega, una letra griega)
+- p. 600: ecuación 18.59: no coincide con el texto del PDF (sobra una letra griega; falta Q, g, u)
+- p. 601: ecuación 18.60: no coincide con el texto del PDF (falta a, a)
+- p. 601: ecuación 18.61: no coincide con el texto del PDF (sobra t; falta a, a)
+- p. 603: ecuación 18.62: no coincide con el texto del PDF (sobra c)
+- p. 603: ecuación 18.63: no coincide con el texto del PDF (sobra a, o; falta I, e)
+- p. 603: ecuación 18.64: no coincide con el texto del PDF (sobra K; falta k)
+- p. 603: ecuación 18.66: no coincide con el texto del PDF (sobra s; falta g)
+- p. 604: ecuación 18.68: no coincide con el texto del PDF (sobra c, d, l, l, r)
+- p. 604: ecuación 18.69: no coincide con el texto del PDF (sobra una letra griega; falta a)
+- p. 617: ecuación 19.1: no coincide con el texto del PDF (sobra S; falta Q, Q, s)
+- p. 619: ecuación 19.2: no coincide con el texto del PDF (falta F, F, c, q, s, s)
+- p. 620: ecuación 19.3: no coincide con el texto del PDF (sobra 3, 3, O, O; falta Q, Q, s, s)
+- p. 620: ecuación 19.4: no coincide con el texto del PDF (sobra Q, g, l, o; falta 1, F, q, q, s)
+- p. 621: ecuación 19.5: no coincide con el texto del PDF (falta 1, 1, C, D, F, L, a, a, a, b, d, d, i, n, n, q, r, t)
+- p. 621: ecuación 19.8: no coincide con el texto del PDF (sobra 3, a, a, b, c, c, c, c, d, d, e, e, e, e, e, o, r, r, s, v, y; falta i, i, z)
+- p. 621: ecuación 19.9: no coincide con el texto del PDF (sobra una letra griega; falta r, r)
+- p. 622: ecuación 19.10: no coincide con el texto del PDF (sobra I, t; falta i, l)
+- p. 622: ecuación 19.11: no coincide con el texto del PDF (sobra 6; falta N, a, a, c, c, e, e, f, i, i, i, k, l, m, o, o, r, s, t)
+- p. 622: ecuación 19.12: no coincide con el texto del PDF (sobra 0, 0, 0, 0, 0, 1, J, P, c, c, d, d, d, e, e, e, e, f, i, i, i, i, l, n, n, o, o, s, s, t, una letra griega; falta 2, a, a, a, p, r)
+- p. 622: ecuación 19.14: no coincide con el texto del PDF (sobra 0, 2, una letra griega)
+- p. 622: ecuación 19.16: no coincide con el texto del PDF (sobra 0, 1, 2, 3, I, a, c, c, c, c, c, e, e, e, g, g, l, l, n, o, o, p, r, r, s, t, t, t, u, x, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega, una letra griega)
+- p. 622: ecuación 19.17: no coincide con el texto del PDF (sobra 3, Q; falta q)
+- p. 622: ecuación 19.18: no coincide con el texto del PDF (sobra 6, una letra griega, una letra griega, una letra griega; falta a, c, e, g, n, o)
+- p. 622: ecuación 19.19: no coincide con el texto del PDF (sobra 0, O, h, h, t, t, t, t, t; falta a, a, c, c, e, f, i, l, n, o, o, r)
+- p. 623: ecuación 19.20: no coincide con el texto del PDF (falta 0)
+- p. 624: ecuación 19.23: no coincide con el texto del PDF (sobra i, s)
+- p. 624: ecuación 19.24: no coincide con el texto del PDF (sobra t, t; falta F, c, e, i, i, l, l, n, s)
+- p. 624: ecuación 19.26: no coincide con el texto del PDF (falta a)
+- p. 625: ecuación 19.27: no coincide con el texto del PDF (sobra 8, p; falta 2, 2)
+- p. 629: ecuación 19.29: no coincide con el texto del PDF (falta a)
+- p. 630: ecuación 19.30: no coincide con el texto del PDF (sobra C, f, una letra griega; falta c)
+- p. 630: ecuación 19.33: no coincide con el texto del PDF (sobra 4, 4, 4, una letra griega, una letra griega; falta 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 7, D, D, L, b, b, c, m, r, u)
+- p. 630: ecuación 19.35: no coincide con el texto del PDF (falta 0, 1, 2, 2, 5, 5, N, k, m)
+- p. 631: ecuación 19.36: no coincide con el texto del PDF (sobra f, x; falta o, z)
+- p. 631: ecuación 19.37: no coincide con el texto del PDF (sobra a, a, a, a, a, a, t, t, t, t, t, t, t, t, t, t, t, t, t, t, t, t, t, t, t, t, t, t, t, t, t, t, x, una letra griega, una letra griega, una letra griega; falta 1, 2, 2, 5, c, c, c, d, d, d, d, e, e, e, e, i, i, i, i, i, l, l, l, l, l, m, m, m, p, p, r, s, v, z, z, z)
+- p. 631: ecuación 19.38: no coincide con el texto del PDF (sobra una letra griega; falta 0)
+- p. 631: ecuación 19.39: no coincide con el texto del PDF (sobra una letra griega)
+
+## Notas
+
+- Corrida del libro completo (658 páginas) en el PC de Sergio con la rama `lote-libro-completo` en 2865f70, 5182,1 s. Salieron 682 notas, 1489 fórmulas (712 numeradas), 186 tablas, 415 figuras y 834 fragmentos.
+- Ningún problema nuevo frente a la corrida completa con la 0.2.1: de 537 se pasa a 380.
+- Capítulos: salen Inicio y los 19 capítulos del libro, cada uno desde su primera página, sin carpetas de más.
+- Fórmulas: 708 con LaTeX, 312 no coinciden con el texto del PDF y 4 no se pudieron leer. 315 de las 316 dudosas traen debajo el texto del PDF.
+- Tabla AASHTO, mitad de abajo: A-4 y A-5 quedan en columnas separadas (40 máx. y 41 mín.). La mitad de arriba sigue con una celda partida en A-2-6 («35» y «máx.», «4» y «0 máx.»); está entre las 68 tablas con aviso.
+- Los tres descartes de Docling por el límite de 1024 pasos (páginas 653 y 655) son del índice alfabético, igual que en la corrida anterior.
