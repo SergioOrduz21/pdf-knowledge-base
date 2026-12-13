@@ -110,7 +110,8 @@ def test_docling_table_cell_is_fixed_from_the_pdf(tmp_path):
         glyphs.close()
     table = docling_document_to_blocks(document, reordered_tables=reordered)[0]
     assert table.table_rows == [["Tamiz"], ["4.750"]]
-    assert NOTE_REORDERED in table.extra["review_notes"]
+    assert NOTE_REORDERED in table.extra["fixed_notes"]
+    assert "review_notes" not in table.extra  # the numbers are right now, nothing to review
 
 
 def test_glued_rows_are_split_by_line_height():
@@ -251,3 +252,35 @@ def test_a_label_between_two_lines_does_not_merge_them():
     glyphs.append(Glyph("{", 90, PAGE_HEIGHT - 494.5 - 15, 95, PAGE_HEIGHT - 494.5 + 6))
     lines = [[piece.text for piece in pieces] for _, pieces in pieces_by_position(glyphs)]
     assert lines == [["Tamiz"], ["ma", "{"], ["Tamiz"]]
+
+
+def test_two_values_under_one_wide_column_go_to_the_empty_column_beside_it():
+    pytest.importorskip("docling_core")
+    from docling_core.types.doc import BoundingBox, CoordOrigin, TableCell
+
+    from pdfkb.engines.docling_engine import rebuild_backwards_rows
+
+    # One printed line, "Tamiz 4.750 10", with the numbers drawn backwards. Docling's
+    # second column is wide enough to cover both numbers, and the third one sits further
+    # right (in the AASHTO table the columns come from the top half, laid out differently).
+    glyphs = as_glyphs(placed("Tamiz", 100, 500) + list(reversed(placed("4.750", 170, 500))) + list(reversed(placed("10", 215, 500))))
+
+    def cell(column, left, right, text):
+        return TableCell(
+            text=text, bbox=BoundingBox(l=left, t=290, r=right, b=310, coord_origin=CoordOrigin.TOPLEFT),
+            start_row_offset_idx=0, end_row_offset_idx=1, start_col_offset_idx=column, end_col_offset_idx=column + 1,
+        )
+
+    numbers = " ".join(g.char for g in glyphs if g.left >= 160)
+    grid = [[cell(0, 95, 160, "Tamiz"), cell(1, 160, 240, numbers), cell(2, 250, 290, "")]]
+    assert rebuild_backwards_rows(grid, glyphs, PAGE_HEIGHT) == [(0, 0, [["Tamiz", "4.750", "10"]])]
+
+
+def test_backwards_number_that_reads_the_same_both_ways_loses_its_spaces():
+    # The PDF draws "9.9" right to left, Docling gives "9 . 9", and no direction can be told.
+    glyphs = as_glyphs(list(reversed(placed("9.9", 100, 500))))
+    assert reread(glyphs, (90, 280, 140, 310), "9 . 9") == "9.9"
+    glyphs = as_glyphs(list(reversed(placed("20.02", 100, 500))))
+    assert reread(glyphs, (90, 280, 140, 310), "2 0 . 0 2") == "20.02"
+    glyphs = as_glyphs(placed("9.9", 100, 500))
+    assert reread(glyphs, (90, 280, 140, 310), "9.9") is None

@@ -119,6 +119,7 @@ def extract_records(
                     "csv_file": f"tables/{block.extra['table_id']}_p{block.page:04d}.csv",
                     "context_before": previous_text[-CONTEXT_CHARS:],
                     "review_notes": list(block.extra.get("review_notes", [])),
+                    "fixed_notes": list(block.extra.get("fixed_notes", [])),
                     "review_status": "revisar" if block.extra.get("review_notes") else "pendiente",
                     **source,
                 }

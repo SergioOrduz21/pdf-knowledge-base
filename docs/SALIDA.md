@@ -25,7 +25,7 @@ Todo queda en `knowledge_base/books/<book_id>/`. La lista completa con ejemplos 
 
 ## `tables/index.json`
 
-`id`, `caption`, `rows`, `columns`, `csv_file`, `context_before`, `review_status`, más libro, página, capítulo y sección.
+`id`, `caption`, `rows`, `columns`, `csv_file`, `context_before`, `review_status` (`revisar` si tiene avisos en `review_notes`), `fixed_notes` (arreglos que hizo el programa, sin necesidad de revisar), más libro, página, capítulo y sección.
 
 ## `images/index.json`
 

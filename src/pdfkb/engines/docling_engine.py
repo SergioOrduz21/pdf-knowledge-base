@@ -195,7 +195,9 @@ def ocr_backend() -> str:
 
 # ---------- text the PDF draws from right to left ----------
 
-NOTE_REORDERED = "Algunas cifras venían al revés en el PDF; las ordené por su posición en la página. Compáralas con el PDF."
+# Not a warning: the numbers were put back in order from the page. Comparing whole books with
+# their PDF showed them right, so it is kept as a fix made, not as a reason to review the table.
+NOTE_REORDERED = "Algunas cifras venían al revés en el PDF; las ordené por su posición en la página."
 REORDERED_LABELS = {"text", "section_header", "caption", "list_item", "formula", "footnote"}
 
 
@@ -432,8 +434,7 @@ def rebuild_backwards_rows(grid, glyphs, height: float, page_no: int = 0) -> lis
             rows = []
             for _line, pieces in band:
                 row = [""] * columns
-                for piece in pieces:
-                    column = column_of(piece)
+                for piece, column in _spread(pieces, [column_of(piece) for piece in pieces], columns):
                     row[column] = f"{row[column]} {piece.text}".strip()
                 rows.append(row)
             found.append((start, end, rows))
@@ -445,6 +446,29 @@ def rebuild_backwards_rows(grid, glyphs, height: float, page_no: int = 0) -> lis
                 "la página y las dejé como venían.", page_no, first + 1, last + 1,
             )
     return found
+
+
+def _spread(pieces: list, columns_of: list[int], columns: int) -> list[tuple]:
+    """Move a piece that shares its column with the piece next to it into the empty
+    column beside it, so that values printed apart stay apart. Docling's columns are
+    the widest seen in the whole table, so where the table changes layout halfway down
+    (like the AASHTO table) one column can cover two values of the same line."""
+    placed = list(columns_of)
+    changed = True
+    while changed:
+        changed = False
+        for i in range(len(placed) - 1):
+            if placed[i] != placed[i + 1]:
+                continue
+            right = placed[i + 1] + 1
+            left = placed[i] - 1
+            if right < columns and right not in placed and (i + 2 == len(placed) or placed[i + 2] > right):
+                placed[i + 1] = right
+                changed = True
+            elif left >= 0 and left not in placed and (i == 0 or placed[i - 1] < left):
+                placed[i] = left
+                changed = True
+    return list(zip(pieces, placed))
 
 
 NOTE_SPLIT_ROWS = "Una fila juntaba varias filas del libro; la separé según la altura de cada línea. Compárala con el PDF."
@@ -615,7 +639,7 @@ def docling_document_to_blocks(
                     f"cuadrícula de {notice['rows']}x{notice['columns']}: puede faltar un valor o estar en otra celda."
                 ]
             if getattr(item, "self_ref", None) in (reordered_tables or set()):
-                table.extra.setdefault("review_notes", []).append(NOTE_REORDERED)
+                table.extra.setdefault("fixed_notes", []).append(NOTE_REORDERED)
             if getattr(item, "self_ref", None) in (rebuilt_tables or set()):
                 table.extra.setdefault("review_notes", []).append(NOTE_REBUILT_ROWS)
             elif getattr(item, "self_ref", None) in (split_rows or {}):

@@ -270,7 +270,7 @@ for score, chunk in search_chunks(chunks, "Fellenius", limit=3):
 
 Los modelos leen bien la mayoría de páginas, pero no son perfectos. Antes de usar una fórmula o una tabla en un cálculo:
 
-1. Abre `formulas_revision.md` y compara cada fórmula con la página del PDF. Empieza por las que dicen **«Revisar»**: son las que pix2tex leyó y no coinciden con el texto del PDF (sobra o falta alguna letra o número).
+1. Abre `formulas_revision.md` y compara cada fórmula con la página del PDF. Empieza por las que dicen **«Revisar»**: son las que pix2tex leyó y no coinciden con el texto del PDF (sobra o falta alguna letra o número). Debajo de su LaTeX, en los capítulos y en esta hoja, va el texto tal cual del PDF: trae bien las letras y los números pero no los signos ni las rayas de fracción. Juntando los dos, una persona o una IA casi siempre entiende la fórmula.
 2. Si está bien, cambia su `review_status` a `"revisada"` en `formulas.json`. Si no, corrige el `latex`.
 3. Haz lo mismo con las tablas (`tablas.xlsx` o los CSV).
 

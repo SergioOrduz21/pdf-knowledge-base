@@ -38,6 +38,7 @@ MIN_HEIGHT = 360
 FRAME_TOP = 40
 FRAME_SIDE = 8
 WINDOW_FILE = api.APP_HOME / "ventana.txt"  # where the window was the last time
+PDF_FOLDER_FILE = api.APP_HOME / "ultima_carpeta.txt"  # where the last PDF was chosen
 LOG_LINES = 6  # the log starts small and grows when the window is taller
 
 
@@ -265,7 +266,7 @@ class App:
         # The canvas asks for a fixed size, so count the form inside it instead.
         around_h = self.root.winfo_reqheight() - self.canvas.winfo_reqheight()
         form_w = self.form.winfo_reqwidth() + self.form_scroll.winfo_reqwidth()
-        self.wanted = (max(PREFERRED_WIDTH, form_w), self.form.winfo_reqheight() + around_h)
+        self.wanted = (max(round(PREFERRED_WIDTH * scale), form_w), self.form.winfo_reqheight() + around_h)
         # Narrower than the form would cut labels off, so that is the minimum width
         # (unless the screen itself is narrower). Height can shrink: the form scrolls.
         self.min_w = form_w
@@ -345,9 +346,14 @@ class App:
             self.book_id_var.set(api.suggest_book_id(self.title_var.get()))
 
     def pick_pdf(self) -> None:
-        path = filedialog.askopenfilename(title="Elige el PDF", filetypes=[("PDF", "*.pdf"), ("Todos", "*.*")])
+        path = filedialog.askopenfilename(
+            title="Elige el PDF",
+            filetypes=[("PDF", "*.pdf"), ("Todos", "*.*")],
+            initialdir=str(screen.read_folder(PDF_FOLDER_FILE, screen.desktop())),
+        )
         if not path:
             return
+        screen.save_folder(PDF_FOLDER_FILE, Path(path).parent)
         if self.pdf_summaries.get(path) != "reading":
             self.pdf_summaries.pop(path, None)  # picked again: it may have changed
         self.pdf_path.set(path)
@@ -505,6 +511,7 @@ def main() -> int:
     api.prepare_frozen_process()
     api.fix_missing_console()
     logging.basicConfig(level=logging.WARNING)
+    screen.make_sharp()
     root = tk.Tk()
     App(root)
     root.mainloop()

@@ -9,6 +9,71 @@ Cada entrada dice: fecha, lo que se vio, la causa, la solución y dónde quedó
 
 ---
 
+### Con un rango de páginas, «1. Tamaño de grano» salía como capítulo
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la prueba con las páginas 99 a 148 de Braja, apareció una carpeta de capítulo «1. Tamaño de grano» entre los capítulos 4 y 5, y se llevó las secciones 4.3 y 4.4.
+- **Causa:** «1. Tamaño de grano» es un punto numerado de la sección 4.2, pero un título que empieza con un número solo parece un capítulo. Con el libro completo pasaba desapercibido porque el capítulo 1 ya existía; con un rango que empieza en el capítulo 4, el programa abría un capítulo 1 nuevo.
+- **Solución:** un título «N. Algo» con un número menor que el del capítulo en el que va queda como subtítulo (nivel 3), no como capítulo. En el libro completo, los 19 capítulos siguen abriendo en su página. El revisor ahora también avisa cuando sale una carpeta de capítulo que no es «Capítulo N», y en una corrida por rango solo da por arreglados los problemas de capítulos que esa corrida tiene.
+- **Dónde:** `src/pdfkb/structure.py` (`fix_contents_and_chapters`), `src/pdfkb/revision.py` (`compare`, chequeo de capítulos), pruebas `test_a_numbered_point_inside_a_chapter_does_not_open_chapter_one` y `test_a_page_range_run_only_fixes_chapter_problems_of_its_own_chapters`.
+
+### Cifras como «9 . 9» salían con espacios en las tablas
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la corrida completa de Braja, 12 celdas en 10 tablas salían como «9 . 9», «2 0 . 0 2» o «4 4», y algunas tablas pedían revisión por «letras separadas».
+- **Causa:** el PDF dibuja esas cifras de derecha a izquierda, como otras de la misma tabla, y Docling separa sus letras con espacios. El arreglo de cifras al revés decide la dirección comparando con el texto leído por posición, pero un número que se lee igual al derecho y al revés (9.9, 20.02, 44) no deja decidirla, así que la celda quedaba como venía.
+- **Solución:** si la celda tiene las mismas letras que el PDF en ese sitio y solo cambian los espacios, se toma el texto del PDF. Da igual la dirección, porque se lee igual de los dos lados.
+- **Dónde:** `src/pdfkb/glyphs.py` (`_spaced_palindrome`), prueba `test_backwards_number_that_reads_the_same_both_ways_loses_its_spaces`.
+
+### El revisor marcaba como faltantes dos palabras con letra griega
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** el registro de la corrida completa decía que «es𝚫s» (p. 295) y «hn𝛄w» (p. 385) no estaban en la página.
+- **Causa:** en esas dos páginas el PDF dibuja la letra griega como imagen o con un código que no es texto, así que su texto dice «ess» y «hn·w». La conversión sí trae la letra, así que la salida estaba bien y el error era del revisor.
+- **Solución:** una palabra con letras griegas también cuenta como encontrada si, sin ellas, está en la página. El registro de la corrida completa se volvió a sacar: 0 palabras faltantes.
+- **Dónde:** `src/pdfkb/revision.py` (`_found`), prueba `test_a_greek_letter_the_page_text_lacks_is_not_a_missing_word`.
+
+### Fórmulas bien leídas marcadas «no coincide» y errores típicos de pix2tex
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la corrida completa de Braja, 388 de 707 fórmulas leídas por pix2tex salían con «no coincide con el texto del PDF». Casi todas decían «sobra una letra griega».
+- **Causa:** dos cosas. El comparador ignoraba la letra Δ del libro, porque la fuente de operadores («Optr») la guarda como «¢», así que cada Δ bien leída contaba como sobrante. Y pix2tex se equivoca siempre igual: lee el subíndice v o w como \nu, el 50 de D50 como «so», la s de Gs como \circ y el «(%)» como una letra con subíndice.
+- **Solución:** la «¢» de esa fuente cuenta como letra griega. Después de leer cada fórmula, el programa prueba esos cambios uno a uno y solo deja el que acerca el LaTeX a las letras que el PDF imprime; si el PDF de verdad tiene la letra griega, no se toca. Con la salida de esta corrida, 62 de las 388 pasan a coincidir y ninguna de las que coincidían se daña. Las demás son errores reales de lectura y siguen marcadas.
+- **Dónde:** `src/pdfkb/formula_latex.py` (`repair_with_pdf`, `OPERATOR_FONT_GREEK`), pruebas `test_pix2tex_slips_are_fixed_only_when_the_pdf_agrees` y `test_delta_in_the_operator_font_counts_as_a_greek_letter`.
+
+### 42 tablas pedían revisión solo porque se habían arreglado cifras al revés
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la corrida completa de Braja, 111 de 186 tablas salían con aviso. En 42 el único aviso era «Algunas cifras venían al revés en el PDF».
+- **Causa:** el aviso se ponía cada vez que el programa volvía a ordenar cifras por su posición en la página, aunque el arreglo hubiera salido bien. La revisión contra el PDF original encontró todas esas cifras en su página.
+- **Solución:** ese aviso pasa a `fixed_notes` (arreglos hechos) y ya no marca la tabla para revisar. En `tablas_revision.md` aparece como «Arreglado: …». Sergio eligió sacarlas de la lista.
+- **Dónde:** `src/pdfkb/engines/docling_engine.py` (`NOTE_REORDERED`), `extract.py`, `store.py`.
+
+### Con el libro completo, los capítulos empezaban unas páginas tarde
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la corrida de las 658 páginas de Braja, cada capítulo empezaba en la página de su primer encabezado repetido («Capítulo 2: Origen…»), no en su primera página. Las secciones 2.1 y 2.2 y sus subtítulos quedaban dentro del capítulo 1, y así en los 19 capítulos (40 secciones sin título). Con solo las páginas 1 a 100 no pasaba.
+- **Causa:** para reconocer el índice, el programa buscaba páginas con varias líneas que terminan en número y luego tomaba todo lo que había entre la primera y la última. En el libro completo hay páginas sueltas así muy adentro (listas de resultados, el índice alfabético del final), y el «índice» terminó abarcando casi todo el libro. Los títulos de las primeras páginas de cada capítulo se volvían texto.
+- **Solución:** el índice tiene que ser un grupo de páginas seguidas (a 2 páginas o menos una de otra); una página suelta en medio del libro ya no cuenta. Además, un «N.1 Título» corto que salió como párrafo abre el capítulo N, y la línea «C A P Í T U L O N» se quita. Con la salida de esta corrida, los 19 capítulos abren en su primera página y no falta ninguna sección.
+- **Dónde:** `src/pdfkb/structure.py` (`contents_pages`, `_missed_section`), prueba `test_chapters_open_on_their_first_page_in_the_whole_book`.
+
+### La ventana y el selector de archivo se veían borrosos
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en Windows, la ventana de pdfkb y el cuadro para elegir el PDF se veían menos nítidos que otros programas.
+- **Causa:** el programa no le decía a Windows que sabe dibujarse a la resolución real de la pantalla. Con la pantalla al 125 % o 150 %, Windows dibuja la ventana pequeña y luego la estira como una imagen.
+- **Solución:** antes de abrir la ventana, el programa le avisa a Windows que se dibuja a la escala de la pantalla principal (`SetProcessDpiAwareness`). Tk ajusta solo el tamaño de las letras, y el ancho preferido de la ventana se multiplica por la escala.
+- **Dónde:** `src/pdfkb/ui/screen.py` (`make_sharp`), llamado en `main` de `src/pdfkb/ui/tk_app.py`.
+- **Confirmado:** 12 de diciembre de 2026, Sergio lo probó en su PC desde la rama lote-libro-completo: el selector de archivos ya se ve nítido.
+
+### En la tabla AASHTO, A-4 y A-5 quedaban en la misma celda
+
+- **Fecha:** 12 de diciembre de 2026
+- **Se vio:** en la prueba con la 0.2.1 (Braja4), la mitad de abajo de la tabla AASHTO ya se leía bien, pero los valores de A-4 y A-5 salían juntos en una celda: "36 mín. 36 mín.", "40 máx. 41 mín." y "10 máx. 10 máx.", con la celda de al lado vacía.
+- **Causa:** al armar las filas desde la página, cada trozo de la línea va a la columna de Docling que más lo cubre. Docling mide cada columna con todas las celdas de la tabla, y la mitad de arriba (ocho columnas de valores) está repartida distinto de la de abajo (cuatro). Así, una columna quedaba tan ancha que cubría los dos valores.
+- **Solución:** si dos trozos seguidos de una línea caen en la misma columna y la columna de al lado está vacía en esa línea, el de afuera pasa a esa columna. Los valores que el libro imprime separados quedan separados.
+- **Dónde:** `src/pdfkb/engines/docling_engine.py` (`_spread`).
+
 ### La fila de la plagioclasa salía con las letras repetidas
 
 - **Fecha:** 12 de diciembre de 2026

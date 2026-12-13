@@ -1,0 +1,141 @@
+{
+ "nombre": "2026-12-12-braja-lote-p99-148",
+ "paginas": [
+  99,
+  148
+ ],
+ "problemas": [
+  {
+   "kind": "tabla",
+   "page": 100,
+   "key": "tabla 1 de la página",
+   "detail": "t0001: Unas filas tenían palabras al revés repartidas entre celdas; Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF"
+  },
+  {
+   "kind": "tabla",
+   "page": 104,
+   "key": "tabla 1 de la página",
+   "detail": "t0002: Docling no pudo ubicar 7 de 277 textos de esta tabla en su cuadrícula de 15x5: puede faltar un valor o estar en otra celda; Hay texto con letras separadas (probablemente girado) que no pude leer bien; Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF"
+  },
+  {
+   "kind": "tabla",
+   "page": 110,
+   "key": "tabla 1 de la página",
+   "detail": "t0003: Una fila juntaba varias filas del libro; Hay texto con letras separadas (probablemente girado) que no pude leer bien; Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF"
+  },
+  {
+   "kind": "tabla",
+   "page": 121,
+   "key": "tabla 1 de la página",
+   "detail": "t0007: Una fila juntaba varias filas del libro; Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF"
+  },
+  {
+   "kind": "tabla",
+   "page": 122,
+   "key": "tabla 1 de la página",
+   "detail": "t0009: Una fila juntaba varias filas del libro"
+  },
+  {
+   "kind": "tabla",
+   "page": 123,
+   "key": "tabla 1 de la página",
+   "detail": "t0010: Una fila juntaba varias filas del libro; Algunas celdas juntan varias filas o quedaron sueltas en su propia fila. Revisa la tabla en el PDF"
+  },
+  {
+   "kind": "tabla",
+   "page": 135,
+   "key": "tabla 1 de la página",
+   "detail": "t0011: Una fila juntaba varias filas del libro"
+  },
+  {
+   "kind": "tabla",
+   "page": 135,
+   "key": "tabla 2 de la página",
+   "detail": "t0012: Una fila juntaba varias filas del libro"
+  },
+  {
+   "kind": "formula",
+   "page": 116,
+   "key": "ecuación 5.4",
+   "detail": "ecuación 5.4: no coincide con el texto del PDF (sobra 1, G, G, o, o, una letra griega; falta g, g, m)"
+  },
+  {
+   "kind": "formula",
+   "page": 118,
+   "key": "ecuación 5.7",
+   "detail": "ecuación 5.7: no coincide con el texto del PDF (sobra i, l, l, l, o; falta a, a, a, c, d, e, p, p, r, t, u, u)"
+  },
+  {
+   "kind": "formula",
+   "page": 123,
+   "key": "ecuación 5.9",
+   "detail": "ecuación 5.9: no coincide con el texto del PDF (sobra n; falta 0)"
+  },
+  {
+   "kind": "formula",
+   "page": 124,
+   "key": "ecuación 5.10",
+   "detail": "ecuación 5.10: no coincide con el texto del PDF (sobra v)"
+  },
+  {
+   "kind": "formula",
+   "page": 124,
+   "key": "ecuación 5.13",
+   "detail": "ecuación 5.13: no coincide con el texto del PDF (sobra 1, i; falta l)"
+  },
+  {
+   "kind": "formula",
+   "page": 124,
+   "key": "ecuación 5.14",
+   "detail": "ecuación 5.14: no coincide con el texto del PDF (sobra G, o, p, v; falta 2, 6, 8, N, m, t)"
+  },
+  {
+   "kind": "formula",
+   "page": 125,
+   "key": "ecuación 5.19",
+   "detail": "ecuación 5.19: no coincide con el texto del PDF (sobra 2, E, F, K, N, O, P, T, U, d, d, d, f, m, o, t; falta p, p)"
+  },
+  {
+   "kind": "formula",
+   "page": 125,
+   "key": "ecuación 5.16",
+   "detail": "ecuación 5.16: no coincide con el texto del PDF (sobra 4, L; falta 0, 0, 0, 0, 1, 1, 1, 1, 2, 3, 3, 6, 7, 7, 7, 8, 8, 9, 9, 9, 9, 9, E, I, M, P, a, c, c, i, n, n, o, o, o, p, u, w)"
+  },
+  {
+   "kind": "formula",
+   "page": 128,
+   "key": "ecuación 5.21",
+   "detail": "ecuación 5.21: no coincide con el texto del PDF (sobra 0, 0, 9)"
+  },
+  {
+   "kind": "formula",
+   "page": 138,
+   "key": "ecuación 6.1",
+   "detail": "ecuación 6.1: no coincide con el texto del PDF (falta P, V, a, c, d, d, d, e, e, e, i, i, l, l, n, o, o, r)"
+  },
+  {
+   "kind": "formula",
+   "page": 142,
+   "key": "ecuación 6.10",
+   "detail": "ecuación 6.10: no coincide con el texto del PDF (falta V, v)"
+  },
+  {
+   "kind": "formula",
+   "page": 143,
+   "key": "ecuación 6.12",
+   "detail": "ecuación 6.12: no coincide con el texto del PDF (falta 1, 1, T, T, T, u, una letra griega, una letra griega)"
+  },
+  {
+   "kind": "formula",
+   "page": 143,
+   "key": "ecuación 6.13",
+   "detail": "ecuación 6.13: no coincide con el texto del PDF (sobra 1, una letra griega)"
+  },
+  {
+   "kind": "capitulo",
+   "page": 0,
+   "key": "capítulo de más: 1. Tamaño de grano",
+   "detail": "«1. Tamaño de grano» salió como capítulo"
+  }
+ ]
+}
