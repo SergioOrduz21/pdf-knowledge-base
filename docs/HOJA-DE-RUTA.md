@@ -3,6 +3,14 @@
 Qué falta para la versión 1.0 y qué ideas quedan para después. Las ideas a futuro no se
 hacen hasta que la 1.0 esté lista.
 
+## Siguiente lote (0.3.1): tablas
+
+Lo que quedó pendiente de la corrida completa de Braja con la 0.3.0
+([registro](pruebas/2026-12-13-braja-lote-completo.md)):
+
+- Tabla AASHTO (Tabla 4.1), mitad de arriba: la celda de A-2-6 sale partida («35» y «máx.», «4» y «0 máx.»).
+- Las 68 tablas que siguen con aviso en `tablas_revision.md`: revisar cuáles se pueden arreglar y cuáles quedan como límite conocido.
+
 ## Hacia la 1.0
 
 Propuesta de lo que debe cumplirse para llamarla 1.0. Cada punto se puede comprobar.
@@ -11,9 +19,12 @@ Propuesta de lo que debe cumplirse para llamarla 1.0. Cada punto se puede compro
 
 1. El programa completo convierte el libro de Braja entero (no solo las páginas 1 a 100)
    sin cerrarse ni quedarse sin memoria. Se anota cuánto tardó y en qué PC.
+   *Cumplido el 13 de diciembre de 2026 con la 0.3.0: 5182 s en el PC de Sergio.*
 2. En `book.md` no queda ninguna cifra al revés (como "0 5 7 . 4").
 3. Los capítulos que salen son los del índice del libro, ni más ni menos.
+   *Cumplido con la 0.3.0: Inicio y los 19 capítulos, cada uno desde su primera página.*
 4. La tabla AASHTO (Tabla 4.1) sale con sus filas bien, en las dos mitades.
+   *Con la 0.3.0 la mitad de abajo sale bien; falta la celda de A-2-6 arriba (lote 0.3.1).*
 5. En dos capítulos revisados a mano contra el PDF, cada ecuación numerada del libro
    aparece en `formulas.json` con su número, y ningún paso de un ejemplo sale numerado.
 6. Las tablas con nota en `tablas_revision.md` se revisan una por una y cada nota es cierta.

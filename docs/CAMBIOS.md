@@ -3,7 +3,7 @@
 La más nueva arriba. Las versiones que terminan en `.0` tienen programa para Windows; las
 demás son puntos de control en `main` (ver [decisión 0025](decisions/0025-ramas-por-lote-y-pr-a-main.md)).
 
-## Sin publicar (rama lote-libro-completo)
+## 0.3.0 (13 de diciembre de 2026)
 
 - Tabla AASHTO: A-4 y A-5 ya no quedan juntos en una celda.
 - La ventana y el cuadro para elegir el PDF se ven nítidos con la pantalla al 125 % o 150 %.
