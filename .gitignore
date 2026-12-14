@@ -8,4 +8,10 @@ build/
 dist/
 # Your converted books stay on your PC, not on GitHub
 knowledge_base/
+# Ningún PDF se sube por error (los libros tienen derechos de autor).
+# Solo los PDF de ejemplo y de pruebas, que son nuestros.
+*.pdf
+*.PDF
+!/examples/**/*.pdf
+!/tests/**/*.pdf
 *.tmp/

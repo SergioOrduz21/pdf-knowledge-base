@@ -31,7 +31,7 @@ pytest -q
 | `tests/test_revision.py` | El revisor de corridas (`pdfkb.revision`): problemas nuevos, que siguen y arreglados |
 | `tests/test_screen.py` | Tamaño y posición de la ventana según la pantalla y la barra de tareas |
 
-Los PDFs de prueba están en `examples/` y son de dominio público. No subas libros con derechos de autor.
+Los PDFs de prueba están en `examples/` y son de dominio público. No subas libros con derechos de autor. Para que no pase por error, el `.gitignore` ignora cualquier PDF que no esté dentro de `examples/` o `tests/`.
 
 Para ver la ventana sin pantalla (Linux): `xvfb-run python -m pdfkb.gui`.
 
