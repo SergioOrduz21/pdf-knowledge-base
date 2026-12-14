@@ -49,17 +49,21 @@ Propuesta de lo que debe cumplirse para llamarla 1.0. Cada punto se puede compro
 10. Ante un problema común el programa da un mensaje claro en español y no se cierra: PDF
     protegido con contraseña, PDF dañado, disco lleno, carpeta de salida sin permiso.
 11. La ventana muestra el número de versión (ya lo hace, en su título).
+12. La app trae una herramienta para partir un PDF en trozos, por tamaño (por ejemplo, menos
+    de 10 MB cada uno, para subirlos a Drive) o por rangos de páginas. (Pedido por Sergio el 14
+    de diciembre de 2026, tras partir un estudio previo de SECOP con otra página; se hace
+    después de la prueba con ese pliego.)
 
 ### Nombre y logo
 
-12. La app tiene su nombre definitivo y un logo propio, y los dos se ven en la ventana, en el
+13. La app tiene su nombre definitivo y un logo propio, y los dos se ven en la ventana, en el
     ícono del .exe y en el manual. (Pedido por Sergio el 12 de diciembre de 2026: entra en la 1.0.)
 
 ### Documentación y publicación
 
-13. El manual (`README.md`) y `SALIDA.md` describen la 1.0 tal como es.
-14. `THIRD_PARTY_NOTICES.md` revisado contra lo que de verdad va en el .exe.
-15. La 1.0 se publica con la etiqueta `v1.0.0`, que arma y sube los dos zips.
+14. El manual (`README.md`) y `SALIDA.md` describen la 1.0 tal como es.
+15. `THIRD_PARTY_NOTICES.md` revisado contra lo que de verdad va en el .exe.
+16. La 1.0 se publica con la etiqueta `v1.0.0`, que arma y sube los dos zips.
 
 ## Ideas a futuro (después de la 1.0)
 
