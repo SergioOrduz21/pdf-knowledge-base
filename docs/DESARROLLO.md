@@ -3,12 +3,14 @@
 ## Instalar
 
 ```powershell
-python -m venv .venv
+py -3.12 -m venv .venv
 .venv\Scripts\activate
-pip install -e ".[docling,markitdown,dev]"
+pip install -e ".[docling,formulas,markitdown,dev]"
 ```
 
-Extras de `pyproject.toml`: `docling`, `marker`, `markitdown`, `dev` (pytest), `build` (PyInstaller).
+Extras de `pyproject.toml`: `docling`, `formulas` (pix2tex), `marker`, `markitdown`, `dev` (pytest), `build` (PyInstaller).
+
+En el PC de Sergio el proyecto está en `D:\PDF Knowledge Base\pdf-knowledge-base`, con su `.venv` de Python 3.12. Para probar un lote basta con doble clic en `abrir.bat`: trae los cambios de `main` (o de la rama en la que estés), reinstala si cambió `pyproject.toml` y abre la ventana ([decisión 0021](decisions/0021-abrir-bat.md)).
 
 ## Pruebas
 
@@ -23,6 +25,11 @@ pytest -q
 | `tests/test_pipeline.py` | Niveles de títulos, fragmentos, guardado, búsqueda, motor básico de punta a punta |
 | `tests/test_docling_mapping.py` | Traducción de un documento de Docling a bloques (sin descargar modelos) |
 | `tests/test_markitdown_engine.py` | Títulos, páginas y tablas con MarkItDown |
+| `tests/test_formula_latex.py` | pix2tex, números de ecuación, comparación con el texto del PDF y el texto bajo las fórmulas «Revisar» |
+| `tests/test_glyphs.py` | Cifras que el PDF dibuja al revés y letras leídas por posición |
+| `tests/test_real_book_fixes.py` | Arreglos que salieron al convertir el libro de Braja (capítulos, tablas, prioridades de fórmulas) |
+| `tests/test_revision.py` | El revisor de corridas (`pdfkb.revision`): problemas nuevos, que siguen y arreglados |
+| `tests/test_screen.py` | Tamaño y posición de la ventana según la pantalla y la barra de tareas |
 
 Los PDFs de prueba están en `examples/` y son de dominio público. No subas libros con derechos de autor.
 
@@ -31,13 +38,13 @@ Para ver la ventana sin pantalla (Linux): `xvfb-run python -m pdfkb.gui`.
 ## Construir el programa de Windows
 
 ```powershell
-pip install -e ".[docling,markitdown,build]"
-python packaging/build.py basico     # sin Docling (zip de unos 35 MB)
-python packaging/build.py completo   # con Docling y OCR
+pip install -e ".[docling,formulas,markitdown,build]"
+python packaging/build.py basico     # sin Docling (zip de unos 49 MB)
+python packaging/build.py completo   # con Docling, OCR y pix2tex (zip de unos 355 MB)
 python packaging/build.py completo --console   # con consola, para ver errores
 ```
 
-Sale en `dist/<versión>/pdfkb/pdfkb.exe`. Si el completo falla con "No such file" o "Could not import module", falta un paquete en `DOCLING_PACKAGES` de `packaging/build.py`.
+Sale en `dist/<basico o completo>/pdfkb/pdfkb.exe`. Si el completo falla con "No such file" o "Could not import module", falta un paquete en `DOCLING_PACKAGES` de `packaging/build.py`.
 
 ## GitHub Actions
 

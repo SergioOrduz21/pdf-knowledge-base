@@ -1,6 +1,23 @@
-# Resultados de la prueba (11 de diciembre de 2026)
+# Resultados de las pruebas
 
-## PDF de prueba
+## Versión 0.3.0 (13 de diciembre de 2026)
+
+| Prueba | Resultado |
+|---|---|
+| Pruebas automáticas (`pytest`) | 104 de 104 pasan |
+| Programa empaquetado, en Windows (GitHub Actions) | Las dos versiones abren y convierten el PDF de ejemplo. Zips de 49 MB (básico) y 355 MB (completo), en la release `programa-windows` |
+| Libro completo de Braja Das (658 páginas) en el PC de Sergio, con Docling y pix2tex | Terminó sin cerrarse en 5182 s (unos 86 minutos): 682 notas, 1489 fórmulas (712 numeradas, 708 con LaTeX), 186 tablas, 415 figuras y 834 fragmentos. Inicio y los 19 capítulos, cada uno desde su primera página |
+| Errores contra el PDF original (`python -m pdfkb.revision`) | 380 problemas frente a 537 de la 0.2.1, ninguno nuevo: 68 tablas con aviso, 312 fórmulas para revisar, 0 números, 0 palabras y 0 capítulos ([registro](pruebas/2026-12-13-braja-lote-completo.md)) |
+| Prueba a ciegas con 20 fórmulas «Revisar» del libro completo | Las 20 se entienden con el LaTeX y el texto del PDF que va debajo |
+| Prueba a ciegas con 6 tablas con aviso | Cifras bien en las 6; 4 se entienden completas y 2 necesitan el título porque se pierden símbolos de los rótulos |
+
+Todas las corridas y pruebas a ciegas están en [pruebas/README.md](pruebas/README.md).
+
+## Primera prueba (11 de diciembre de 2026)
+
+Lo que sigue es la prueba con los PDFs de ejemplo, antes de probar con un libro real.
+
+### PDF de prueba
 
 `examples/apuntes_cimentaciones.pdf`: 3 páginas escritas para esta prueba (texto libre, CC0), con dos capítulos, ocho ecuaciones (Terzaghi, factores Nc/Nq/Nγ, capacidad admisible, Fellenius y Bishop), dos tablas y una gráfica. Se arma con Typst desde `examples/apuntes_cimentaciones.typ`, así que las ecuaciones son texto matemático real, como en un libro hecho en LaTeX.
 
@@ -10,7 +27,7 @@ La primera versión de este PDF (hecha con LibreOffice) salió **sin las ecuacio
 
 No se usó ningún libro con derechos de autor.
 
-## Qué se probó y cómo salió
+### Qué se probó y cómo salió
 
 | Prueba | Resultado |
 |---|---|
@@ -33,12 +50,10 @@ No se usó ningún libro con derechos de autor.
 
 La carpeta `examples/salida_motor_basic` tiene la salida real del motor `basic` para que veas el formato. Ábrela en Obsidian.
 
-## Lo que falta probar en tu PC
+### Lo que quedaba por probar
 
-Docling ya corrió de verdad en Windows dentro de GitHub, con los dos PDFs de ejemplo. Lo que falta es tu PC y un libro real:
-
-1. Abre el programa completo, convierte `examples\apuntes_cimentaciones.pdf` y revisa que salgan 2 tablas, 1 figura y las fórmulas en `formulas_revision.md`.
-2. Prueba un capítulo de un libro tuyo (*Páginas desde/hasta*), primero sin LaTeX y luego con LaTeX, y compara el tiempo.
-3. Si un libro sale con títulos mal detectados o tablas rotas, ese es el caso a revisar.
+En ese momento faltaba probar en el PC de Sergio y con un libro real. Eso ya se hizo con el
+libro de Braja (ver la sección de la 0.3.0 arriba). Lo que sigue pendiente es otro libro de
+otra editorial y uno escaneado (punto 7 de la [hoja de ruta](HOJA-DE-RUTA.md)).
 
 Marker no se probó: su modelo se descarga de Hugging Face, que está bloqueado en el entorno donde se armó esto.

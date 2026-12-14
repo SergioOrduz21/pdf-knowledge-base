@@ -6,6 +6,8 @@ La idea es que tus apps de cálculo (capacidad portante, estabilidad de taludes 
 
 > Úsalo con libros que tengas legalmente y para tu consulta. La base guarda el texto del libro, así que no la publiques ni la compartas.
 
+**Versión actual: 0.3.0** (13 de diciembre de 2026). Convierte el libro completo de Braja Das (658 páginas) en unos 86 minutos en el PC de Sergio. Qué cambió en cada versión: [`docs/CAMBIOS.md`](docs/CAMBIOS.md). Qué falta para la 1.0: [`docs/HOJA-DE-RUTA.md`](docs/HOJA-DE-RUTA.md). El programa es solo para Windows; desde el código también corre en Linux.
+
 ---
 
 ## Qué hace
@@ -43,8 +45,8 @@ Es **portable**: no hay instalador. Se descomprime un `.zip` y se abre `pdfkb.ex
 1. Entra al repo en GitHub y abre **Releases** (columna derecha) → **Programa para Windows**.
    Si todavía no aparece, en la pestaña **Actions** abre *Construir programa Windows* y dale **Run workflow**; tarda entre 20 y 40 minutos.
 2. Descarga uno de los dos `.zip`:
-   - **`pdfkb-completo-windows.zip`** (unos 400 MB): trae los motores Docling, MarkItDown y Básico. Docling lee fórmulas, tablas, figuras y libros escaneados (OCR). **Es el que sirve para libros de ingeniería.** Pesa más porque trae PyTorch, y la primera vez descarga los modelos de Docling (necesita internet una sola vez).
-   - **`pdfkb-basico-windows.zip`** (unos 64 MB): solo MarkItDown y Básico. Rápido y sin descargas, pero **no lee fórmulas ni escaneados**. Sirve para PDFs de solo texto (apuntes, normas) o para probar.
+   - **`pdfkb-completo-windows.zip`** (unos 355 MB): trae los motores Docling, MarkItDown y Básico. Docling lee fórmulas, tablas, figuras y libros escaneados (OCR). **Es el que sirve para libros de ingeniería.** Pesa más porque trae PyTorch, y la primera vez descarga los modelos de Docling (necesita internet una sola vez).
+   - **`pdfkb-basico-windows.zip`** (unos 49 MB): solo MarkItDown y Básico. Rápido y sin descargas, pero **no lee fórmulas ni escaneados**. Sirve para PDFs de solo texto (apuntes, normas) o para probar.
 3. Clic derecho en el `.zip` → **Extraer todo...** → elige una carpeta, por ejemplo `Documentos\pdfkb-programa`.
 4. Entra a la carpeta `pdfkb` y abre **`pdfkb.exe`**. No muevas el `.exe` fuera de su carpeta: necesita la carpeta `_internal` que está al lado.
 5. Si Windows muestra **"Windows protegió su PC"**, es porque el programa no está firmado (firmarlo cuesta). Dale **Más información → Ejecutar de todas formas**.
@@ -73,12 +75,13 @@ En VS Code: **Ctrl+Shift+P** → escribe `Git: Clone` → pega `https://github.c
 Abre la terminal de VS Code (**Ctrl+ñ** o **Terminal → Nueva terminal**) y pega, una línea a la vez:
 
 ```powershell
-python -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -e ".[docling,formulas,markitdown]"
 ```
 
+- `py -3.12` crea el entorno con Python 3.12 aunque tengas otras versiones instaladas. Es la versión con la que se prueba el programa.
 - Si sale un error de "ejecución de scripts deshabilitada", corre `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, responde `S` y repite la segunda línea.
 - Cuando el entorno está activo, la terminal muestra `(.venv)` al inicio.
 - Si VS Code pregunta qué intérprete usar, elige el que dice `.venv`.
@@ -286,6 +289,9 @@ Errores comunes: subíndices perdidos (`N_c` sale como `Nc`), primas de `c'` y `
 - **Programa .exe**: no está firmado, así que Windows lo advierte la primera vez. El completo pesa mucho porque lleva PyTorch.
 - **Velocidad**: pasar fórmulas a LaTeX con el modelo de Docling es lo lento; con pix2tex es cerca de 1 s por fórmula (ver [Velocidad](#velocidad)).
 - **Notas al pie y encabezados de página**: los encabezados repetidos se quitan; las notas al pie quedan como texto pequeño.
+- **Tablas con aviso**: en el libro de Braja, 68 de 186 tablas siguen marcadas para revisar en `tablas_revision.md`. En una muestra de 6 de ellas las cifras salieron bien, pero a veces se pierden símbolos de los rótulos (δ′, φ′, Σ, «× 10⁻⁵») o una celda combinada sale partida, como la de A-2-6 en la tabla AASHTO. Van en el lote 0.3.1.
+- **Pasos de ejemplo con número**: un paso que va justo después de «De la ecuación (N),» puede salir con el número N, como si fuera la ecuación. En Braja pasa unas 9 veces.
+- **Programa para Linux**: no hay `.exe` para Linux; ahí se usa desde el código (Opción B, creando el entorno con `python3.12 -m venv .venv` y activándolo con `source .venv/bin/activate`).
 
 ## Velocidad
 
@@ -298,6 +304,7 @@ Medido con el PDF de ejemplo (3 páginas, 8 ecuaciones, 2 tablas) en el computad
 | Docling escaneado (OCR), sin LaTeX | 87 s para 3 páginas | unos 30 s por página |
 | Docling **con** fórmulas a LaTeX con su propio modelo | 1517 s (unos 25 minutos) para las 3 páginas; 39 s para la página 3 sola | de 20 segundos a 4 minutos **por fórmula**, según lo complicada que sea |
 | Fórmulas a LaTeX con **pix2tex** | 41 ecuaciones del libro de Braja Das en unos 33 s (sin contar Docling) | cerca de 1 s **por fórmula** |
+| Libro completo de Braja Das con la 0.3.0, Docling y pix2tex (solo ecuaciones numeradas), en el PC de Sergio | 5182 s (unos 86 minutos) para 658 páginas | unos 8 s por página |
 
 Con el modelo de Docling, unas 600 fórmulas tardarían de 3 horas a más de un día; con pix2tex, unos 10 minutos más que la conversión sin LaTeX. De las 41 ecuaciones medidas con pix2tex, 33 salieron bien y las otras 8 quedaron marcadas «Revisar» ([decisión 0022](docs/decisions/0022-formulas-con-pix2tex.md)).
 
@@ -325,6 +332,8 @@ pytest
 ```
 
 Ver [`docs/RESULTADOS_PRUEBA.md`](docs/RESULTADOS_PRUEBA.md) para lo que se probó y cómo salió, y [`docs/errores-y-soluciones.md`](docs/errores-y-soluciones.md) para los errores que han salido y cómo se resolvieron.
+
+Cada vez que se prueba un lote con un libro real, `python -m pdfkb.revision` compara la salida con el PDF original y deja en [`docs/pruebas/`](docs/pruebas/README.md) los errores por tipo: nuevos, siguen y arreglados. Ahí también están las pruebas a ciegas de fórmulas y tablas.
 
 ## Para desarrolladores (o una IA) que quieran meterle mano
 

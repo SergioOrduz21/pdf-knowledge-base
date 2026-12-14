@@ -6,6 +6,10 @@ La 0.2.0 trae los recortes seguros ([decisión 0024](decisions/0024-programa-mas
 La [sección 6](#6-análisis-de-fondo-se-puede-bajar-mucho-más) mira opciones más grandes,
 sin aplicar ninguna.
 
+> **Peso actual (0.3.0, 13 de diciembre de 2026):** en la release `programa-windows` el zip
+> completo pesa unos **355 MB** (354 851 073 bytes) y el básico unos **49 MB** (49 151 040
+> bytes). Los números de abajo son de cuando se hizo este análisis, antes de la 0.2.0.
+
 ## En corto
 
 - El `.zip` del programa completo pesa **405 MB** (dato del CI). Descomprimido, la
