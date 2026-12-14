@@ -31,6 +31,7 @@ Empieza aquí. Cada fila te manda al archivo exacto; no hace falta leer todo.
 | Qué valida el formulario y sus mensajes de error | `src/pdfkb/api.py` → `ConversionRequest.validate` | Mensajes en español |
 | Los comandos de la terminal | `src/pdfkb/cli.py` | Solo llama a `pdfkb.api` |
 | Agregar o quitar un motor | `src/pdfkb/engines/__init__.py` + `<nombre>_engine.py` | Ver [MOTORES.md](MOTORES.md) |
+| Cómo se lee un PDF escaneado sin Docling (pliegos) | `src/pdfkb/engines/ocr_engine.py` | `read_page` (OCR y celdas), `lay_out_page` (párrafos), `build_blocks` (encabezados, tablas partidas, cifras) |
 | Cómo se lee un PDF con Docling | `src/pdfkb/engines/docling_engine.py` | `build_converter`, `docling_document_to_blocks` |
 | Cifras de tablas al revés, filas pegadas, letras griegas de fórmulas | `src/pdfkb/glyphs.py` + `docling_engine.reorder_backwards_text` | Ver [decisión 0023](decisions/0023-leer-texto-por-posicion.md) |
 | Detectar si un PDF es escaneado | `src/pdfkb/inspect_pdf.py` | Umbrales `MIN_CHARS_PER_PAGE`, `MIN_TEXT_PAGE_RATIO` |
