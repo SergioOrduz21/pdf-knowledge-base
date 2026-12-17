@@ -6,7 +6,7 @@ La idea es que tus apps de cálculo (capacidad portante, estabilidad de taludes 
 
 > Úsalo con libros que tengas legalmente y para tu consulta. La base guarda el texto del libro, así que no la publiques ni la compartas.
 
-**Versión actual: 0.3.0** (13 de diciembre de 2026). Convierte el libro completo de Braja Das (658 páginas) en unos 86 minutos en el PC de Sergio. Qué cambió en cada versión: [`docs/CAMBIOS.md`](docs/CAMBIOS.md). Qué falta para la 1.0: [`docs/HOJA-DE-RUTA.md`](docs/HOJA-DE-RUTA.md). El programa es solo para Windows; desde el código también corre en Linux.
+**Versión actual: 0.4.0** (sin publicar todavía). Trae el motor Escaneados para pliegos y contratos escaneados; con la 0.3.0 el libro completo de Braja Das (658 páginas) tardó unos 86 minutos en el PC de Sergio. Qué cambió en cada versión: [`docs/CAMBIOS.md`](docs/CAMBIOS.md). Qué falta para la 1.0: [`docs/HOJA-DE-RUTA.md`](docs/HOJA-DE-RUTA.md). El programa es solo para Windows; desde el código también corre en Linux.
 
 ---
 
@@ -305,6 +305,7 @@ Medido con el PDF de ejemplo (3 páginas, 8 ecuaciones, 2 tablas) en el computad
 | Docling **sin** LaTeX (lo normal) | 35 s para 3 páginas, contando la carga de los modelos | unos 6 s por página: un libro de 400 páginas, del orden de 40 minutos |
 | Docling escaneado (OCR), sin LaTeX | 87 s para 3 páginas | unos 30 s por página |
 | Escaneados (`--engine ocr`) | 454 s para un estudio previo de SECOP de 22 páginas (computador de 4 núcleos en la nube) | unos 21 s por página |
+| Escaneados (`--engine ocr`), el mismo estudio previo en el PC de Sergio | 732 s para 22 páginas | unos 33 s por página |
 | Docling **con** fórmulas a LaTeX con su propio modelo | 1517 s (unos 25 minutos) para las 3 páginas; 39 s para la página 3 sola | de 20 segundos a 4 minutos **por fórmula**, según lo complicada que sea |
 | Fórmulas a LaTeX con **pix2tex** | 41 ecuaciones del libro de Braja Das en unos 33 s (sin contar Docling) | cerca de 1 s **por fórmula** |
 | Libro completo de Braja Das con la 0.3.0, Docling y pix2tex (solo ecuaciones numeradas), en el PC de Sergio | 5182 s (unos 86 minutos) para 658 páginas | unos 8 s por página |

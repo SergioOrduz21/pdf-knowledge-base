@@ -3,9 +3,10 @@
 La más nueva arriba. Las versiones que terminan en `.0` tienen programa para Windows; las
 demás son puntos de control en `main` (ver [decisión 0025](decisions/0025-ramas-por-lote-y-pr-a-main.md)).
 
-## Sin publicar (rama `lote-ocr-escaneados`)
+## 0.4.0 (sin publicar todavía)
 
 - Motor nuevo **Escaneados** (`--engine ocr`) para pliegos, contratos y otros PDF escaneados de texto y tablas: EasyOCR lee y pdfkb arma párrafos, tablas y casillas con X. Quita encabezados y pies repetidos, une tablas y párrafos cortados por la página, y corrige el «$» leído como 5 u 8 comparando cada cifra con su valor en letras. No saca fórmulas ni figuras ([decisión 0028](decisions/0028-motor-propio-para-escaneados.md)).
+- Probado con un estudio previo de SECOP de 22 páginas: en el PC de Sergio tardó 12 minutos y salió igual que en la prueba en la nube (mismas frases, casillas con X, tablas unidas y montos).
 
 ## 0.3.0 (13 de diciembre de 2026)
 

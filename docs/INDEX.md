@@ -17,7 +17,7 @@ Empieza aquí. Cada fila te manda al archivo exacto; no hace falta leer todo.
 | [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) | Licencia de cada dependencia y si permite vender cerrado | Vas a agregar una biblioteca o un motor |
 | [RESULTADOS_PRUEBA.md](RESULTADOS_PRUEBA.md) | Qué se probó y cómo salió | Quieres saber qué está verificado |
 | [peso-de-la-app.md](peso-de-la-app.md) | Qué se usa de cada librería, cuánto pesa y qué se podría quitar | Quieres bajar el tamaño del programa |
-| [CAMBIOS.md](CAMBIOS.md) | Qué entró en cada versión (0.2.0, 0.2.1, 0.3.0…) | Quieres saber con qué versión probaste algo |
+| [CAMBIOS.md](CAMBIOS.md) | Qué entró en cada versión (0.2.0, 0.2.1, 0.3.0, 0.4.0…) | Quieres saber con qué versión probaste algo |
 | [HOJA-DE-RUTA.md](HOJA-DE-RUTA.md) | Qué falta para la 1.0 e ideas para después (actualizador, Colab, logo) | Vas a planear la siguiente versión |
 | [pruebas/README.md](pruebas/README.md) | Errores de cada corrida por tipo y página (nuevos, siguen, arreglados) y las pruebas a ciegas | Quieres ver si un lote mejoró o dañó algo |
 | [errores-y-soluciones.md](errores-y-soluciones.md) | Errores que han salido usando pdfkb, su causa y cómo se resolvieron | Algo falla y quieres ver si ya pasó antes |

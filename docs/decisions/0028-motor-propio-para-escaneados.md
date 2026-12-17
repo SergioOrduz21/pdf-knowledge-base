@@ -1,7 +1,7 @@
 # 0028. Motor propio para PDF escaneados de texto y tablas
 
 - **Fecha:** 2026-12-14
-- **Estado:** propuesta (Sergio la prueba con el estudio previo de SECOP)
+- **Estado:** aceptada (Sergio la probó en su PC con el estudio previo de SECOP el 17 de diciembre de 2026 y salió igual que en la nube)
 
 ## Contexto
 Con un estudio previo de SECOP escaneado (22 páginas), Docling con EasyOCR perdía o movía frases enteras, las X de las listas de chequeo y algunos números sueltos de las tablas. Pasando solo EasyOCR por las mismas páginas, las frases y las X sí aparecían: la falla estaba en cómo Docling arma párrafos y celdas, no en la lectura.

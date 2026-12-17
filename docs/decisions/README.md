@@ -31,7 +31,7 @@ Cada decisión importante del proyecto está en un archivo corto: contexto, deci
 | [0025](0025-ramas-por-lote-y-pr-a-main.md) | Una rama corta por lote y un PR a main | 2026-12-12 | aceptada |
 | [0026](0026-registro-de-errores-por-corrida.md) | Un registro de errores por corrida | 2026-12-12 | aceptada |
 | [0027](0027-formulas-se-quedan-con-texto-del-pdf.md) | Las fórmulas se quedan así: LaTeX más el texto del PDF | 2026-12-12 | aceptada |
-| [0028](0028-motor-propio-para-escaneados.md) | Motor propio para PDF escaneados de texto y tablas | 2026-12-14 | propuesta |
+| [0028](0028-motor-propio-para-escaneados.md) | Motor propio para PDF escaneados de texto y tablas | 2026-12-14 | aceptada |
 
 ## Cómo agregar una decisión
 
