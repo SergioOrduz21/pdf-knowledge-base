@@ -7,6 +7,7 @@ Un motor lee el PDF y devuelve `list[Block]` (ver [ARQUITECTURA.md](ARQUITECTURA
 | Clave | Archivo | Fórmulas | OCR | Figuras | Extra de pip |
 |---|---|---|---|---|---|
 | `docling` | `engines/docling_engine.py` | sí (LaTeX) | sí | sí | `.[docling]` |
+| `ocr` | `engines/ocr_engine.py` | no | sí (EasyOCR) | no | `.[docling]` (trae EasyOCR) |
 | `marker` | `engines/marker_engine.py` | sí (LaTeX) | sí | sí | `.[marker]` |
 | `markitdown` | `engines/markitdown_engine.py` | no | no | no | `.[markitdown]` |
 | `basic` | `engines/basic_engine.py` | no | no | sí | ninguno (pdfplumber) |

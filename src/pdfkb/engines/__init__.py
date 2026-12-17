@@ -35,6 +35,19 @@ register_engine(
 )
 register_engine(
     EngineInfo(
+        key="ocr",
+        label="Escaneados (OCR propio, para pliegos y contratos)",
+        description="PDF escaneados de texto y tablas: EasyOCR lee y pdfkb arma párrafos, tablas y X. Sin fórmulas ni figuras.",
+        module="pdfkb.engines.ocr_engine",
+        function="convert_with_ocr",
+        requires=("easyocr", "pypdfium2", "cv2"),
+        install_hint='pip install -e ".[docling]"',
+        supports_ocr=True,
+        first_run_note="La primera vez EasyOCR descarga sus modelos de internet (unos 100 MB).",
+    )
+)
+register_engine(
+    EngineInfo(
         key="marker",
         label="Marker (alternativo)",
         description="Segunda opinión cuando Docling falla en algo. Pesos gratis para uso personal.",

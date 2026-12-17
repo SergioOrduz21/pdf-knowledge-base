@@ -9,6 +9,14 @@ Cada entrada dice: fecha, lo que se vio, la causa, la solución y dónde quedó
 
 ---
 
+### En un pliego escaneado se perdían frases, las X y algunos números
+
+- **Fecha:** 14 de diciembre de 2026
+- **Se vio:** con un estudio previo de SECOP escaneado (22 páginas, motor Docling con OCR), se perdían frases enteras en las páginas 1, 4 y 6, las X de la lista de permisos de la página 13 y números sueltos de las tablas. Los encabezados de cada página salían como títulos (56 notas) y una tabla cortada entre las páginas 3 y 4 quedaba en dos. Además, el «$» se leía como 5 u 8 («52.133.333,33»).
+- **Causa:** pasando solo EasyOCR por las mismas páginas, las frases y las X sí aparecían: se perdían cuando Docling arma párrafos y celdas. El «$» leído como 5 u 8 sí es de la lectura.
+- **Solución:** motor nuevo `ocr` («Escaneados»): EasyOCR lee y pdfkb arma el texto con las posiciones. Las tablas salen de sus líneas; las celdas con tinta pero sin texto, y las filas que el OCR juntó, se leen otra vez solas. Los encabezados y pies repetidos quedan una vez; las tablas y párrafos cortados por la página se unen; una lista numerada seguida no abre capítulos. Las cifras «($…)» se comparan con su valor en letras para corregir el «$» ([decisión 0028](decisions/0028-motor-propio-para-escaneados.md)). En el pliego: las frases y las 19 X de la página 13 aparecen, y las tres cifras con el «$» mal leído se corrigen.
+- **Dónde:** rama `lote-ocr-escaneados`, `src/pdfkb/engines/ocr_engine.py`, pruebas en `tests/test_ocr_engine.py`.
+
 ### Las fórmulas «Revisar» solo con su LaTeX no se entendían
 
 - **Fecha:** 12 de diciembre de 2026

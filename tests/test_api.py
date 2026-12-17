@@ -48,7 +48,7 @@ def test_interfaces_only_import_the_api(path):
 
 def test_engines_are_listed_from_the_registry():
     keys = [choice.key for choice in api.list_engines()]
-    assert keys[:4] == ["docling", "marker", "markitdown", "basic"]
+    assert keys[:5] == ["docling", "ocr", "marker", "markitdown", "basic"]
     basic = next(choice for choice in api.list_engines() if choice.key == "basic")
     assert basic.available and not basic.supports_ocr
 

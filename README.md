@@ -6,17 +6,18 @@ La idea es que tus apps de cálculo (capacidad portante, estabilidad de taludes 
 
 > Úsalo con libros que tengas legalmente y para tu consulta. La base guarda el texto del libro, así que no la publiques ni la compartas.
 
-**Versión actual: 0.3.0** (13 de diciembre de 2026). Convierte el libro completo de Braja Das (658 páginas) en unos 86 minutos en el PC de Sergio. Qué cambió en cada versión: [`docs/CAMBIOS.md`](docs/CAMBIOS.md). Qué falta para la 1.0: [`docs/HOJA-DE-RUTA.md`](docs/HOJA-DE-RUTA.md). El programa es solo para Windows; desde el código también corre en Linux.
+**Versión actual: 0.4.0** (sin publicar todavía). Trae el motor Escaneados para pliegos y contratos escaneados; con la 0.3.0 el libro completo de Braja Das (658 páginas) tardó unos 86 minutos en el PC de Sergio. Qué cambió en cada versión: [`docs/CAMBIOS.md`](docs/CAMBIOS.md). Qué falta para la 1.0: [`docs/HOJA-DE-RUTA.md`](docs/HOJA-DE-RUTA.md). El programa es solo para Windows; desde el código también corre en Linux.
 
 ---
 
 ## Qué hace
 
 1. **Revisa el PDF**: si tiene texto seleccionable lo lee directo; si es escaneado activa OCR solo.
-2. **Convierte a Markdown** con uno de cuatro motores:
+2. **Convierte a Markdown** con uno de cinco motores:
    | Motor | Para qué | Fórmulas | OCR | Costo |
    |---|---|---|---|---|
    | `docling` (por defecto) | libros de texto, papers | sí, a LaTeX | sí | gratis, código abierto (MIT, IBM) |
+   | `ocr` | PDF escaneados de texto y tablas: pliegos, contratos, estudios previos | **no** | sí | gratis (EasyOCR, Apache-2.0) |
    | `marker` (opcional) | segunda opinión cuando Docling falla en algo | sí, a LaTeX | sí | gratis para uso personal; ver licencia abajo |
    | `markitdown` | PDFs simples de solo texto (MarkItDown, de Microsoft) | **no** | no | gratis, código abierto (MIT) |
    | `basic` | probar en segundos, documentos de solo texto | **no** | no | gratis, sin modelos |
@@ -116,7 +117,7 @@ pdfkb search "Fellenius dovelas"
 1. **Archivo PDF**: *Buscar...* y elige el libro. Debajo aparece cuántas páginas tiene y si es escaneado.
 2. **Datos del libro**: título, autor, edición y año. Salen en cada nota y en las citas. El identificador se llena solo.
 3. **Opciones**:
-   - **Motor**: *Docling* para libros con fórmulas o escaneados; *MarkItDown* para PDFs simples de solo texto; *Básico* para probar rápido. Solo aparecen los que están instalados.
+   - **Motor**: *Docling* para libros con fórmulas o escaneados; *Escaneados* para pliegos, contratos y otros escaneados de texto y tablas; *MarkItDown* para PDFs simples de solo texto; *Básico* para probar rápido. Solo aparecen los que están instalados.
    - **Páginas desde/hasta**: para probar con un capítulo antes del libro completo. Vacío = todo.
    - **Páginas antes de la página 1 impresa**: si la página 1 del libro es la 19 del PDF, escribe 18. Así las citas dicen la página del libro.
    - **Máximo de líneas por nota .md**: 500 por defecto. Ponle 700 si prefieres notas más largas, o 300 si las quieres más cortas (mínimo 50).
@@ -168,6 +169,7 @@ pdfkb convert "C:\Libros\das-cimentaciones.pdf" `
 - `--formula-reader docling`: las lee el modelo de Docling en vez de pix2tex (mucho más lento).
 - `--all-formulas`: pasa también las fórmulas sin número, como los pasos de los ejemplos.
 - `--batch-size 20`: procesa de a 20 páginas. Bájalo si tu PC se queda sin memoria.
+- `--engine ocr`: para PDF escaneados de texto y tablas (pliegos, contratos). EasyOCR lee y pdfkb arma párrafos, tablas y casillas con X; quita encabezados repetidos y revisa cifras contra su valor en letras. Sin fórmulas ni figuras.
 - `--engine markitdown`: MarkItDown, para PDFs simples de solo texto. Sin fórmulas ni OCR.
 - `--engine basic`: conversión en segundos, sin fórmulas. Sirve para ver si el texto sale bien.
 - `pdfkb engines`: muestra los motores y si están instalados.
@@ -302,6 +304,8 @@ Medido con el PDF de ejemplo (3 páginas, 8 ecuaciones, 2 tablas) en el computad
 | MarkItDown | 7 s para 3 páginas | segundos por libro corto |
 | Docling **sin** LaTeX (lo normal) | 35 s para 3 páginas, contando la carga de los modelos | unos 6 s por página: un libro de 400 páginas, del orden de 40 minutos |
 | Docling escaneado (OCR), sin LaTeX | 87 s para 3 páginas | unos 30 s por página |
+| Escaneados (`--engine ocr`) | 454 s para un estudio previo de SECOP de 22 páginas (computador de 4 núcleos en la nube) | unos 21 s por página |
+| Escaneados (`--engine ocr`), el mismo estudio previo en el PC de Sergio | 732 s para 22 páginas | unos 33 s por página |
 | Docling **con** fórmulas a LaTeX con su propio modelo | 1517 s (unos 25 minutos) para las 3 páginas; 39 s para la página 3 sola | de 20 segundos a 4 minutos **por fórmula**, según lo complicada que sea |
 | Fórmulas a LaTeX con **pix2tex** | 41 ecuaciones del libro de Braja Das en unos 33 s (sin contar Docling) | cerca de 1 s **por fórmula** |
 | Libro completo de Braja Das con la 0.3.0, Docling y pix2tex (solo ecuaciones numeradas), en el PC de Sergio | 5182 s (unos 86 minutos) para 658 páginas | unos 8 s por página |

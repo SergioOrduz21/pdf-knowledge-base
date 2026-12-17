@@ -17,7 +17,7 @@ Empieza aquí. Cada fila te manda al archivo exacto; no hace falta leer todo.
 | [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) | Licencia de cada dependencia y si permite vender cerrado | Vas a agregar una biblioteca o un motor |
 | [RESULTADOS_PRUEBA.md](RESULTADOS_PRUEBA.md) | Qué se probó y cómo salió | Quieres saber qué está verificado |
 | [peso-de-la-app.md](peso-de-la-app.md) | Qué se usa de cada librería, cuánto pesa y qué se podría quitar | Quieres bajar el tamaño del programa |
-| [CAMBIOS.md](CAMBIOS.md) | Qué entró en cada versión (0.2.0, 0.2.1, 0.3.0…) | Quieres saber con qué versión probaste algo |
+| [CAMBIOS.md](CAMBIOS.md) | Qué entró en cada versión (0.2.0, 0.2.1, 0.3.0, 0.4.0…) | Quieres saber con qué versión probaste algo |
 | [HOJA-DE-RUTA.md](HOJA-DE-RUTA.md) | Qué falta para la 1.0 e ideas para después (actualizador, Colab, logo) | Vas a planear la siguiente versión |
 | [pruebas/README.md](pruebas/README.md) | Errores de cada corrida por tipo y página (nuevos, siguen, arreglados) y las pruebas a ciegas | Quieres ver si un lote mejoró o dañó algo |
 | [errores-y-soluciones.md](errores-y-soluciones.md) | Errores que han salido usando pdfkb, su causa y cómo se resolvieron | Algo falla y quieres ver si ya pasó antes |
@@ -31,6 +31,7 @@ Empieza aquí. Cada fila te manda al archivo exacto; no hace falta leer todo.
 | Qué valida el formulario y sus mensajes de error | `src/pdfkb/api.py` → `ConversionRequest.validate` | Mensajes en español |
 | Los comandos de la terminal | `src/pdfkb/cli.py` | Solo llama a `pdfkb.api` |
 | Agregar o quitar un motor | `src/pdfkb/engines/__init__.py` + `<nombre>_engine.py` | Ver [MOTORES.md](MOTORES.md) |
+| Cómo se lee un PDF escaneado sin Docling (pliegos) | `src/pdfkb/engines/ocr_engine.py` | `read_page` (OCR y celdas), `lay_out_page` (párrafos), `build_blocks` (encabezados, tablas partidas, cifras) |
 | Cómo se lee un PDF con Docling | `src/pdfkb/engines/docling_engine.py` | `build_converter`, `docling_document_to_blocks` |
 | Cifras de tablas al revés, filas pegadas, letras griegas de fórmulas | `src/pdfkb/glyphs.py` + `docling_engine.reorder_backwards_text` | Ver [decisión 0023](decisions/0023-leer-texto-por-posicion.md) |
 | Detectar si un PDF es escaneado | `src/pdfkb/inspect_pdf.py` | Umbrales `MIN_CHARS_PER_PAGE`, `MIN_TEXT_PAGE_RATIO` |

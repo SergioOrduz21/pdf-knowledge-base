@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pdf-knowledge-base"
-version = "0.3.0"
+version = "0.4.0"
 description = "Convierte libros y papers de ingeniería en PDF a Markdown citable (libro, capítulo, página), con fórmulas y tablas aparte."
 readme = "README.md"
 requires-python = ">=3.10"
