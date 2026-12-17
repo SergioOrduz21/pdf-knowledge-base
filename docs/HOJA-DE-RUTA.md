@@ -53,17 +53,21 @@ Propuesta de lo que debe cumplirse para llamarla 1.0. Cada punto se puede compro
     de 10 MB cada uno, para subirlos a Drive) o por rangos de páginas. (Pedido por Sergio el 14
     de diciembre de 2026, tras partir un estudio previo de SECOP con otra página; se hace
     después de la prueba con ese pliego.)
+13. Convertir por lotes: elegir varios PDF a la vez, o una carpeta entera, y que la app los
+    convierta todos seguidos con el motor elegido, sin ir uno por uno. Hoy tanto la ventana como
+    `pdfkb convert` reciben un solo PDF. (Pedido por Sergio el 17 de diciembre de 2026, para
+    juntar rápido la información de muchos PDF para un informe o un artículo.)
 
 ### Nombre y logo
 
-13. La app tiene su nombre definitivo y un logo propio, y los dos se ven en la ventana, en el
+14. La app tiene su nombre definitivo y un logo propio, y los dos se ven en la ventana, en el
     ícono del .exe y en el manual. (Pedido por Sergio el 12 de diciembre de 2026: entra en la 1.0.)
 
 ### Documentación y publicación
 
-14. El manual (`README.md`) y `SALIDA.md` describen la 1.0 tal como es.
-15. `THIRD_PARTY_NOTICES.md` revisado contra lo que de verdad va en el .exe.
-16. La 1.0 se publica con la etiqueta `v1.0.0`, que arma y sube los dos zips.
+15. El manual (`README.md`) y `SALIDA.md` describen la 1.0 tal como es.
+16. `THIRD_PARTY_NOTICES.md` revisado contra lo que de verdad va en el .exe.
+17. La 1.0 se publica con la etiqueta `v1.0.0`, que arma y sube los dos zips.
 
 ## Ideas a futuro (después de la 1.0)
 
